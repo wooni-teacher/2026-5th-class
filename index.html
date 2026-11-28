@@ -19467,6 +19467,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108t', d: '11월 29일', items: ['↔️ 쑥쑥 문해력: 왼쪽에 지문, 오른쪽에 문제가 나란히 보여요! 지문을 다시 올려 보지 않아도 돼요 (↕️ 한 줄로 보기로 바꿀 수 있어요)'] },
   { id: '1108s', d: '11월 29일', items: ['📺 쑥쑥 문해력 「함께 보기」: 선생님이 학습지를 큰 화면에 띄워 같이 읽고 풀어요 (글자 크게 · ✏️ 펜 · 🔑 정답 · ⛶ 전체 화면)'] },
   { id: '1108r', d: '11월 28일', items: ['🧑‍🏫 선생님 걷기 속도를 관리화면(수업 탭)에서 고를 수 있어요 (기본 · +15% · +30% · +50% · 2배)'] },
   { id: '1108q', d: '11월 28일', items: ['🧑‍🏫 선생님도 🏃체육왕 칭호를 달 수 있어요'] },
@@ -32092,6 +32093,7 @@ function kwsHead(msg) { const H = kwsEl().querySelector('#kwsHead'); H.textConte
   const sh = kws.si ? kws.mh?.[kws.si - 1] : null; H.append(el2('b', '', kws.ro ? `👀 ${kws.no}번 · ${kws.si}회 ${sh?.t || ''} (보기만)` : sh && kws.d ? `📰 ${kws.si}회 · ${kws.no}번` : kws.no ? `📰 쑥쑥 문해력 · ${kws.no}번` : '📰 쑥쑥 문해력')); const s = el2('span', '', msg || ''); s.id = 'kwsStat'; s.style.cssText = 'color:#FFE9A8;font-size:15px'; H.append(s);
   if (kws.big) { mhBigHead(H, btn); return; } /* 📺 1108s */
   if (kws.ro) { if (isTeacher && mhAns()) btn(kws.showAns ? '🙈 정답 숨기기' : '🔑 정답 보기', () => { kws.showAns = !kws.showAns; kwsHead(''); kwsRender2(); }, kws.showAns ? '#FFD23C' : '#fff'); btn('✖ 닫기', kwsClose); return; }
+  if (kws.si && kws.d) btn(kws.split === false ? '↔️ 나란히 보기' : '↕️ 한 줄로 보기', () => { kws.split = kws.split === false; kwsHead(''); kwsRender2(); }); /* ↔️ 1108t */
   if (kws.no && kws.d) { btn('💾 저장', () => kwsSave(true), '#FFD23C'); btn('📚 학습지 목록', async () => { if (kws.dirty) await kwsSave(); kws.d = null; kws.si = 0; mhList(); }); }
   if (kws.no) btn('🔢 번호 바꾸기', async () => { if (kws.dirty) await kwsSave(); kws.d = null; kws.si = 0; kwsPickNo(); });
   btn('✖ 닫기', kwsClose); }
@@ -32147,6 +32149,7 @@ function mhBigHead(H, btn) { const sh = kws.mh?.[kws.si - 1]; H.textContent = ''
   btn('🔍－', () => { kws.zm = Math.max(1, +(kws.zm - 0.25).toFixed(2)); kwsRender2(); }); btn('🔍＋', () => { kws.zm = Math.min(3, +(kws.zm + 0.25).toFixed(2)); kwsRender2(); });
   for (const [ic, col] of [['🖍️ 빨강', '#E2384A'], ['🖊️ 파랑', '#2F6FD6'], ['🟨 형광', '#FFE14D']]) btn(ic, () => { kws.pen = kws.pen === col ? '' : col; kwsHead(''); kwsRender2(); }, kws.pen === col ? '#FFD23C' : '#fff');
   btn('🧽 지우기', () => { kws.ink[kws.pg] = []; kwsRender2(); });
+  btn(kws.split === false ? '↔️ 나란히' : '↕️ 한 줄로', () => { kws.split = kws.split === false; kwsHead(''); kwsRender2(); }); /* ↔️ 1108t */
   if (mhAns()) btn(kws.showAns ? '🙈 정답 숨기기' : '🔑 정답 보기', () => { kws.showAns = !kws.showAns; kwsHead(''); kwsRender2(); }, kws.showAns ? '#FFD23C' : '#fff');
   const sel = el2('select', 'tinput'); sel.style.cssText = 'width:auto;font-size:15px'; (kws.mh || []).forEach((S2, k) => { const o = document.createElement('option'); o.value = k + 1; o.textContent = `${k + 1}회 ${S2.t}`; sel.append(o); }); sel.value = kws.si; sel.onchange = () => mhBig(+sel.value); H.append(sel);
   btn('⛶ 전체 화면', () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) { } });
@@ -32166,14 +32169,20 @@ function kwsRender0() { const B = kwsEl().querySelector('#kwsBody'), D = kws.d, 
   { const tb = el('div', `display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:${MHC.sheet};border:1.5px solid ${MHC.line};border-radius:6px;padding:8px;margin-bottom:10px`);
     P.forEach((pg, i) => { const b = el2('button', 'btn', `${i + 1}. ${mhPageName(pg, i)}`); b.style.cssText = `font-size:15px;padding:5px 12px;border-radius:999px;box-shadow:none;border:1.5px solid ${i === kws.pg ? MHC.ink : MHC.line};background:${i === kws.pg ? MHC.ink : '#fff'};color:${i === kws.pg ? '#fff' : MHC.ink}`; b.onclick = () => { kws.pg = i; kwsRender(); }; tb.append(b); });
     B.append(tb, el('p', `font-size:14px;color:${MHC.muted};margin:0 0 6px;text-align:center`, lock ? '📤 제출한 학습지예요 (답을 고칠 수 없어요)' : ro ? (kws.no ? '👀 학생이 쓴 답을 보고 있어요 (고칠 수 없어요)' : '📖 빈 학습지예요 · 화면에 띄워 함께 읽고 풀어요') : '✏️ 답을 쓰면 저절로 저장돼요. 정답은 선생님과 함께 맞춰요!')); }
-  const sheet = el('div', `background:${MHC.sheet};border:1.5px solid ${MHC.line};border-radius:6px;padding:16px 18px 22px;line-height:1.8;font-size:17px`); B.append(sheet);
+  const pgB = P[kws.pg], hasTxt = pgB.some(([t]) => t === 'P' || t === 'S' || t === 'I'), hasQ = pgB.some(([t, v]) => t === 'Q' && v.n > 0), wide = (kws.big ? window.innerWidth / (kws.zm || 1) : window.innerWidth) >= 760, split = kws.split !== false && hasTxt && hasQ && wide; /* ↔️ 1108t 왼쪽 지문 · 오른쪽 문제 */
+  if (!kws.big) B.style.maxWidth = split ? '1320px' : '860px';
+  const sheet = el('div', `background:${MHC.sheet};border:1.5px solid ${MHC.line};border-radius:6px;padding:16px 18px 22px;line-height:1.8;font-size:17px`); let qsheet = sheet;
+  if (split) { const colH = Math.max(320, Math.round((window.innerHeight - (kws.big ? 70 : 150)) / (kws.big ? kws.zm || 1 : 1))), cs = `max-height:${colH}px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0`, row = el('div', 'display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start');
+    sheet.style.cssText += ';' + cs; qsheet = el('div', `background:${MHC.sheet};border:1.5px solid ${MHC.line};border-left:4px solid ${MHC.ochre};border-radius:6px;padding:6px 18px 22px;line-height:1.8;font-size:17px;${cs}`);
+    qsheet.append(el('div', `font-weight:800;font-size:16px;color:${MHC.ochre};margin:6px 0 0`, '✏️ 문제')); row.append(sheet, qsheet); B.append(row); }
+  else B.append(sheet);
   let card = null; const pcard = () => card ||= (() => { const c = el('div', `background:#fff;border:1.5px solid ${MHC.line};border-left:5px solid ${MHC.ochre};border-radius:6px;padding:10px 14px;margin:8px 0`); sheet.append(c); return c; })();
   for (const [t, v] of P[kws.pg]) {
     if (t === 'H') { card = null; sheet.append(el('div', 'font-weight:800;font-size:18px;margin:4px 0 6px', '• ' + v)); continue; }
     if (t === 'S') { pcard().append(el('div', 'font-weight:800;margin-top:6px', v)); continue; }
     if (t === 'P') { pcard().append(el('div', 'text-indent:.6em;margin:2px 0', v)); continue; }
     if (t === 'I') { card = null; sheet.append(img(v)); continue; }
-    if (t !== 'Q') continue; card = null; const q = v, k = String(q.n), c = el('div', `border-top:1.5px dashed ${MHC.line};padding:12px 2px 6px;margin-top:12px`); sheet.append(c);
+    if (t !== 'Q') continue; card = null; const q = v, k = String(q.n), c = el('div', `border-top:1.5px dashed ${MHC.line};padding:12px 2px 6px;margin-top:12px`); (q.n > 0 ? qsheet : sheet).append(c);
     { const r = el('div', 'display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:18px'); r.append(el('span', `color:${MHC.ochre};font-size:24px;line-height:1.1;min-width:24px`, q.n ? String(q.n) : '✏️'), el('span', '', q.s)); const mk = (kws.ro ? kws.vsc : SC)?.r?.[q.n]; if (mk != null && !(SC?.redo && !kws.ro)) r.append(el('span', `margin-left:auto;font-size:22px`, mk ? '✅' : '❌')); c.append(r); }
     if (AN && kws.showAns) c.append(el('div', `background:#FFF4D6;border:1.5px dashed ${MHC.ochre};border-radius:6px;padding:4px 10px;margin:6px 0;font-size:15px;color:#7A4B00`, '🔑 정답: ' + mhAnsShow(q, AN[String(q.n)])));
     for (const x of q.img || []) c.append(img(x));
