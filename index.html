@@ -11513,7 +11513,7 @@ function rideMount(k) {
 const MYR_MAT = { s: ['🔩', '나사'], w: ['🪵', '나무판'], g: ['⚙️', '톱니'] };
 const MYR_PART = {
   b: { t: '🚗 몸체', L: [['🛒', '수레'], ['🛷', '썰매', { w: 3 }], ['🚤', '보트', { w: 3, s: 2 }], ['☁️', '구름', { g: 3, s: 2 }], ['🐾', '동물', { w: 3, g: 3 }]] },
-  m: { t: '⚙️ 움직이는 부품', L: [['🛞', '바퀴'], ['⛸️', '썰매 날', { s: 3 }], ['🪽', '날개 (날아요)', { w: 4, g: 4 }], ['🚁', '프로펠러 (날아요)', { s: 4, g: 5 }], ['🎈', '풍선 (날아요)', { s: 3, w: 3, g: 3 }]] },
+  m: { t: '⚙️ 움직이는 부품', L: [['🛞', '바퀴'], ['⛸️', '썰매 날', { s: 3 }], ['🪽', '날개 (날아요)', { w: 7, g: 8 }], ['🚁', '프로펠러 (날아요)', { s: 8, g: 9 }], ['🎈', '풍선 (날아요)', { s: 6, w: 6, g: 6 }]] /* 🪽 1108z6 하늘 부품은 비싸게 */ },
   d: { t: '✨ 앞 장식', L: [['·', '없음'], ['🦌', '뿔', { w: 2 }], ['👑', '왕관', { g: 3 }], ['⭐', '별', { s: 2 }], ['🌸', '꽃', { w: 2 }], ['🎀', '리본', { s: 2 }]] },
   c: { t: '🎨 색', L: [['🟥', '빨강'], ['🟦', '파랑'], ['🟨', '노랑'], ['🟩', '초록', { w: 1, s: 1 }], ['🟪', '보라', { g: 2 }], ['🩷', '분홍', { s: 2 }], ['⬜', '하양', { w: 2 }], ['⬛', '검정', { g: 2 }]] },
   f: { t: '🚩 깃발', L: [['·', '없음'], ['🚩', '빨간 깃발', { w: 1 }], ['🌈', '무지개 깃발', { s: 2, w: 1 }], ['⭐', '별 깃발', { g: 2 }], ['💖', '하트 깃발', { s: 2 }]] },
@@ -11527,7 +11527,10 @@ const myrDecode = (v) => { v = Math.max(0, v | 0); const o = {}; for (const k of
 const myrFly = (o = bag.myr) => (o?.m | 0) >= 2;
 const myrName = (o = bag.myr) => o ? `${MYR_ADJ[o.a | 0]} ${MYR_NOUN[o.n | 0]}` : '내가 만든 탈것';
 const myrHave = () => isTeacher || !!bag.myr?.ok;
-const myrPartHave = (k, i) => i === 0 || !MYR_PART[k].L[i]?.[2] || isTeacher || !!bag.rpart?.[k + i];
+const MYR_SKY_NEED = 10; /* 🪽 1108z6 땅 부품을 10개 열어야 하늘 부품(날개·프로펠러·풍선)을 열 수 있어요 · 선생님이 '하늘 부품 잠금'을 끄면 모두 바로 써요 */
+const myrSkyPart = (k, i) => k === 'm' && i >= 2, myrSkyFree = () => evOff('mysky');
+const myrGround = () => Object.keys(bag.rpart || {}).filter(x => x !== 'm2' && x !== 'm3' && x !== 'm4').length;
+const myrPartHave = (k, i) => i === 0 || !MYR_PART[k].L[i]?.[2] || isTeacher || !!bag.rpart?.[k + i] || (myrSkyPart(k, i) && myrSkyFree());
 const myrCostTx = (c) => Object.entries(c || {}).map(([m, n]) => `${MYR_MAT[m][0]}${n}`).join(' ');
 function myrMatGain() { /* 반 동전을 받을 때마다 재료 하나 (earnMat 하루 상한을 같이 써요) */
   if (isTeacher) return ''; bag.rmat ||= { s: 0, w: 0, g: 0 }; const L = ['s', 'w', 'g'], m = L.reduce((a, k) => (bag.rmat[k] | 0) < (bag.rmat[a] | 0) ? k : a, L[Math.floor(Math.random() * 3)]); /* 가장 적은 재료가 조금 더 잘 나와요 */
@@ -11539,10 +11542,12 @@ function openMyr() {
     box.append(el2('p', 'lp-big', `${MYR_PART.b.L[o.b][0]}${MYR_PART.m.L[o.m][0]} ${myrName(o)}`));
     box.append(el2('p', 'hint', `내 재료: ${Object.entries(MYR_MAT).map(([k, [ic, n]]) => `${ic} ${n} ${R[k] | 0}`).join(' · ')} — 놀이를 하고 🪙 반 동전을 받을 때마다 재료가 하나씩 생겨요 (하루 ${MAT_DAY_CAP}번까지). 🔒 부품은 재료로 한 번 열면 계속 써요. 🪽 날개 · 🚁 프로펠러 · 🎈 풍선을 달면 하늘을 날아요!`));
     if (bag.ride === 'myr') box.append(el2('p', 'hint', '🛠️ 지금 타고 있어요 · 고르면 바로 바뀌어요'));
+    box.append(el2('p', 'hint', myrSkyFree() ? '🪽 선생님이 하늘 부품을 열어 줬어요! 날개 · 프로펠러 · 풍선을 재료 없이 바로 달아요' : `🪽 하늘 부품(날개 · 프로펠러 · 풍선)은 땅 부품을 ${MYR_SKY_NEED}개 연 다음에 열 수 있어요 (지금 ${myrGround()}/${MYR_SKY_NEED})`));
+    if (isTeacher) { const t = el2('button', 'btn', myrSkyFree() ? '🔒 하늘 부품 다시 잠그기 (반 전체)' : '🔓 반 전체에 하늘 부품 열어 주기'); t.style.background = '#FFE0B8'; t.onclick = () => { const v = { ...(S.evoff || {}) }; if (myrSkyFree()) delete v.mysky; else v.mysky = true; adminDo({ evoff: Object.keys(v).length ? v : null }, myrSkyFree() ? '🔒 하늘 부품을 다시 잠갔어요' : '🔓 반 전체에 하늘 부품을 열었어요'); setTimeout(refillLife, 600); }; box.append(t); } /* 🪽 1108z6 */
     for (const k of ['b', 'm', 'd', 'c', 'f']) { const P = MYR_PART[k]; box.append(el2('h3', 'lp-sec', P.t)); const row = el2('div', 'row-center wrap');
-      P.L.forEach(([ic, nm, cost], i) => { const have = myrPartHave(k, i), on = (o[k] | 0) === i, b = el2('button', 'btn', have ? `${ic} ${nm}` : `🔒 ${ic} ${nm} · ${myrCostTx(cost)}`);
+      P.L.forEach(([ic, nm, cost], i) => { const have = myrPartHave(k, i), on = (o[k] | 0) === i, gate = !have && myrSkyPart(k, i) && myrGround() < MYR_SKY_NEED, b = el2('button', 'btn', have ? `${ic} ${nm}` : gate ? `🔒 ${ic} ${nm} · 땅 부품 ${myrGround()}/${MYR_SKY_NEED}` : `🔒 ${ic} ${nm} · ${myrCostTx(cost)}`);
         b.style.cssText = `padding:8px 12px;font-size:15px;background:${on ? '#FFE066' : have ? '#fff' : '#EEF0F3'}`; b.setAttribute('aria-pressed', String(on));
-        b.onclick = () => { if (!have) { const lack = Object.entries(cost).filter(([m, n]) => (R[m] | 0) < n); if (lack.length) { toast(`🔒 재료가 모자라요: ${lack.map(([m, n]) => `${MYR_MAT[m][0]} ${n - (R[m] | 0)}개 더`).join(' · ')}`, 'info'); return; }
+        b.onclick = () => { if (gate) { toast(`🪽 하늘 부품은 땅 부품(몸체·바퀴·장식·색·깃발)을 ${MYR_SKY_NEED}개 연 다음에 열 수 있어요 · 지금 ${myrGround()}개`, 'info'); return; } if (!have) { const lack = Object.entries(cost).filter(([m, n]) => (R[m] | 0) < n); if (lack.length) { toast(`🔒 재료가 모자라요: ${lack.map(([m, n]) => `${MYR_MAT[m][0]} ${n - (R[m] | 0)}개 더`).join(' · ')}`, 'info'); return; }
             for (const [m, n] of Object.entries(cost)) R[m] -= n; bag.rpart[k + i] = 1; playSfx('coin'); toast(`🔓 ${ic} ${nm} 부품을 열었어요!`, 'success'); }
           else playSfx('pick'); o[k] = i; saveBag(); refillLife(); };
         row.append(b); }); box.append(row); }
@@ -19603,6 +19608,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z6', d: '11월 30일', items: ['🪽 조립 공방 하늘 부품(날개 · 프로펠러 · 풍선)은 땅 부품을 10개 연 다음에 열 수 있어요 · 선생님이 반 전체에 열어 줄 수도 있어요'] },
   { id: '1108z5', d: '11월 30일', items: ['🛠️ 탈것 조립 공방을 찾기 쉽게 🚲 탈것 창 맨 위로 옮겼어요 (오른쪽 아래 🚲 버튼)'] },
   { id: '1108z4', d: '11월 30일', items: ['🛠️ 탈것 조립 공방이 생겼어요! 🚲 탈것 창 → 🛠️ 조립 공방에서 몸체 · 바퀴나 날개 · 장식 · 색 · 깃발 · 이름을 골라 나만의 탈것을 만들어요', '🔩 나사 · 🪵 나무판 · ⚙️ 톱니: 놀이를 하고 🪙 반 동전을 받을 때마다 하나씩 생겨요 → 🔒 부품을 열어요', '🪽 날개 · 🚁 프로펠러 · 🎈 풍선을 달면 하늘을 날아요 · 친구 화면에도 내가 만든 모습 그대로 보여요'] },
   { id: '1108z3', d: '11월 30일', items: ['🏸 배드민턴에서 이기면 🏃 체육력이 올라요! 친구에게 이기면 +8 · 🤖 컴퓨터에게 이기면 +3 (하루 24까지)'] },
@@ -31484,7 +31490,7 @@ function snwTick(dt) {
 }
 // ================= 🎛️ 1106j 이벤트 켜고 끄기 (state/evoff/{키} = true · 선생님만) =================
 const evOff = (k) => !!S.evoff?.[k];
-const EV_SW = [['snow', '❄️ 눈 쌓인 마을', '겨울(시즌 2)에 지붕·길에 쌓이는 눈'], ['snw', '⛄ 눈사람 만들기', '광장 남쪽 눈 더미 · 눈사람 자리'], ['ice', '⛸️ 얼음 호수', '겨울 스케이트 · 🧊 얼음낚시'], ['mrc', '🏁 수학 레이싱', '레이싱 출발 문을 잠가요']];
+const EV_SW = [['snow', '❄️ 눈 쌓인 마을', '겨울(시즌 2)에 지붕·길에 쌓이는 눈'], ['snw', '⛄ 눈사람 만들기', '광장 남쪽 눈 더미 · 눈사람 자리'], ['ice', '⛸️ 얼음 호수', '겨울 스케이트 · 🧊 얼음낚시'], ['mrc', '🏁 수학 레이싱', '레이싱 출발 문을 잠가요'], ['mysky', '🔒 조립 공방 하늘 부품 잠금', '켜짐: 땅 부품 10개를 열어야 날개·프로펠러·풍선을 열어요 · 꺼짐: 반 전체가 하늘 부품을 바로 써요']]; /* 🪽 1108z6 */
 const evW = { sig: '' };
 setInterval(() => { try { const box = $('tpEvOff'); if (!box || !isTeacher || $('teacherPanel').classList.contains('hidden')) return; const sig = JSON.stringify(S.evoff || {}); if (sig === evW.sig && box.childElementCount) return; evW.sig = sig; box.textContent = '';
   for (const [k, n, d] of EV_SW) { const off = evOff(k), b = el2('button', 'btn', `${off ? '⛔' : '✅'} ${n} · ${off ? '꺼짐' : '켜짐'}`); b.title = d; b.style.cssText = `font-size:15px;background:${off ? '#F3D6D6' : '#DDF3D2'}`;
