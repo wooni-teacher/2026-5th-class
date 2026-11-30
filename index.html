@@ -1243,14 +1243,14 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
 </section>
 <section id="artPanel" class="modal sticker hidden" role="dialog" aria-modal="true" aria-labelledby="artTitle">
   <h2 id="artTitle">🖌️ 내 그림 작업실</h2>
-  <p class="hint">색을 고르고 칸을 누르거나 끌어서 칠해요. 💾 저장은 이 기기에만, 🖼️ 전시 신청은 선생님이 확인하면 공방 전시 벽에 걸려요.</p>
+  <p class="hint">색을 고르고 칸을 누르거나 끌어서 칠해요. 💾 저장은 이 기기에만 돼요.</p>
   <div class="row-center"><canvas id="artCanvas" width="384" height="384" aria-label="16×16 그림판"></canvas></div>
   <div id="artPal" class="art-pal"></div>
   <div class="row-center wrap">
     <button class="btn" id="artFill" style="background:#fff">🪣 고른 색으로 채우기</button>
     <button class="btn" id="artClear" style="background:#fff">🧹 새 그림</button>
     <button class="btn" id="artSave" style="background:var(--leaf);color:#fff">💾 내 작품 저장</button>
-    <button class="btn" id="artShow" style="background:#FF8FB3;color:#fff">🖼️ 전시 신청</button>
+    <button class="btn" id="artShow" hidden style="background:#FF8FB3;color:#fff">🖼️ 전시 신청</button>
   </div>
   <p id="artFb" class="qz-fb" role="status"></p>
   <div class="field">📂 내 작품 (누르면 불러와요)</div>
@@ -5273,7 +5273,7 @@ function setupActivity(id, model) {
   } else if (id === 'Art') {
     buildMuralWall(model); // 🖌️ 함께 그리는 벽화 (예전 이젤 꾸미기·무늬 놀이 대신)
     model.updateMatrixWorld(true);
-    addInteract({ pos: model.localToWorld(new V3(-5, 1, -4.9)), r: 3.4, dy: 2.2, text: () => ['벽화 칠하기 🖌️', muralNow() < 0 ? `${MURAL_LV[mural.lv].name} 모두 완성!` : `${MURAL_LV[mural.lv].icon} ${MURALS[muralNow()].icon} ${MURALS[muralNow()].name}`], run: openMural });
+    addInteract({ pos: model.localToWorld(new V3(-5, 1, -4.9)), r: 3.4, dy: 2.2, text: () => AP_OFF.mural ? null : ['벽화 칠하기 🖌️', muralNow() < 0 ? `${MURAL_LV[mural.lv].name} 모두 완성!` : `${MURAL_LV[mural.lv].icon} ${MURALS[muralNow()].icon} ${MURALS[muralNow()].name}`], run: openMural });
   }
 }
 
@@ -9165,7 +9165,7 @@ function buildHomeVillage() {
   lotFx.ghost = new THREE.Mesh(new THREE.BoxGeometry(12, 0.08, 12), new THREE.MeshBasicMaterial({ color: 0x5DB85F, transparent: true, opacity: 0.35, depthWrite: false }));
   lotFx.ghost.visible = false; scene.add(lotFx.ghost);
   // 땅 사기 · 집 짓기 버튼 (자리는 매번 바뀌어요)
-  lotFx.buy = addInteract({ pos: new V3(0, -99, 0), r: 9, text: () => lotFx.buyId ? [myLots().length ? `${myLots().length + 1}번째 땅 사기 🏡` : '이 땅 사기 🏡', `🐚 ${landPrice()} · ${lotName(lotFx.buyId)}`] : null, run: () => buyLot(lotFx.buyId) });
+  lotFx.buy = addInteract({ pos: new V3(0, -99, 0), r: 9, text: () => AP_OFF.home ? null : lotFx.buyId ? [myLots().length ? `${myLots().length + 1}번째 땅 사기 🏡` : '이 땅 사기 🏡', `🐚 ${landPrice()} · ${lotName(lotFx.buyId)}`] : null, run: () => buyLot(lotFx.buyId) });
   lotFx.house = addInteract({ pos: new V3(0, -99, 0), r: 2.6, text: () => {
     const id = myLotHere(); if (!id) return null;
     return S.plots[id].h ? null : ['집 짓기 🏠', `🐚 ${HOUSE_PRICE}`]; // 집이 있으면 문에서 들어가요 (바꾸기·키우기는 집 안에서)
@@ -15156,6 +15156,7 @@ function printRecord(id) {
 // ---------- 선생님 관리 화면 — 🏫 학급회의 ----------
 function openMeetAdmin() { closeModals(); $('teacherPanel').classList.remove('hidden'); fillTeacherPanel(); tpShowFor($('tpMeetSec')); setTimeout(() => $('tpMeetSec')?.scrollIntoView({ block: 'start' }), 80); }
 // 🗂️ 선생님 관리 화면 탭: 제목(h3)마다 묶어서 카테고리 탭으로 보여요 (고른 탭은 이 기기에 기억)
+const AP_OFF = { home: true, mural: true, raid: true }; /* 🗑️ 1108z 우리 집 마을(땅 사기 · 집 들어가기) · 벽화 칠하기 · 보스 레이드 끄기 (자료는 남아 있어 true → false로 되살릴 수 있어요) */
 const TP_TABS = [['class', '🧑‍🏫 수업'], ['stat', '⭐ 칭찬·능력치'], ['heart', '💬 마음·소통'], ['subj', '📚 과목 마을'], ['play', '🎮 놀이·행사'], ['village', '🏘️ 마을 운영'], ['setup', '⚙️ 설정']]; /* 🗂️ 1108y 콘텐츠별로 다시 정리 */
 // 1022b: 탭마다 보여 줄 순서 (제목으로 찾아요) · 마을 탭은 마을별 묶음 · 목록에 없는 것(선생님 모습·게시판 공지·업데이트 투표·마을 미션 기록·보상 투표 등)은 숨겨요
 const TP_LAYOUT = { /* 🗂️ 1108y */
@@ -15163,8 +15164,8 @@ const TP_LAYOUT = { /* 🗂️ 1108y */
   stat: [/발표 칭찬/, /위브리북 클로버/, /🗓️ 시즌/, /능력치 상한/, /레벨 경험치/],
   heart: [/마음 우체통/, /학급회의/, /의견함/, /감사 게시판/, /건의함/, /이모티콘/, /채팅/, /닉네임 관리/],
   subj: [['📖 국어', [/한글 마을/]], ['🔤 영어', [/영어 마을 레슨 열기/, /영어 골든벨/]], ['🧮 수학', [/수학 광산/, /수학 달리기장/]], ['🏯 사회 (역사)', [/역사 마을/, /과거시험장/]], ['🏃 체육', [/체육 마당/]]],
-  play: [/행사/, /이벤트 켜고 끄기/, /히든 미션/, /성 공방전/, /눈싸움 공방전/, /숨바꼭질/, /펫 체육관/],
-  village: [/가게와 반 기부/, /재화 현황/, /자료실/, /벽화/, /건물 안 활동/, /마을 이름 투표/, /우리 집 마을/],
+  play: [/행사/, /이벤트 켜고 끄기/, /히든 미션/, /성 공방전/, /눈싸움 공방전/, /숨바꼭질/],
+  village: [/가게와 반 기부/, /재화 현황/, /자료실/], /* 🗑️ 1108z 벽화 · 건물 안 활동 · 마을 이름 투표 · 우리 집 마을 빼요 */
   setup: [/개인정보/, /접속한 친구/, /선생님 걷기 속도/, /계절·시간/, /규칙 점검/, /상태 파일/, /초기화/],
 };
 function initTpTabs() {
@@ -16636,7 +16637,7 @@ function updateHome(dt) {
   if ((home.t = (home.t || 0) - dt) <= 0) { home.t = 0.3; renderHomeBar(); }
 }
 function initHomeUI() {
-  home.doorI = addInteract({ pos: new V3(0, -99, 0), r: 2.2, text: () => { const pl = S.plots[home.doorId]; if (!pl) return null; return pl.o === backend?.uid ? ['우리 집 들어가기 🚪', '집 안을 꾸밀 수 있어요'] : ['친구 집 놀러 가기 🏠', `🏡 친구 집 · 구경만 해요`]; }, run: () => goHome(home.doorId, true) });
+  home.doorI = addInteract({ pos: new V3(0, -99, 0), r: 2.2, text: () => { const pl = S.plots[home.doorId]; if (!pl || AP_OFF.home) return null; return pl.o === backend?.uid ? ['우리 집 들어가기 🚪', '집 안을 꾸밀 수 있어요'] : ['친구 집 놀러 가기 🏠', `🏡 친구 집 · 구경만 해요`]; }, run: () => goHome(home.doorId, true) });
   home.exitI = addInteract({ pos: new V3(0, -99, 0), r: 1.8, text: () => home.id ? ['밖으로 나가기 🚪', '마당으로'] : null, run: () => goHome(home.id, false) });
   hpw.patI = addInteract({ pos: new V3(0, -99, 0), r: 1.6, text: () => hpw.inG && hpCur() ? ['🤚 쓰다듬기', `${HPETS[hpIdx(hpCur())].icon} ❤️ +1`] : null, run: () => hpetCare('pat') });
   home.inItem = addInteract({ pos: new V3(0, -99, 0), r: 1.7, text: () => { if (!home.inCell) return null; const inn = S.plots[home.id]?.in, L = topLayer(inn, home.inCell); return L ? (TANK[inn[L][home.inCell].t | 0] ? [`${FURN[inn[L][home.inCell].t | 0].icon} 생물 넣기 · 🍤 먹이 주기`, `${FURN[inn[L][home.inCell].t | 0].name} · 🎨 색 · 📦 치우기`] : ['🎨 색 바꾸기 · 📦 치우기', `${FURN[inn[L][home.inCell].t | 0]?.name}${L === 'u' ? ' (위)' : L === 'g' ? ' (바닥)' : ''}`]) : null; }, run: () => { const inn = S.plots[home.id]?.in, L = topLayer(inn, home.inCell); if (TANK[inn?.[L]?.[home.inCell]?.t | 0]) openTankMenu(home.inCell); else openFurnMenu(home.inCell); } }); /* 🎨 1105zh · 🫙 1106a */
@@ -18972,7 +18973,7 @@ function buildInteriors() {
       mesh(SPH_LO, g, 0.55, 0.7, 0.55, 0x5A3A8A, rx, 1.4, rz, { solid: false, flat: true, emissive: 0.25 }); for (const s2 of [-1, 1]) mesh(CONE, g, 0.12, 0.45, 0.12, 0xF2D25C, rx + s2 * 0.25, 2.1, rz, { solid: false });
       for (const s2 of [-1, 1]) mesh(SPH_LO, g, 0.6, 0.08, 0.35, 0x7A5AB0, rx + s2 * 0.6, 1.6, rz - 0.1, { solid: false, flat: true });
       raidW.label = makeLabel(g, ['🐉 보스 레이드', '선생님이 보스를 부르면 열려요'], 0.62, rx, 3.1, rz);
-      addInteract({ pos: new V3(rx + 1.6, 1, rz), r: 2.6, text: () => roomNow() === 'lib' ? ['보스 레이드 🐉', raidOn() ? `❤️ ${S.raid.hp.toLocaleString()} 남음 · 우리 반 함께` : '보스 정보 보기'] : null, run: openRaid }); }
+      addInteract({ pos: new V3(rx + 1.6, 1, rz), r: 2.6, text: () => !AP_OFF.raid && roomNow() === 'lib' ? ['보스 레이드 🐉', raidOn() ? `❤️ ${S.raid.hp.toLocaleString()} 남음 · 우리 반 함께` : '보스 정보 보기'] : null, run: openRaid }); }
     bld.leafs = []; // (1017f) 체육관 안 독서 나무는 없앴어요 → 옛 텃밭 자리의 🌳 독서 나무
     /* 🗑️ 1108u 광장 독서 쉼터 삭제 */ buildClover(); /* 🍀 1108v 그 자리에 위브리북 클로버함 */
   }
@@ -19526,6 +19527,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z', d: '11월 30일', items: ['🧹 잘 쓰지 않는 것을 정리했어요: 🏡 우리 집 마을(땅 사기·집 꾸미기) · 🖌️ 함께 그리는 벽화 · 🐉 보스 레이드 · 🖼️ 미술 공방 전시 신청 · 🏷️ 마을 이름 투표'] },
   { id: '1108y', d: '11월 30일', items: ['🗂️ 선생님 관리화면을 콘텐츠별로 다시 정리했어요 (수업 · 칭찬·능력치 · 마음·소통 · 과목 마을 · 놀이·행사 · 마을 운영 · 설정)'] },
   { id: '1108x', d: '11월 30일', items: ['🌀 모든 마을의 포털에서 다른 마을로 바로 가요! (역사 마을 → 영어 마을처럼 · 🏠 우리 마을 광장으로도 돌아가요)'] },
   { id: '1108w', d: '11월 29일', items: ['🏆 랭킹 안내: 능력치 합계 1등은 다음 주 내내 🐲 하늘 용과 🚁 드론을 타요 · 지금 타는 친구(지난주 1등)와 이번 주 1등을 나눠 보여요'] },
