@@ -1515,7 +1515,11 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
 
     <h3>🙋 발표 칭찬 · ⭐ 능력치 주기</h3>
     <p class="hint">오른쪽 아래 🙋 버튼과 같아요. 발표한 학생 칭찬(🐚 + 반 발표 목표), 학생을 골라 능력치 주기, 🏷️ 칭호 주기(이번 주만·계속), 📝 우리 반 명단 저장을 해요.</p>
-    <div class="row-center"><button class="btn" id="tpPraiseOpen" style="background:#FFE9A8">🙋 발표 칭찬 · ⭐ 능력치 주기 열기</button></div>
+    <div class="row-center wrap"><button class="btn" id="tpPraiseOpen" style="background:#FFE9A8">🙋 발표 칭찬 · ⭐ 능력치 주기 열기</button><button class="btn" id="tpPeOpen" style="background:#FFD9B8">🏃 체육력 평가</button><button class="btn" id="tpCmpOpen" style="background:#FFE0EC">💌 오늘 오간 칭찬</button></div>
+
+    <h3>🏃 체육 마당</h3>
+    <p class="hint">🌀 포털 → 체육 마당: 📹 동작 인식 운동(팔 벌려 뛰기·스쿼트·무릎 올리기 · 영상은 저장하지 않아요) · 🤝 스포츠맨십 카드(하루 3장) · 🏆 이번 주 체육력 순위판. 체육 시간 태도 평가는 ⭐ 칭찬·능력치 탭의 🏃 체육력 평가에서 줘요.</p>
+    <div class="row-center"><button class="btn" id="tpSpgGo" style="background:#fff">🏃 체육 마당으로 가기</button></div>
 
     <h3>🏃 선생님 걷기 속도</h3>
     <div class="row-center" style="gap:6px"><select id="tpWalk" class="tinput" style="width:auto"><option value="1">기본 속도</option><option value="1.15">+15%</option><option value="1.3">+30%</option><option value="1.5">+50%</option><option value="2">2배</option></select><span class="hint" style="margin:0">이 기기에서 선생님만 · 마을에서 걷기 (탈것·공방전은 그대로)</span></div>
@@ -1664,7 +1668,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <div id="tpPgym"></div>
 
     <h3>📅 하루 능력치 상한</h3>
-    <p class="hint">과목마다 하루에 오를 수 있는 최대 점수예요 (10~500, 기본 200 · 능력치 만렙은 과목마다 누적 1000점이라 200이면 5일, 250이면 4일). 주간 랭킹 점수도 같이 막혀요. 바꾸면 바로 모두에게 적용돼요. 📚 독서 축제 기간(10월 30일까지)에는 국어력만 상한이 없어요.</p>
+    <p class="hint">과목마다 하루에 오를 수 있는 최대 점수예요 (10~500, 기본 200 · 최고 Lv15까지 약 1700점). 주간 랭킹 점수도 같이 막혀요. 바꾸면 바로 모두에게 적용돼요. 선생님이 주는 능력치(⭐ 능력치 주기 · 🏃 체육력 평가 · 🍀 클로버 인정)는 상한 없이 그대로 올라요.</p>
     <div id="tpScap"></div>
 
     <h3>⭐ 능력치 레벨 경험치</h3>
@@ -15152,14 +15156,16 @@ function printRecord(id) {
 // ---------- 선생님 관리 화면 — 🏫 학급회의 ----------
 function openMeetAdmin() { closeModals(); $('teacherPanel').classList.remove('hidden'); fillTeacherPanel(); tpShowFor($('tpMeetSec')); setTimeout(() => $('tpMeetSec')?.scrollIntoView({ block: 'start' }), 80); }
 // 🗂️ 선생님 관리 화면 탭: 제목(h3)마다 묶어서 카테고리 탭으로 보여요 (고른 탭은 이 기기에 기억)
-const TP_TABS = [['class', '🧑‍🏫 수업'], ['mission', '🎯 미션·투표'], ['village', '🏘️ 마을'], ['play', '🎮 놀이'], ['setup', '⚙️ 설정']];
+const TP_TABS = [['class', '🧑‍🏫 수업'], ['stat', '⭐ 칭찬·능력치'], ['heart', '💬 마음·소통'], ['subj', '📚 과목 마을'], ['play', '🎮 놀이·행사'], ['village', '🏘️ 마을 운영'], ['setup', '⚙️ 설정']]; /* 🗂️ 1108y 콘텐츠별로 다시 정리 */
 // 1022b: 탭마다 보여 줄 순서 (제목으로 찾아요) · 마을 탭은 마을별 묶음 · 목록에 없는 것(선생님 모습·게시판 공지·업데이트 투표·마을 미션 기록·보상 투표 등)은 숨겨요
-const TP_LAYOUT = {
-  class: [/수업 도구/, /수업 마무리/, /문제 범위/, /꿈나무 무대/, /🗓️ 시즌/, /쉬는 시간/, /이모티콘/, /발표 칭찬/, /선생님 걷기 속도/, /문해력 학습지 함께 보기/, /위브리북 클로버/, /마음 우체통/, /학급회의/, /의견함/, /감사 게시판/, /건의함/],
-  mission: [/공동 미션 \(/, /히든 미션/],
-  village: [['🏫 메인 마을', [/가게와 반 기부/, /재화 현황/, /자료실/, /벽화/]], ['🏯 역사 마을', [/역사 마을/, /과거시험장/]], ['🗽 영어 마을', [/영어 골든벨/]], ['🔤 한글 마을', [/한글 마을/]], ['⛏️ 수학 마을', [/수학 광산/, /수학 달리기장/]], ['🏡 이름 미정 마을 (예전 우리 집 마을 · 이름은 투표로 정해요)', [/마을 이름 투표/, /우리 집 마을/]]],
-  play: [/성 공방전/, /눈싸움 공방전/, /숨바꼭질/, /건물 안 활동/, /펫 체육관/, /이벤트 켜고 끄기/, /행사/], /* 🧮 1106p 수학 해전 · 🎛️ 이벤트 스위치 보이게 */
-  setup: [/개인정보/, /채팅/, /닉네임/, /접속한 친구/, /능력치 상한/, /레벨 경험치/, /규칙 점검/, /상태 파일/, /초기화/, /계절·시간/],
+const TP_LAYOUT = { /* 🗂️ 1108y */
+  class: [/수업 도구/, /수업 마무리/, /문제 범위/, /문해력 학습지 함께 보기/, /쉬는 시간/],
+  stat: [/발표 칭찬/, /위브리북 클로버/, /🗓️ 시즌/, /능력치 상한/, /레벨 경험치/],
+  heart: [/마음 우체통/, /학급회의/, /의견함/, /감사 게시판/, /건의함/, /이모티콘/, /채팅/, /닉네임 관리/],
+  subj: [['📖 국어', [/한글 마을/]], ['🔤 영어', [/영어 마을 레슨 열기/, /영어 골든벨/]], ['🧮 수학', [/수학 광산/, /수학 달리기장/]], ['🏯 사회 (역사)', [/역사 마을/, /과거시험장/]], ['🏃 체육', [/체육 마당/]]],
+  play: [/행사/, /이벤트 켜고 끄기/, /히든 미션/, /성 공방전/, /눈싸움 공방전/, /숨바꼭질/, /펫 체육관/],
+  village: [/가게와 반 기부/, /재화 현황/, /자료실/, /벽화/, /건물 안 활동/, /마을 이름 투표/, /우리 집 마을/],
+  setup: [/개인정보/, /접속한 친구/, /선생님 걷기 속도/, /계절·시간/, /규칙 점검/, /상태 파일/, /초기화/],
 };
 function initTpTabs() {
   const form = $('tpForm'); if (!form || $('tpTabs')) return;
@@ -15181,6 +15187,9 @@ function initTpTabs() {
   for (const [k, label] of TP_TABS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tp-tab'; b.dataset.tab = k; b.setAttribute('role', 'tab'); b.textContent = label; b.onclick = () => tpTab(k, true); bar.appendChild(b); }
   form.parentNode.insertBefore(bar, form);
   $('tpPraiseOpen')?.addEventListener('click', () => { closeModals(); openPraise(); });
+  $('tpPeOpen')?.addEventListener('click', () => { closeModals(); stg.tab = 'pe'; openPraise(); }); /* 🗂️ 1108y */
+  $('tpCmpOpen')?.addEventListener('click', () => { closeModals(); openLife('💌 칭찬 배달 기록', (box) => { box.textContent = ''; cmpPanel(box); }); });
+  $('tpSpgGo')?.addEventListener('click', () => { closeModals(); spgGo(); });
   $('tpMailOpen')?.addEventListener('click', () => { closeModals(); openMailbox(); }); /* 🕊️ 1108e */
   $('tpClv')?.addEventListener('click', () => { closeModals(); openCloverT(); }); /* 🍀 1108v */
   $('tpMhBig')?.addEventListener('click', async () => { closeModals(); await mhLoad(); await mhCfg(); mhBig(kws.mt || 1); }); /* 📺 1108s */
@@ -19517,6 +19526,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108y', d: '11월 30일', items: ['🗂️ 선생님 관리화면을 콘텐츠별로 다시 정리했어요 (수업 · 칭찬·능력치 · 마음·소통 · 과목 마을 · 놀이·행사 · 마을 운영 · 설정)'] },
   { id: '1108x', d: '11월 30일', items: ['🌀 모든 마을의 포털에서 다른 마을로 바로 가요! (역사 마을 → 영어 마을처럼 · 🏠 우리 마을 광장으로도 돌아가요)'] },
   { id: '1108w', d: '11월 29일', items: ['🏆 랭킹 안내: 능력치 합계 1등은 다음 주 내내 🐲 하늘 용과 🚁 드론을 타요 · 지금 타는 친구(지난주 1등)와 이번 주 1등을 나눠 보여요'] },
   { id: '1108v', d: '11월 29일', items: ['🍀 위브리북 클로버 → 국어력! 광장 🍀 클로버함에서 오늘 받은 클로버를 골라 신청 → 선생님 ✅ → 클로버 1개 📚 +25 · 🐚 +5 · 🌳 독서 나무', '📊 능력치 얻는 방법을 최신으로 정리했어요', '🎭 대본 연습은 이제 🐚만 줘요 (국어력 없음)'] },
