@@ -16730,7 +16730,7 @@ function updateHome(dt) {
   if ((home.t = (home.t || 0) - dt) <= 0) { home.t = 0.3; renderHomeBar(); }
 }
 function initHomeUI() {
-  home.doorI = addInteract({ pos: new V3(0, -99, 0), r: 2.2, text: () => { const pl = S.plots[home.doorId]; if (!pl || AP_OFF.home) return null; return pl.o === backend?.uid ? ['우리 집 들어가기 🚪', '집 안을 꾸밀 수 있어요'] : ['친구 집 놀러 가기 🏠', `🏡 친구 집 · 구경만 해요`]; }, run: () => goHome(home.doorId, true) });
+  home.doorI = addInteract({ pos: new V3(0, -99, 0), r: 2.2, text: () => { const pl = S.plots[home.doorId]; if (!pl) return null; /* 🏡 1108z8 집 들어가기는 다시 돼요 (땅 사기만 꺼져 있어요) */ return pl.o === backend?.uid ? ['우리 집 들어가기 🚪', '집 안을 꾸밀 수 있어요'] : ['친구 집 놀러 가기 🏠', `🏡 친구 집 · 구경만 해요`]; }, run: () => goHome(home.doorId, true) });
   home.exitI = addInteract({ pos: new V3(0, -99, 0), r: 1.8, text: () => home.id ? ['밖으로 나가기 🚪', '마당으로'] : null, run: () => goHome(home.id, false) });
   hpw.patI = addInteract({ pos: new V3(0, -99, 0), r: 1.6, text: () => hpw.inG && hpCur() ? ['🤚 쓰다듬기', `${HPETS[hpIdx(hpCur())].icon} ❤️ +1`] : null, run: () => hpetCare('pat') });
   home.inItem = addInteract({ pos: new V3(0, -99, 0), r: 1.7, text: () => { if (!home.inCell) return null; const inn = S.plots[home.id]?.in, L = topLayer(inn, home.inCell); return L ? (TANK[inn[L][home.inCell].t | 0] ? [`${FURN[inn[L][home.inCell].t | 0].icon} 생물 넣기 · 🍤 먹이 주기`, `${FURN[inn[L][home.inCell].t | 0].name} · 🎨 색 · 📦 치우기`] : ['🎨 색 바꾸기 · 📦 치우기', `${FURN[inn[L][home.inCell].t | 0]?.name}${L === 'u' ? ' (위)' : L === 'g' ? ' (바닥)' : ''}`]) : null; }, run: () => { const inn = S.plots[home.id]?.in, L = topLayer(inn, home.inCell); if (TANK[inn?.[L]?.[home.inCell]?.t | 0]) openTankMenu(home.inCell); else openFurnMenu(home.inCell); } }); /* 🎨 1105zh · 🫙 1106a */
@@ -19620,6 +19620,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z8', d: '12월 1일', items: ['🏡 우리 집에 다시 들어갈 수 있어요 (1108z 정리 때 문까지 같이 잠겼던 것을 고쳤어요)'] },
   { id: '1108z7', d: '12월 1일', items: ['📦 조립 공방에 「재료 얻는 곳」 안내가 생겼어요', '🔤 한글 마을 3문제 이상 · 📚 문해력 학습지 · ⛏️ 수학 광산 레일바이크 3문제마다 · 🏁 수학 달리기장 완주로도 🔩 🪵 ⚙️ 재료를 받아요'] },
   { id: '1108z6', d: '11월 30일', items: ['🪽 조립 공방 하늘 부품(날개 · 프로펠러 · 풍선)은 땅 부품을 10개 연 다음에 열 수 있어요 · 선생님이 반 전체에 열어 줄 수도 있어요'] },
   { id: '1108z5', d: '11월 30일', items: ['🛠️ 탈것 조립 공방을 찾기 쉽게 🚲 탈것 창 맨 위로 옮겼어요 (오른쪽 아래 🚲 버튼)'] },
