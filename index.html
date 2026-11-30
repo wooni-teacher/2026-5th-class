@@ -19517,6 +19517,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108x', d: '11월 30일', items: ['🌀 모든 마을의 포털에서 다른 마을로 바로 가요! (역사 마을 → 영어 마을처럼 · 🏠 우리 마을 광장으로도 돌아가요)'] },
   { id: '1108w', d: '11월 29일', items: ['🏆 랭킹 안내: 능력치 합계 1등은 다음 주 내내 🐲 하늘 용과 🚁 드론을 타요 · 지금 타는 친구(지난주 1등)와 이번 주 1등을 나눠 보여요'] },
   { id: '1108v', d: '11월 29일', items: ['🍀 위브리북 클로버 → 국어력! 광장 🍀 클로버함에서 오늘 받은 클로버를 골라 신청 → 선생님 ✅ → 클로버 1개 📚 +25 · 🐚 +5 · 🌳 독서 나무', '📊 능력치 얻는 방법을 최신으로 정리했어요', '🎭 대본 연습은 이제 🐚만 줘요 (국어력 없음)'] },
   { id: '1108u', d: '11월 29일', items: ['🗑️ 광장 독서 쉼터와 독서록 사진 인증을 정리했어요 (독서 나무와 지금까지 모은 국어력은 그대로예요)'] },
@@ -19996,28 +19997,30 @@ function buildPortal() {
   // 🌀 학교 앞: 다른 마을로 (맵을 옮겨야 하는 곳만)
   makePortal(PORTAL.x, PORTAL.z, ['🌀 마을 포털', '역사·수학·영어·한글 마을 · 체험장 · E'], 0x7C5CE8, ['포털 타기 🌀', '역사·수학·영어 마을 · 역할 체험장'], openPortal, inMainVillage);
   // 각 마을: 우리 마을 광장으로 돌아가는 포털
-  const back = ['🌀 광장 포털', '우리 마을 광장으로 · E'], bp = ['포털 타기 🌀', '우리 마을 광장으로'];
-  makePortal(HV.x0 + 11, -8.5, back, 0x3FB6A8, bp, () => travelTo('home', true), () => hvRegion());
-  makePortal(MV.station[0] + 9, -6.5, back, 0x3FB6A8, bp, () => travelTo('fromMath', true), () => mathRegion());
-  makePortal(EV.x0 + 16, -7.5, back, 0x3FB6A8, bp, () => travelTo('fromEv', true), () => evRegion());
-  makePortal(KV.cx + 12, KV.z1 - 7, back, 0x3FB6A8, bp, () => travelTo('home', true), () => kvRegion()); // 🔤 1101i 한글 마을
+  const back = ['🌀 마을 포털', '다른 마을 · 우리 마을 광장 · E'], bp = ['포털 타기 🌀', '다른 마을로 바로 · 우리 마을 광장']; /* 🌀 1108x 모든 마을에서 다른 마을로 */
+  makePortal(HV.x0 + 11, -8.5, back, 0x7C5CE8, bp, () => openPortal(() => travelTo('home', true)), () => hvRegion());
+  makePortal(MV.station[0] + 9, -6.5, back, 0x7C5CE8, bp, () => openPortal(() => travelTo('fromMath', true)), () => mathRegion());
+  makePortal(EV.x0 + 16, -7.5, back, 0x7C5CE8, bp, () => openPortal(() => travelTo('fromEv', true)), () => evRegion());
+  makePortal(KV.cx + 12, KV.z1 - 7, back, 0x7C5CE8, bp, () => openPortal(() => travelTo('home', true)), () => kvRegion()); // 🔤 1101i 한글 마을
   // 💡 광장 분수: 건의 동전 던지기 (분수 둘레 네 곳 어디서나 E)
   for (const [dx, dz] of [[0, 4.6], [0, -4.6], [4.6, 0], [-4.6, 0]]) addInteract({ pos: new V3(dx, 1, dz), r: 2.2, text: () => ['건의 던지기 🪙', '소원 분수 · 게임 개선 아이디어'], run: openIdea });
 }
-function openPortal() {
-  if (!joined || hv.travel) return;
+function portalHere() { try { return hvRegion() ? 'hv' : mathRegion() ? 'math' : evRegion() ? 'ev' : kvRegion() ? 'kv' : mkRegion() ? 'mk' : apRegion() ? 'ap' : spgRegion() ? 'spg' : trRegion() ? 'tr' : ''; } catch (e) { return ''; } } /* 🌀 1108x 지금 있는 마을 */
+function openPortal(home) { // 🌀 1108x home: 다른 마을에서 열 때 '우리 마을 광장으로' 가는 방법
+  if (!joined || hv.travel) return; const here = portalHere();
   openLife('🌀 마을 포털', (box) => {
-    box.textContent = ''; box.append(el2('p', 'hint', '어느 마을로 갈까요? 마을에 있는 🌀 광장 포털을 타면 우리 마을 광장으로 돌아와요.'));
+    box.textContent = ''; box.append(el2('p', 'hint', home ? '어느 마을로 갈까요? 여기서 다른 마을로 바로 가거나 우리 마을 광장으로 돌아가요.' : '어느 마을로 갈까요? 어느 마을에서든 🌀 포털을 타면 다른 마을로 바로 가요.'));
     const list = el2('div', 'sg-roles');
-    const dests = [['🏯', '역사 마을', '시대 퀴즈 · 서당 · 역사의 길', 'hv'], ['⛏️', '수학 광산 마을', '수학 문제로 광석 캐기', 'math'], ['🗽', '영어 마을', 'Lesson 7~12 영어 놀이 · 훈련소', 'ev'], ['🔤', '한글 마을 (국어)', '문장 · 맞춤법 · 속담 · 읽기 · 시 · 🕵️ 매체 탐정', 'kv']]; // 1101i
+    if (home) { const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'); t.append(el2('b', '', '우리 마을 광장'), el2('span', 'sg-role-tag', '처음 마을 · 분수 광장')); b.append(el2('span', 'sg-role-ic', '🏠'), t); b.style.background = '#E3F7E3'; b.onclick = () => { closeLife(); setTimeout(() => { try { if (here === 'ev') stopEvGame(); } catch (e) { } home(); }, 150); }; list.append(b); }
+    const dests = [['🏯', '역사 마을', '시대 퀴즈 · 서당 · 역사의 길', 'hv'], ['⛏️', '수학 광산 마을', '수학 문제로 광석 캐기', 'math'], ['🗽', '영어 마을', 'Lesson 7~12 영어 놀이 · 훈련소', 'ev'], ['🔤', '한글 마을 (국어)', '문장 · 맞춤법 · 속담 · 읽기 · 📰 쑥쑥 문해력', 'kv']]; // 1101i
     dests.push(['🛠️', '메이커 공방', '친구가 만든 맵 도전 · 내 맵 만들기', 'mk']); /* 1107g */
     dests.push(['🎡', '반월 놀이동산', '바이킹 · 드롭타워 · 🍿 영어 매점 · 🎨 꾸미기', 'ap']); /* 1108i */
     dests.push(['🏃', '체육 마당', '📹 동작 인식 운동 · 🤝 스포츠맨십 카드 · 🏃 체육력', 'spg']); /* 1108o */
     /* 🗑️ 1108n 반월몬스터즈 경기장 포털 삭제 */
     if (S.siege?.on) dests.unshift(['⚔️', '전쟁터', '성 공방전 중! 우리 성으로 가요', 'sg']);
     for (const [ic, name, sub, d] of dests) {
-      const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'); t.append(el2('b', '', name), el2('span', 'sg-role-tag', sub));
-      b.append(el2('span', 'sg-role-ic', ic), t); b.onclick = () => { closeLife(); setTimeout(() => d === 'mk' ? mkGo() : d === 'ap' ? apGo() : d === 'spg' ? spgGo() : d === 'sg' ? sgSpawn() : d === 'pml' ? enterRoom('pml') : travelTo(d, true), 150); }; list.append(b);
+      const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'), isHere = d === here; t.append(el2('b', '', name), el2('span', 'sg-role-tag', isHere ? '📍 지금 여기예요' : sub)); if (isHere) { b.disabled = true; b.style.opacity = '0.5'; }
+      b.append(el2('span', 'sg-role-ic', ic), t); b.onclick = () => { closeLife(); try { if (here === 'ev' && d !== 'ev') stopEvGame(); } catch (e) { } setTimeout(() => d === 'mk' ? mkGo() : d === 'ap' ? apGo() : d === 'spg' ? spgGo() : d === 'sg' ? sgSpawn() : d === 'pml' ? enterRoom('pml') : travelTo(d, true), 150); }; list.append(b);
     }
     box.append(list);
   });
@@ -26409,7 +26412,7 @@ function buildTrainCamp() {
     const bar = sgHpBar(); bar.position.set(0, 4, 0); bar.scale.set(2.2, 0.47, 1); gg.add(bar); trw.fireGate = { g: gg, bar, hp: 30 }; gg.visible = false; /* (예전 책사 체험 · 숨김) */
     const fl = new THREE.Group(); fl.position.set(2242, 0, 6); g.add(fl); cyl(fl, 0.06, 3, 0xEEEEEE, 0, 1.5, 0, o); box(fl, 1.2, 0.7, 0.05, 0xE2584A, 0.6, 2.6, 0, o); fl.visible = false; trw.flag = fl; }
   registerSolids(g, 'train');
-  makePortal(TR.cx, TR.z1 - 4, ['🌀 광장 포털', '우리 마을 광장으로 · E'], 0x3FB6A8, ['포털 타기 🌀', '우리 마을 광장으로'], () => travelTo('home', true), () => trRegion());
+  makePortal(TR.cx, TR.z1 - 4, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장 · E'], 0x7C5CE8, ['포털 타기 🌀', '다른 마을로 바로 · 우리 마을 광장'], () => openPortal(() => travelTo('home', true)), () => trRegion()); /* 🌀 1108x */
   trReset();
 }
 function trReset() { // 모두 처음 모습으로
@@ -30303,7 +30306,7 @@ function mkBuildHub() {
     addInteract({ pos: new V3(bx, 1, bz + 2), r: 3, text: () => mkRegion() ? ['🧰 맵 만들기', '내 도전 맵을 만들어 친구에게 내요'] : null, run: openMkEdit }); }
   // 🌀 광장으로
   { const bx = x + 16, bz = z + 9; const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); ring.rotation.y = Math.PI / 2; g.add(ring);
-    makeLabel(g, ['🌀 우리 마을 광장으로'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => mkRegion() ? ['🌀 광장으로 돌아가기', '우리 마을 광장'] : null, run: () => travelTo('home', true) }); }
+    makeLabel(g, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => mkRegion() ? ['🌀 포털 타기', '다른 마을로 바로 · 우리 마을 광장'] : null, run: () => openPortal(() => travelTo('home', true)) }); /* 🌀 1108x */ }
   makeLabel(g, ['🛠️ 메이커 공방', '친구가 만든 맵에 도전하고 · 내 맵을 만들어요'], 1.5, x, 6.5, z - 13);
   for (const [lx, lz] of [[-18, -11], [18, -11], [-18, 11], [18, 11]]) { cyl(g, 0.12, 3.2, 0x5A4030, x + lx, 1.6, z + lz, o); ball(g, 0.4, 0xFFE9A8, x + lx, 3.4, z + lz, { solid: false, emissive: 0.6 }); }
   g.updateMatrixWorld(true); registerSolids(g, 'mkhub'); mkW.hub = g;
@@ -30345,7 +30348,7 @@ function apBuild() {
     box(g, 9.2, 1.4, 0.4, 0xFFF1D6, X, 6.0, az, o); signPlane(g, ['🎡 반월 놀이동산'], 8.6, 1.3, X, 6.0, az + 0.22, { font: 56, fg: '#C0392B', bg: '#FFF1D6', stroke: false }); }
   // 🌀 광장으로
   { const bx = X + 10, bz = Z + D / 2 - 5; const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); ring.rotation.y = Math.PI / 2; g.add(ring);
-    makeLabel(g, ['🌀 우리 마을 광장으로'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => apRegion() ? ['🌀 광장으로 돌아가기', '우리 마을 광장'] : null, run: () => travelTo('home', true) }); }
+    makeLabel(g, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => apRegion() ? ['🌀 포털 타기', '다른 마을로 바로 · 우리 마을 광장'] : null, run: () => openPortal(() => travelTo('home', true)) }); /* 🌀 1108x */ }
   makeLabel(g, ['🎡 반월 놀이동산', '바이킹 · 드롭타워 · 🍿 영어 매점 · 🎨 꾸미기 자리'], 1.4, X, 7.5, Z + D / 2 - 8);
   // 가로등 · 나무
   for (const [lx, lz] of [[-8, 20], [8, 26], [-8, -20], [8, -26], [-20, -8], [20, 8], [-36, 8], [36, -8]]) { cyl(g, 0.12, 3.4, 0x5A4030, X + lx, 1.7, Z + lz, o); ball(g, 0.42, 0xFFE9A8, X + lx, 3.6, Z + lz, { solid: false, emissive: 0.6 }); }
@@ -30662,7 +30665,7 @@ function spgBuild() {
   { const bx = X, bz = Z + D / 2 - 12; box(g, 4.4, 2.6, 0.2, 0x2E5AAC, bx, 2.2, bz, S0); for (const s of [-1, 1]) cyl(g, 0.1, 1.0, 0x2E5AAC, bx + s * 2, 0.5, bz, o); spW.board = makeLabel(g, [''], 0.75, bx, 2.4, bz + 0.3); }
   // 🌀 광장으로
   { const bx = X + 10, bz = Z + D / 2 - 4; const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); ring.rotation.y = Math.PI / 2; g.add(ring);
-    makeLabel(g, ['🌀 우리 마을 광장으로'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => spgRegion() ? ['🌀 광장으로 돌아가기', '우리 마을 광장'] : null, run: () => travelTo('home', true) }); }
+    makeLabel(g, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => spgRegion() ? ['🌀 포털 타기', '다른 마을로 바로 · 우리 마을 광장'] : null, run: () => openPortal(() => travelTo('home', true)) }); /* 🌀 1108x */ }
   for (const [tx, tz] of [[-29, -23], [29, -23], [-29, 20], [29, 20]]) { cyl(g, 0.3, 2.2, 0x7A5436, X + tx, 1.1, Z + tz, S0); ball(g, 1.6, 0x3E9A4C, X + tx, 3.2, Z + tz, o); }
   g.updateMatrixWorld(true); registerSolids(g, 'spg');
 }
