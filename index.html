@@ -3490,7 +3490,7 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
     async festFind(i) { try { const r = await D.runTransaction(R(`state/festc/t/${i}`), c => c ? undefined : uid); return { ok: !!r.committed && r.snapshot.val() === uid }; } catch (e) { return { ok: false }; } }, // 💎 먼저 연 사람만
     async festLap(n) { try { await D.set(R(`state/festp/${uid}`), n); return { ok: true }; } catch (e) { return { ok: false }; } },
     async rankSet(wk, d) { // 🏆 이번 주 능력치 점수 (내 칸만 · 줄일 수 없어요)
-      const cur = cache.rank?.[wk]?.[uid] || {}; const o = { n: d.n }; for (const k of ['eng', 'soc', 'math', 'read']) o[k] = Math.max(d[k] | 0, cur[k] | 0);
+      const cur = cache.rank?.[wk]?.[uid] || {}; const o = { n: d.n }; for (const k of ['eng', 'soc', 'math', 'read', 'pe', 'bdm']) { const v = Math.max(d[k] | 0, cur[k] | 0); if (v || (k !== 'pe' && k !== 'bdm')) o[k] = v; } if (typeof d.lk === 'string' && /^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,10}$/.test(d.lk)) o.lk = d.lk; /* 🏃 1108z10 체육력 · 배드민턴 · 기념비 모습(lk)도 보내요 (전엔 4과목만 보내서 빠졌어요) */
       try { await D.set(R(`state/rank/${wk}/${uid}`), o); return { ok: true }; } catch (e) { return { ok: false }; } },
     async coinSpend(n) { try { await D.runTransaction(R('state/coinSpent'), c => (c || 0) + n); return { ok: true }; } catch (e) { return { ok: false }; } }, // 🪙 짓기에 쓴 반 동전
     async rideBuy(k, price) { // 🚲 탈것 열기: 탈것 칸 먼저(한 번만 · 규칙이 막아요) → 쓴 동전 늘리기
@@ -19624,6 +19624,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z10', d: '12월 2일', items: ['🏆 랭킹에 🏃 체육력 · 🏸 배드민턴이 안 나오던 문제를 고쳤어요 (점수는 저장돼 있었고, 랭킹으로 보내는 칸이 빠져 있었어요)'] },
   { id: '1108z9', d: '12월 2일', items: ['🏃 동작 인식 운동은 한 개 할 때마다 체육력이 바로 올라요 (화면 위 🏃 +숫자)', '📊 내 능력치 · 🏆 랭킹 · 체육 마당 창을 열어 둔 채로도 숫자가 바로 바뀌어요'] },
   { id: '1108z8', d: '12월 1일', items: ['🏡 우리 집에 다시 들어갈 수 있어요 (1108z 정리 때 문까지 같이 잠겼던 것을 고쳤어요)'] },
   { id: '1108z7', d: '12월 1일', items: ['📦 조립 공방에 「재료 얻는 곳」 안내가 생겼어요', '🔤 한글 마을 3문제 이상 · 📚 문해력 학습지 · ⛏️ 수학 광산 레일바이크 3문제마다 · 🏁 수학 달리기장 완주로도 🔩 🪵 ⚙️ 재료를 받아요'] },
@@ -27352,6 +27353,7 @@ function praiseSync() { // 학생 기기: 칭찬 · 반 목표 보상 받기
   const T = talkToday(), C = talkCfg();
   if (talkW.chip) { const show = joined && !!T && C.g > 0 && !cart.on && !sea.on && !sail.on && !bgOpen(), txt = !T ? '' : T.n >= C.g ? `🎉 오늘 우리 반 발표 목표 달성! (${T.n}번)` : `📣 오늘 우리 반 발표 ${T.n} / ${C.g}`; talkW.chip.classList.toggle('hidden', !show); if (talkW.chip.textContent !== txt) talkW.chip.textContent = txt; }
   const uid = backend?.uid; if (!uid || isTeacher || !stateLoaded) return;
+  if (!rankW.boot) { rankW.boot = 1; setTimeout(() => { try { rankPush(); } catch (e) { } }, 4000); } /* 🏆 1108z10 들어오면 이번 주 점수를 한 번 보내요 (빠졌던 체육력도 올라가요) */
   try { cmpSync(); } catch (e) { console.warn(e); } /* 💌 1108e */
   /* 🗑️ 1108u 독서록 사진 인증 삭제 */ try { clvSync(); } catch (e) { console.warn(e); } /* 🍀 1108v */
   { const lv = statLv('pe'); for (const [n, sl, i, t] of [[5, 'o', 6, '🏃 반월 체육복'], [10, 'x', 6, '⚡ 번개 운동화']]) if (lv >= n && !bag.own[sl + i]) { bag.own[sl + i] = 1; saveBag(); playSfx('fanfare'); showBanner(`🏃 체육력 Lv${n} 보상!`, `${t}을(를) 받았어요 · 👕 옷가게에서 입어요`, 6500); }
