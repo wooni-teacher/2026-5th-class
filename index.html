@@ -10997,6 +10997,10 @@ function updateRank(dt) { // 내 이름표 칭호 · 지난주 보상 받기 · 
   }
   if (isTeacher && rankW.checked !== pw) { rankW.checked = pw; const up = {}; for (const w of Object.keys(S.rank || {})) if (+w < pw) up[`rank/${w}`] = null; if (Object.keys(up).length) backend.adminUpdate(up); }
 }
+const statLive = { sig: '', t: '' }; /* 📊 1108z9 능력치 · 랭킹 · 체육 마당 창을 열어 둔 채로도 숫자가 바로 바뀌어요 */
+setInterval(() => { try { const P = $('lifePanel'); if (!P || P.classList.contains('hidden')) { statLive.t = ''; return; } const t = $('lpTitle').textContent; if (!/능력치|랭킹|체육|동작 인식|스포츠맨십/.test(t)) { statLive.t = ''; return; }
+  const sig = JSON.stringify([bag.stat, S.rank?.[String(weekNum())], S.sgive, bag.exDay, bag.bdmPe]); if (statLive.t !== t) { statLive.t = t; statLive.sig = sig; return; } if (sig === statLive.sig) return; statLive.sig = sig;
+  const B = $('lpBody'), y = B.scrollTop; refillLifeSoft(); B.scrollTop = y; } catch (e) { } }, 1500);
 function openRank() {
   if (!joined) return; rankPush();
   openLife('🏆 이번 주 능력치 랭킹', (box) => {
@@ -19620,6 +19624,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z9', d: '12월 2일', items: ['🏃 동작 인식 운동은 한 개 할 때마다 체육력이 바로 올라요 (화면 위 🏃 +숫자)', '📊 내 능력치 · 🏆 랭킹 · 체육 마당 창을 열어 둔 채로도 숫자가 바로 바뀌어요'] },
   { id: '1108z8', d: '12월 1일', items: ['🏡 우리 집에 다시 들어갈 수 있어요 (1108z 정리 때 문까지 같이 잠겼던 것을 고쳤어요)'] },
   { id: '1108z7', d: '12월 1일', items: ['📦 조립 공방에 「재료 얻는 곳」 안내가 생겼어요', '🔤 한글 마을 3문제 이상 · 📚 문해력 학습지 · ⛏️ 수학 광산 레일바이크 3문제마다 · 🏁 수학 달리기장 완주로도 🔩 🪵 ⚙️ 재료를 받아요'] },
   { id: '1108z6', d: '11월 30일', items: ['🪽 조립 공방 하늘 부품(날개 · 프로펠러 · 풍선)은 땅 부품을 10개 연 다음에 열 수 있어요 · 선생님이 반 전체에 열어 줄 수도 있어요'] },
@@ -27355,7 +27360,7 @@ function praiseSync() { // 학생 기기: 칭찬 · 반 목표 보상 받기
   { const keys = [uid, rosterOf(uid)].filter(Boolean), got = []; bag.sgvT ||= {}; let ch = false; // ⭐ 선생님이 준 능력치 (1021c)
     for (const st of ['eng', 'math', 'soc', 'read', 'pe']) { const tot = keys.reduce((a, k) => a + (S.sgive?.[k]?.[st] | 0), 0), sn = bag.sgvT[st] | 0;
       if (tot > sn) { addStat(st, tot - sn, true); got.push(`${STATS[st].icon} ${STATS[st].name} +${tot - sn}`); if (st === 'pe') { const pr = keys.map(k => S.sgive?.[k]).filter(Boolean).sort((a, b) => (b.pet || 0) - (a.pet || 0))[0]?.per | 0; PE_CRIT.forEach(([ic, t], i) => { if (pr & (1 << i)) got.push(`${ic} ${t}`); }); } } if (tot !== sn) { bag.sgvT[st] = tot; ch = true; } }
-    if (got.length) { saveBag(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), [0x9AF0FF, 0xFFD23C, 0xFFFFFF], 40, 4, 2); setTimeout(() => showBanner('⭐ 선생님이 능력치를 줬어요!', got.join('\n'), 6000), 300); } else if (ch) saveBag(); }
+    if (got.length) { saveBag(); rankPush(); /* 🏆 1108z9 랭킹에도 바로 */ playSfx('fanfare'); burst(player.pos.clone().setY(2.2), [0x9AF0FF, 0xFFD23C, 0xFFFFFF], 40, 4, 2); setTimeout(() => showBanner('⭐ 선생님이 능력치를 줬어요!', got.join('\n'), 6000), 300); } else if (ch) saveBag(); }
   { const keys = [...new Set([uid, rosterOf(uid)].filter(Boolean).map(tgKey))], tot = keys.reduce((a, k) => a + (S.shgive?.[k]?.n | 0), 0); // 🐚 1028b 선생님이 준 조개
     bag.shgT ??= 0; // 새 기능이라 처음엔 0부터 (그 전에 준 조개도 받아요)
     if (tot > bag.shgT) { const d = tot - bag.shgT, msg = keys.map(k => S.shgive?.[k]?.m).find(Boolean) || ''; bag.shgT = tot; earnShell(d, 'x'); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), [0xFFD23C, 0xFFB6D9, 0xFFFFFF], 40, 4, 2); setTimeout(() => showBanner(`🎁 선생님이 🐚 ${d}을(를) 줬어요!`, msg ? `💬 ${msg}` : '고마워요! 🐚 조개돈으로 쇼핑해요', 6000), 300); }
@@ -30686,7 +30691,7 @@ function exOverlay() {
   document.body.append(ov); $('exStop').onclick = () => exFinish(false); return ov;
 }
 async function exStart(k, tgt) {
-  if (exW.on) return; exW.k = k; exW.tgt = tgt; exW.n = 0; exW.st = ''; exW.msg = ''; const ov = exOverlay(); ov.classList.remove('hidden'); closeLife(); exW.on = true;
+  if (exW.on) return; exW.k = k; exW.tgt = tgt; exW.n = 0; exW.pe = 0; exW.st = ''; exW.msg = ''; const ov = exOverlay(); ov.classList.remove('hidden'); closeLife(); exW.on = true;
   $('exTop').textContent = `${EX[k].icon} ${EX[k].name} · 목표 ${tgt}개 · 준비 중…`; $('exCnt').textContent = ''; $('exMsg').textContent = '📷 카메라를 켜는 중이에요';
   try { exW.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); }
   catch (e) { $('exMsg').textContent = '⚠️ 카메라를 켜지 못했어요 (카메라 허용을 눌러 주세요)'; setTimeout(() => exFinish(true), 2500); return; }
@@ -30701,7 +30706,7 @@ async function exStart(k, tgt) {
 async function exLoop() {
   if (!exW.on) return; const v = $('exVid');
   if (!exW.busy && v.readyState >= 2) { exW.busy = true; try { await exW.pose.send({ image: v }); } catch (e) { } exW.busy = false; }
-  const left = Math.max(0, 90 - (performance.now() - exW.t0) / 1000); $('exTop').textContent = `${EX[exW.k].icon} ${EX[exW.k].name} · ${exW.n} / ${exW.tgt}개 · ⏱️ ${Math.ceil(left)}초`;
+  const left = Math.max(0, 90 - (performance.now() - exW.t0) / 1000); $('exTop').textContent = `${EX[exW.k].icon} ${EX[exW.k].name} · ${exW.n} / ${exW.tgt}개 · 🏃 +${exW.pe | 0} · ⏱️ ${Math.ceil(left)}초`;
   if (left <= 0) { exFinish(false); return; } exW.raf = requestAnimationFrame(exLoop);
 }
 function exOnRes(r) {
@@ -30710,13 +30715,16 @@ function exOnRes(r) {
   c.lineWidth = 6; c.strokeStyle = '#7FFFD4'; c.fillStyle = '#FFD23C'; for (const [a, b] of EX_BONES) { if ((L[a].visibility ?? 1) < 0.4 || (L[b].visibility ?? 1) < 0.4) continue; c.beginPath(); c.moveTo(L[a].x * cv.width, L[a].y * cv.height); c.lineTo(L[b].x * cv.width, L[b].y * cv.height); c.stroke(); }
   for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) if ((L[i].visibility ?? 1) > 0.4) { c.beginPath(); c.arc(L[i].x * cv.width, L[i].y * cv.height, 7, 0, 7); c.fill(); }
   const s = exStep(exW.k, L, exW.st); exW.st = s.st; $('exMsg').textContent = s.msg || EX[exW.k].how;
-  if (s.n) { exW.n += s.n; $('exCnt').textContent = exW.n; playSfx(exW.n % 5 ? 'pick' : 'coin'); if (exW.n >= exW.tgt) exFinish(false); }
+  if (s.n) { exW.n += s.n; $('exCnt').textContent = exW.n; playSfx(exW.n % 5 ? 'pick' : 'coin'); exPeLive(); if (exW.n >= exW.tgt) exFinish(false); }
 }
+function exPeLive() { /* 🏃 1108z9 한 개 할 때마다 체육력이 바로 올라요 (하루 EX_DAY_PE까지) */
+  if (isTeacher) return; const D = bag.exDay?.d === dayNum() ? bag.exDay : (bag.exDay = { d: dayNum(), pe: 0, sh: 0, n: 0 }), want = Math.round(exW.n * EX[exW.k].pts), give = Math.max(0, Math.min(want - (exW.pe | 0), EX_DAY_PE - (D.pe | 0)));
+  if (give > 0) { D.pe = (D.pe | 0) + give; exW.pe = (exW.pe | 0) + give; addStat('pe', give); saveBag(); } }
 function exFinish(fail) {
   if (!exW.on) return; exW.on = false; cancelAnimationFrame(exW.raf); try { exW.stream?.getTracks().forEach(t => t.stop()); } catch (e) { } exW.stream = null; $('exOv')?.classList.add('hidden');
   if (fail || !exW.n) { if (!fail) toast('🙂 다음엔 한 개라도 해 봐요!', 'info'); return; }
-  const D = bag.exDay?.d === dayNum() ? bag.exDay : { d: dayNum(), pe: 0, sh: 0, n: 0 }; const want = Math.round(exW.n * EX[exW.k].pts), pe = Math.max(0, Math.min(want, EX_DAY_PE - D.pe)), sh = Math.max(0, Math.min(Math.floor(exW.n / 2), EX_DAY_SH - D.sh));
-  D.pe += pe; D.sh += sh; D.n += exW.n; bag.exDay = D; if (pe) addStat('pe', pe); if (sh) earnShell(sh); bag.exBest ||= {}; const best = exW.n > (bag.exBest[exW.k] | 0); if (best) bag.exBest[exW.k] = exW.n; saveBag();
+  const D = bag.exDay?.d === dayNum() ? bag.exDay : { d: dayNum(), pe: 0, sh: 0, n: 0 }; const pe = exW.pe | 0 /* 🏃 1108z9 운동하는 동안 이미 받았어요 (exPeLive) */, sh = Math.max(0, Math.min(Math.floor(exW.n / 2), EX_DAY_SH - D.sh));
+  D.sh += sh; D.n += exW.n; bag.exDay = D; if (sh) earnShell(sh); bag.exBest ||= {}; const best = exW.n > (bag.exBest[exW.k] | 0); if (best) bag.exBest[exW.k] = exW.n; saveBag();
   const done = exW.n >= exW.tgt; playSfx(done ? 'fanfare' : 'coin'); burst(player.pos.clone().setY(2.4), [0x7FFFD4, 0xFFD23C, 0xFFFFFF], 40, 4, 2);
   showBanner(done ? `🎉 목표 달성! ${EX[exW.k].icon} ${exW.n}개` : `${EX[exW.k].icon} ${exW.n}개 했어요!`, `${pe ? `🏃 체육력 +${pe}` : '오늘 운동 체육력은 가득 찼어요'}${sh ? ` · 🐚 +${sh}` : ''}${best ? ' · 🏅 내 최고 기록!' : ''}`, 6000);
 }
