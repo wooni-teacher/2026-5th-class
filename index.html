@@ -19767,6 +19767,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z18', d: '12월 3일', items: ['🏁 수학 달리기장이 바뀌었어요! 등수는 🏅 점수로 (정답 ×10 − 오답 ×5 + 도착 보너스) · 정답률 60%를 넘어야 메달 · 🐚 · 완주 수학력', '🔧 틀리면 정비소! 문제를 하나 더 맞혀야 다시 출발해요 · 찍으면 오히려 느려져요'] },
   { id: '1108z17', d: '12월 3일', items: ['🎚️ 역사 공방전: 선생님이 친구마다 공방전 레벨을 정해 줄 수 있어요 (모든 과목이 적어도 그 레벨로 · 공방전에서만)'] },
   { id: '1108z16', d: '12월 3일', items: ['👯 친구 옷 따라 입기! 👕 옷가게 맨 위 「친구 옷 따라 입기」에서 친구를 골라요 (내가 가진 옷만 바로 입고, 없는 옷은 🔒로 알려 줘요)', '🛠️ 메이커 공방 맵에서는 물약 효과가 꺼져요 (점프 물약으로 벽 넘기 막기)', '🎓 마무리 축제가 1월 5일까지 늘었어요! 축제 패스 4단계 · 마지막 보상은 하늘을 나는 🛸 UFO (12/28부터)'] },
   { id: '1108z15', d: '12월 3일', items: ['🛠️ 메이커 공방 ❓ 문제 블록: 답하지 않고 창을 닫으면 다시 안 열리던 문제를 고쳤어요 (다가가면 다시 열려요)', '🏸 배드민턴: 친구가 친 콕이 뚝뚝 끊기지 않고 부드럽게 날아와요 · 화면을 가리는 친구·🤖는 잠깐 숨겨요'] },
@@ -27048,12 +27049,33 @@ function mrcGatePass(ok, who) { // who: 나(null) 또는 로봇
   const R = who || mrc; if (ok) { R.st = (R.st | 0) + 1; R.bs = Math.max(R.bs | 0, R.st); R.ok = (R.ok | 0) + 1; R.boost = 2.2; R.slow = 0; if (R.st % 3 === 0) R.fire = 3; } else { R.st = 0; R.slow = 1.8; R.boost = 0; R.fire = 0; }
   if (who) return; const p = player.pos.clone().setY(1.2);
   if (ok) { playSfx('right'); burst(p, mrc.fire > 0 ? [0xFF7A1A, 0xFFD23C, 0xFF4A1A] : [0xFFE066, 0xFFFFFF], 30, 5, 2); if (!mrc.solo || true) { if (!isTeacher) addStat('math', 1); } toast(mrc.fire > 0 ? `🔥 ${mrc.st}연속 정답! 불꽃 부스터!` : '⚡ 정답! 빨라져요', 'success'); }
-  else { playSfx('wrong'); burst(p, [0x8C8478, 0xBFB6A8], 20, 3, 1.5); const a = mrc.Q ? mrc.opts.findIndex(x => x === mrc.Q.ans) : -1; toast(`🐢 앗! 정답은 ${MRC_LN[a] || ''} ${mrc.Q ? String(mrc.Q.ans).replace(/<[^>]*>/g, '') : ''}${mrc.Q?.tip ? ` · 💡 ${mrc.Q.tip}` : ''}`, 'warn'); }
+  else { playSfx('wrong'); burst(p, [0x8C8478, 0xBFB6A8], 20, 3, 1.5); const a = mrc.Q ? mrc.opts.findIndex(x => x === mrc.Q.ans) : -1; toast(`🐢 앗! 정답은 ${MRC_LN[a] || ''} ${mrc.Q ? String(mrc.Q.ans).replace(/<[^>]*>/g, '') : ''}${mrc.Q?.tip ? ` · 💡 ${mrc.Q.tip}` : ''}`, 'warn'); mrcPitOpen(); }
 }
+/* 🔧 1108z18 틀리면 정비소: 차가 멈추고 같은 단원 문제를 하나 더 풀어야 다시 출발해요 (또 틀리면 3초 생각 시간 뒤 새 문제) → 찍으면 오히려 느려요 */
+function mrcPitOpen() {
+  if (!mrc.on || mrc.pit) return; mrc.pit = { n: 0 }; let ov = $('mrcPit');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'mrcPit'; ov.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8500;background:#FFF8EC;border:4px solid #F08A24;border-radius:18px;padding:14px 16px;max-width:min(92vw,520px);box-shadow:0 8px 30px #0005;text-align:center'; document.body.append(ov); }
+  ov.classList.remove('hidden'); mrcPitQ();
+}
+function mrcPitQ() {
+  const ov = $('mrcPit'); if (!ov || !mrc.pit) return; const id = mrc.u === 'mix' || !MINE[mrc.u] ? MINES[Math.floor(Math.random() * MINES.length)].id : mrc.u, Q = mqMake(id, mrc.lv);
+  const wrong = Q.opts.filter(x => x !== Q.ans).sort(() => Math.random() - 0.5).slice(0, 2); while (wrong.length < 2) wrong.push(wrong.length ? '모름' : '?'); const opts = [Q.ans, ...wrong].sort(() => Math.random() - 0.5);
+  ov.textContent = ''; ov.append(el2('div', 'lp-big', '🔧 정비소! 이 문제를 맞히면 다시 출발해요'), el2('p', 'hint', '천천히 풀어도 괜찮아요 · 찍어서 틀리면 3초 동안 생각 시간'));
+  if (Q.sh) { const c = drawShape(Q); c.style.maxHeight = '120px'; ov.append(c); } else if (Q.cv) { const c = Q.cv(); c.style.maxHeight = '120px'; ov.append(c); }
+  const qp = el2('div', 'mrc-qt', ''); qp.style.fontSize = '22px'; if (Q.qh) qp.innerHTML = Q.qh; else qp.textContent = Q.q; ov.append(qp);
+  const row = el2('div', 'row-center wrap'); for (const op of opts) { const b = el2('button', 'btn', ''); b.innerHTML = (Q.oh ? op : String(op).replace(/[<>&]/g, '')) + (Q.unit ? ' ' + Q.unit : ''); b.style.cssText = 'font-size:22px;min-width:96px;padding:12px 16px;background:#fff';
+    b.onclick = () => { if (!mrc.pit || mrc.pit.lock) return; if (op === Q.ans) { playSfx('right'); toast('🔧 정비 끝! 다시 출발해요', 'success'); mrcPitClose(); mrc.boost = 1.2; return; }
+      playSfx('wrong'); mrc.pit.n++; mrc.pit.lock = 1; for (const x of row.querySelectorAll('button')) x.disabled = true; const tip = el2('p', 'hint', `🤔 정답은 ${String(Q.ans).replace(/<[^>]*>/g, '')}${Q.unit ? ' ' + Q.unit : ''}${Q.tip ? ` · 💡 ${Q.tip}` : ''} · 3초 뒤 새 문제`); tip.style.cssText = 'font-size:16px;color:#B4521A;font-weight:800'; ov.append(tip);
+      setTimeout(() => { if (mrc.pit) { mrc.pit.lock = 0; mrcPitQ(); } }, 3000); }; row.append(b); }
+  ov.append(row);
+}
+function mrcPitClose() { mrc.pit = null; $('mrcPit')?.classList.add('hidden'); }
+const mrcScore = (ok, G, place) => (ok | 0) * 10 - Math.max(0, G - (ok | 0)) * 5 + ([15, 10, 6, 3][place - 1] || 0); /* 🏅 1108z18 결승 점수 = 정답 ×10 − 오답 ×5 + 도착 보너스 */
+const MRC_ACC = 0.6;
 function mrcTick(dt) {
   if (!mrc.on) return; const now = backend.now(), go = now >= mrc.t0, Lend = mrc.lp * MRC_L;
   const step = (R, me) => { if (R.fin) { R.v = Math.max(0, R.v - dt * 6); R.s += R.v * dt; return; }
-    const tgt = !go ? 0 : R.slow > 0 ? MRC.slow : R.fire > 0 ? MRC.fire : R.boost > 0 ? MRC.fast : MRC.base; R.v += (tgt - R.v) * Math.min(1, dt * (tgt > R.v ? 1.8 : 3)); R.boost -= dt; R.slow -= dt; R.fire -= dt;
+    const tgt = !go || (me && mrc.pit) ? 0 : R.slow > 0 ? MRC.slow : R.fire > 0 ? MRC.fire : R.boost > 0 ? MRC.fast : MRC.base; R.v += (tgt - R.v) * Math.min(1, dt * (tgt > R.v ? 1.8 : 3)); R.boost -= dt; R.slow -= dt; R.fire -= dt;
     R.tl += (R.lane - R.tl) * Math.min(1, dt * 9); const s0 = R.s; R.s += R.v * dt; const gs = mrc.gates[R.gi];
     if (gs != null && s0 < gs && R.s >= gs) { if (me) { const ok = !!mrc.Q && mrc.opts[mrc.lane + 1] === mrc.Q.ans; mrcGatePass(ok); R.gi++; mrcNextQ(); } else { mrcGatePass(Math.random() < R.acc, R); R.gi++; } }
     if (!me && gs != null && R.s > gs - 30 && !R.pick) { R.pick = 1; R.lane = Math.floor(Math.random() * 3) - 1; } if (!me && gs != null && R.s < gs - 30) R.pick = 0;
@@ -27072,18 +27094,19 @@ function mrcRankNow() { // [{n, s, fe, me}] 도착한 순서 → 많이 달린 �
   if (!mrc.solo && mrc.h) for (const [u, v] of mrcRacers(mrc.h)) { if (u === backend.uid) continue; const r = remotes.get(u); L.push({ n: v.n || '친구', s: v.fe ? 1e9 : +(r?.target?.rc ?? -99), fe: v.fe ? v.fe : 0, u }); }
   return L.sort((a, b) => (a.fe && b.fe) ? a.fe - b.fe : a.fe ? -1 : b.fe ? 1 : b.s - a.s); }
 function mrcFinish() { const v = mrcMine(); playSfx('fanfare'); burst(player.pos.clone().setY(1.5), RAINBOW, 60, 6, 3);
-  if (!mrc.solo && v) mrcPut({ ...v, fe: mrc.fin, ok: mrc.ok, bs: mrc.bs, at: backend.now() }); if (!isTeacher) { addStat('math', 2); earnMat('수학 달리기장 완주'); /* 🛠️ 1108z7 */ } }
+  if (!mrc.solo && v) mrcPut({ ...v, fe: mrc.fin, ok: mrc.ok, bs: mrc.bs, at: backend.now() }); if (!isTeacher && mrc.ok / Math.max(1, mrc.gates.length) >= MRC_ACC) { addStat('math', 2); earnMat('수학 달리기장 완주'); /* 🛠️ 1108z7 · 🎯 1108z18 정답률 60% 넘을 때만 */ } }
 function mrcEnd(show) { // 레이스 끝 (결과 · 보상)
-  if (!mrc.on) return; const rk = mrcRankNow(), place = rk.findIndex(r => r.me) + 1, n = rk.length;
+  if (!mrc.on) return; mrcPitClose(); const rk = mrcRankNow(), G = mrc.gates.length, acc = mrc.ok / Math.max(1, G);
+  const all = rk.map((r, i) => ({ ...r, ok: r.me ? mrc.ok : r.u ? +(mrcRacers(mrc.h).find(([u]) => u === r.u)?.[1]?.ok || 0) : +(mrc.bots.find(b => b.n === r.n)?.ok || 0), arr: r.fe ? i + 1 : 99 })); for (const r of all) r.sc = mrcScore(r.ok, G, r.arr); all.sort((a, b) => b.sc - a.sc); const place = all.findIndex(r => r.me) + 1, myScore = all[place - 1]?.sc ?? 0; /* 🏅 1108z18 점수 순위 */
   mrc.on = false; mrc.g?.parent?.remove(mrc.g); mrc.g = null; mrc.gateG?.parent?.remove(mrc.gateG); mrc.gateG = null; for (const b of mrc.bots) b.g.parent?.remove(b.g); mrc.bots = [];
   mrc.hud?.classList.add('hidden'); document.body.classList.remove('in-mrc'); player.pos.set(MRC_LOBBY[0] + (Math.random() - 0.5) * 4, 0.15, MRC_LOBBY[1] - 2); player.vy = 0;
-  if (!show) return; let sh = 0; if (mrc.fin && !isTeacher) { if (bag.mrcDay?.d !== dayNum()) bag.mrcDay = { d: dayNum(), n: 0 }; if (bag.mrcDay.n < 5) { bag.mrcDay.n++; sh = giveShellCapped(Math.round((mrc.solo ? [12, 8, 6, 4] : [30, 20, 14, 10, 8])[Math.min(place, mrc.solo ? 4 : 5) - 1] * (1 + mrc.lv * 0.15))); } saveBag(); updateHUD(null); }
-  const M = ['🥇', '🥈', '🥉']; showBanner(mrc.fin ? `${M[place - 1] || '🏁'} ${place}등!${sh ? ` 🐚 +${sh}` : ''}` : '🏁 레이스 끝!', `✅ 정답 ${mrc.ok}/${mrc.gates.length} · 🔥 최다 연속 ${mrc.bs}`, 6000);
+  if (!show) return; let sh = 0; if (mrc.fin && !isTeacher) { if (bag.mrcDay?.d !== dayNum()) bag.mrcDay = { d: dayNum(), n: 0 }; if (bag.mrcDay.n < 5 && acc >= MRC_ACC) { bag.mrcDay.n++; sh = giveShellCapped(Math.round((mrc.solo ? [12, 8, 6, 4] : [30, 20, 14, 10, 8])[Math.min(place, mrc.solo ? 4 : 5) - 1] * (1 + mrc.lv * 0.15))); } saveBag(); updateHUD(null); }
+  const M = ['🥇', '🥈', '🥉'], low = acc < MRC_ACC; showBanner(low ? '🎯 정답률이 낮아요' : mrc.fin ? `${M[place - 1] || '🏁'} 점수 ${place}등!${sh ? ` 🐚 +${sh}` : ''}` : '🏁 레이스 끝!', low ? `✅ ${mrc.ok}/${G} (${Math.round(acc * 100)}%) · 60%를 넘어야 메달 · 🐚를 받아요 · 다음엔 천천히 풀어 봐요!` : `🏅 점수 ${myScore} · ✅ 정답 ${mrc.ok}/${G} · 🔥 최다 연속 ${mrc.bs}`, 6500);
   if (!mrc.solo) mrcResult(mrc.h);
 }
 function mrcResult(h) { const H = mrcHost(h); if (!H) return; mrcW.shown = h; mrcW.clearAt = performance.now() + 25000; const L = mrcRacers(h).map(([u, v]) => ({ u, ...v })), M = ['🥇', '🥈', '🥉'];
-  const fin = L.filter(v => v.fe && !v.q).sort((a, b) => a.fe - b.fe), okTop = [...L].sort((a, b) => (b.ok | 0) - (a.ok | 0))[0], bsTop = [...L].sort((a, b) => (b.bs | 0) - (a.bs | 0))[0];
-  openLife('🏁 레이스 결과', (box) => { box.textContent = ''; fin.forEach((v, i) => box.append(el2('div', 'rank-row', `${M[i] || `${i + 1}.`} ${v.n || '친구'} · ${((v.fe - H.t0) / 1000).toFixed(1)}초 · ✅ ${v.ok | 0}`)));
+  const G = Math.max(1, mrc.gates?.length || H.ng || 1), arr = L.filter(v => v.fe && !v.q).sort((a, b) => a.fe - b.fe); arr.forEach((v, i) => { v.sc = mrcScore(v.ok, G, i + 1); }); const fin = [...arr].sort((a, b) => (b.ok / G >= MRC_ACC) - (a.ok / G >= MRC_ACC) || b.sc - a.sc) /* 🏅 1108z18 점수 순 · 정답률 60% 아래는 메달 없음 */, okTop = [...L].sort((a, b) => (b.ok | 0) - (a.ok | 0))[0], bsTop = [...L].sort((a, b) => (b.bs | 0) - (a.bs | 0))[0];
+  openLife('🏁 레이스 결과', (box) => { box.textContent = ''; box.append(el2('p', 'hint', '🏅 점수 = 정답 ×10 − 오답 ×5 + 도착 보너스(15·10·6·3) · 정답률 60%를 넘어야 메달')); fin.forEach((v, i) => { const lo = (v.ok | 0) / G < MRC_ACC; box.append(el2('div', 'rank-row', `${lo ? '🎯' : M[i] || `${i + 1}.`} ${v.n || '친구'} · 🏅 ${v.sc}점 · ✅ ${v.ok | 0}/${G} (${Math.round((v.ok | 0) / G * 100)}%) · ${((v.fe - H.t0) / 1000).toFixed(1)}초${lo ? ' · 정답률이 낮아요' : ''}`)); });
     for (const v of L.filter(v => !v.fe || v.q)) box.append(el2('div', 'rank-row', `🏳️ ${v.n || '친구'} · 도착 못 했어요`));
     box.append(el2('h3', 'lp-sec', '🎖️ 오늘의 칭찬'), el2('p', 'hint', `🏅 정답왕: ${okTop ? `${okTop.n || '친구'} (✅ ${okTop.ok | 0})` : '-'} · 🔥 연속왕: ${bsTop ? `${bsTop.n || '친구'} (${bsTop.bs | 0}연속)` : '-'}`)); }); }
 function mrcSyncTick() { // state/mrr 를 보고 출발 · 끝 · 정리 (1초에 4번)
