@@ -4806,7 +4806,7 @@ function updatePlayer(dt) {
   keepInWorld(p, x0, z0); // 기존 마을 + (열렸으면) 숲속 캠프
 
   jumpBuffer -= dt;
-  const flying = (player.avatar.rideK === 'sky' || player.avatar.rideK === 'drone' || player.avatar.rideK === 'balloon' || player.avatar.rideK === 'plane' || player.avatar.rideK === 'rudolph' || (player.avatar.rideK === 'myr' && myrFly()) || (player.avatar.rideK === 'pegs' && swHere() && !sww.down)) && !isFrozen() && !sgFrozen(); /* 🪽 1105zz2 페가수스로 하늘 섬을 날아요 */ /* 🚂 1102j 기관차도 날아요 */ // 🐲 하늘을 나는 용: 스페이스·⬆️ 오르기 · Shift·C·⬇️ 내려가기 · 손을 떼면 그 높이에 떠 있어요
+  const flying = (player.avatar.rideK === 'sky' || player.avatar.rideK === 'drone' || player.avatar.rideK === 'balloon' || player.avatar.rideK === 'plane' || player.avatar.rideK === 'rudolph' || player.avatar.rideK === 'ufo' || (player.avatar.rideK === 'myr' && myrFly()) || (player.avatar.rideK === 'pegs' && swHere() && !sww.down)) && !isFrozen() && !sgFrozen(); /* 🪽 1105zz2 페가수스로 하늘 섬을 날아요 */ /* 🚂 1102j 기관차도 날아요 */ // 🐲 하늘을 나는 용: 스페이스·⬆️ 오르기 · Shift·C·⬇️ 내려가기 · 손을 떼면 그 높이에 떠 있어요
   if (flying) { const up = keys[' '] || fly.up ? 1 : 0, dn = keys.shift || keys.c || fly.dn ? 1 : 0; player.vy = (up - dn) * FLY_VY; jumpBuffer = 0; }
   else if (boardW.on && boardW.duo) player.vy = 0; /* 🐲 1107z 친구 탈것 뒷자리: 떨어지지 않아요 (하늘에서 화면이 덜컹이던 문제) */
   else { if (jumpBuffer > 0 && player.onGround && !sea.on && !sail.on) { player.vy = JUMP * buffJump(); player.onGround = false; jumpBuffer = 0; playSfx('jump'); } player.vy -= GRAVITY * dt; }
@@ -11334,20 +11334,21 @@ const RIDE_DRONE = { k: 'drone', icon: '🚁', name: '드론', mul: 1.6, v: 26, 
 const RIDE_BALLOON = { k: 'balloon', icon: '🎈', name: '열기구', mul: 1.35, v: 27, tOnly: 1, desc: '알록달록 열기구 바구니에 타고 둥실둥실 날아요! 스페이스·⬆️ 오르기 · Shift·⬇️ 내리기 · 빠르기 +35%' }; /* 🎈 1107x 시즌 2 패스 8단계에서 드론과 둘 중 하나 */
 const RIDE_PLANE = { k: 'plane', icon: '✈️', name: '종이 비행기', mul: 1.6, v: 28, tOnly: 1, desc: '커다란 종이 비행기에 올라타 하늘을 미끄러지듯 날아요! 스페이스·⬆️ 오르기 · Shift·⬇️ 내리기 · 빠르기 +60%' }; /* ✈️ 1108a 시즌 2 패스 8단계에서 고르기 */
 const RIDE_RUDOLPH = { k: 'rudolph', icon: '🦌', name: '루돌프 썰매', mul: 1.45, v: 29, ss: '❄️ 시즌 2 패스 10단계', duo: { seats: [[-0.32, -0.9], [0.32, -0.9], [0, -1.7]], pseat: 0.82, ppose: 'sit' }, desc: '👫 친구 3명까지 썰매에 같이 타요 (모두 4명) · 빨간 코 루돌프가 하늘을 날아요! 스페이스·⬆️ 오르기 · Shift·⬇️ 내리기 · 빠르기 +45%' }; /* 🦌 1108h 시즌 2 패스 10단계 */
+const RIDE_UFO = { k: 'ufo', icon: '🛸', name: 'UFO', mul: 1.6, v: 38, ss: '🎓 마무리 축제 패스 마지막 단계', desc: '🛸 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 유리 돔 · 반짝이는 불빛 · 빛줄기 · 빠르기 +60%' }; /* 🛸 1108z16 */
 const RIDE_MYR = { k: 'myr', icon: '🛠️', get name() { return myrName(); }, mul: 1.4, v: 37, tOnly: 1, desc: '🛠️ 조립 공방에서 내가 고른 부품으로 만든 탈것 · 빠르기 +40%' }; /* 🛠️ 1108z4 */
 const RIDE_SLED = { k: 'sled', icon: '🛷', name: '눈썰매', mul: 1.5, v: 25, ss: '❄️ 시즌 2 패스 8단계', desc: '쓩~ 눈 위를 미끄러져요 · 빠르기 +50%' }; /* 🛷 1106z 시즌 2 보상 */
 const rideV = (R0, i) => R0.v || i + 1; // 탈것 번호 (players/{uid}/v)
-const DUO_BY_V = Object.fromEntries(RIDES.filter(r => r.duo).map(r => [r.v, r])), RIDE_BY_VN = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR].filter(r => r.v).map(r => [r.v, r])); /* 🐟 1103e 번호가 있는 탈것 모두 */
+const DUO_BY_V = Object.fromEntries(RIDES.filter(r => r.duo).map(r => [r.v, r])), RIDE_BY_VN = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO].filter(r => r.v).map(r => [r.v, r])); /* 🐟 1103e 번호가 있는 탈것 모두 */
 const RIDE_ROYAL = { k: 'royal', icon: '🐎', name: '왕의 말', mul: 1.3 }; // 👑 공성전 왕만 (사지 않아요)
 const RIDE_SKY = { k: 'sky', icon: '🐲', name: '하늘을 나는 용', mul: 1.7, v: 11, duo: { seats: [[0, -1.75]], pseat: 2.32, ppose: 'straddle' } /* 👫 1107x 친구 1명이 뒤에 타요 */, desc: '하늘을 훨훨! 스페이스·⬆️로 오르고 Shift·⬇️로 내려요 · 빠르기 +70%' }; // 🐲 지난주 능력치 합계 1등 보상 (이 기기 · 선생님은 늘)
 DUO_BY_V[11] = RIDE_SKY; DUO_BY_V[29] = RIDE_RUDOLPH; /* 🦌 1108h */ /* 👫 1107x 용 뒷자리 */
 const RIDE_SKY_V = 11, skyHave = () => isTeacher || !!bag.skyOwn || bag.rx?.sky === weekNum() || bag.skyDay === dayNum(); // 🥚 1102i 알에서 부화하면 계속 // 🐲 + 반 기부함 선물: 받은 날 하루 // 🐲 받은 주(월~일)에만 · 다음 월요일에 초기화 (예전에 1로 받은 것도 끝나요)
-const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
+const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
 const droneHave = () => isTeacher || !!bag.ssOwn?.drone || bag.rx?.drone === weekNum(); /* 🚁 1107p 능력치 합계 1등(그 주) · 1107x 시즌 2 패스 8단계에서 고르면 계속 */
 const balloonHave = () => isTeacher || !!bag.ssOwn?.balloon; /* 🎈 1107x */
 const planeHave = () => isTeacher || !!bag.ssOwn?.plane; /* ✈️ 1108a */
 const airPicked = () => !!(bag.ssOwn?.drone || bag.ssOwn?.balloon || bag.ssOwn?.plane);
-const rideOpen = (k) => k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k];
+const rideOpen = (k) => k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k];
 // 🎨 탈것 꾸미기: 색·장식은 🐚로 한 번 열면 모든 탈것에 쓸 수 있어요 (⭐표는 주간 랭킹 보상으로만) · 친구 화면엔 players/{uid}/q = 색×10 + 장식
 const RIDE_COLORS = [{ n: '기본' }, { n: '빨강', c: 0xE2584A }, { n: '주황', c: 0xF08A24 }, { n: '노랑', c: 0xFFD23C }, { n: '초록', c: 0x5FBE5A }, { n: '파랑', c: 0x4A9AE8 }, { n: '보라', c: 0x9A5AD8 }, { n: '분홍', c: 0xF29BB8 }, { n: '검정', c: 0x3B3F46 }, { n: '하양', c: 0xF7F4EE }, { n: '금색', c: 0xE8C547, star: 1 }];
 const RIDE_ACC = [{ icon: '·', n: '없음' }, { icon: '🚩', n: '깃발' }, { icon: '🎈', n: '풍선' }, { icon: '🌸', n: '꽃 화환' }, { icon: '🔔', n: '방울' }, { icon: '⭐', n: '별 반짝이', star: 1 }, { icon: '👑', n: '왕관', star: 1 }, { icon: '🌈', n: '무지개 꼬리', star: 1 }, { icon: '💎', n: '보석 장식', gem: 2 }, { icon: '💫', n: '오로라 고리', star: 1 }];
@@ -11499,7 +11500,7 @@ function updateRides() {
   const b = $('rideBtn'), k = player.avatar.rideK, hide = !joined || sgInSG(player.pos) || trRegion() || swIn(player.pos) || roomNow() === 'reef' || sbt.on;
   b.classList.toggle('hidden', hide); b.classList.toggle('on', !!bag.ride && rideOpen(bag.ride));
   const ic = bag.ride && rideOpen(bag.ride) ? RIDE_BY[bag.ride].icon : '🚲'; if (b.textContent !== ic) b.textContent = ic;
-  { const f = $('flyBar'), on = joined && (k === 'sky' || k === 'drone' || k === 'balloon' || k === 'plane' || k === 'rudolph' || (k === 'myr' && myrFly()) || (k === 'pegs' && swHere())); if (f.classList.contains('hidden') === on) f.classList.toggle('hidden', !on); if (!on) fly.up = fly.dn = false; } // 🐲 화면 오르기·내리기 버튼
+  { const f = $('flyBar'), on = joined && (k === 'sky' || k === 'drone' || k === 'balloon' || k === 'plane' || k === 'rudolph' || k === 'ufo' || (k === 'myr' && myrFly()) || (k === 'pegs' && swHere())); if (f.classList.contains('hidden') === on) f.classList.toggle('hidden', !on); if (!on) fly.up = fly.dn = false; } // 🐲 화면 오르기·내리기 버튼
   if (k && k !== 'royal' && k !== rideW.lastK) playSfx('pick');
   rideW.lastK = k;
 }
@@ -11603,6 +11604,35 @@ function myrGeo(g, q, H) { /* rideBuild('myr') */
     g.userData.flag = fl; }
   return { seat: top + 0.05, pose, arms, hover: myrFly(o) ? 0.4 : 0, sh: 1.6 };
 }
+/* ---------- 🛸 1108z16 UFO 탈것: Kenney Tower Defense Kit(CC0) UFO를 Blender로 크게 다듬은 모델 (xmas/ufo.bin) · 유리 돔 · 가장자리 무지갯빛 불빛 · 아래 빛 고리 · 빛줄기 · 하늘을 날아요
+   🎓 마무리 축제 시즌 패스 마지막 단계 보상 (선생님은 언제나) ---------- */
+const UFO = { geo: null, p: null, top: 1.95 };
+function ufoLoad() {
+  if (UFO.p) return UFO.p;
+  UFO.p = fetch('xmas/ufo.bin?v=1108z16').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then((buf) => {
+    const dv = new DataView(buf), hl = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); let off = 4 + hl; const C = new THREE.Color(), G = {};
+    for (const [gid, n] of H.g) { const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++, off += 12) { pos[i * 3] = dv.getInt16(off, true) / H.q; pos[i * 3 + 1] = dv.getInt16(off + 2, true) / H.q; pos[i * 3 + 2] = dv.getInt16(off + 4, true) / H.q; nor[i * 3] = dv.getInt8(off + 6) / 127; nor[i * 3 + 1] = dv.getInt8(off + 7) / 127; nor[i * 3 + 2] = dv.getInt8(off + 8) / 127; C.setRGB(dv.getUint8(off + 9) / 255, dv.getUint8(off + 10) / 255, dv.getUint8(off + 11) / 255, THREE.SRGBColorSpace); col[i * 3] = C.r; col[i * 3 + 1] = C.g; col[i * 3 + 2] = C.b; }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); G[gid] = geo; }
+    UFO.top = H.top || 1.26; UFO.geo = G; return G; }).catch((e) => { UFO.p = null; console.warn('🛸 ufo.bin', e); throw e; });
+  return UFO.p;
+}
+const UFO_MAT = { body: new THREE.MeshLambertMaterial({ vertexColors: true }), lights: new THREE.MeshBasicMaterial({ vertexColors: true }), glow: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+  dome: new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.28, shininess: 120, specular: 0xffffff, depthWrite: false, side: THREE.DoubleSide }),
+  beam: new THREE.MeshBasicMaterial({ color: 0x9AF6FF, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }) };
+function ufoGeo(g) { /* rideBuild('ufo') */
+  const fill = () => { const G = UFO.geo; if (!G || g.userData.ufoOk) return; g.userData.ufoOk = 1;
+    g.add(new THREE.Mesh(G[1], UFO_MAT.body)); const L = new THREE.Mesh(G[2], UFO_MAT.lights); g.add(L); g.userData.ufoL = L; g.add(new THREE.Mesh(G[3], UFO_MAT.glow)); const d = new THREE.Mesh(G[4], UFO_MAT.dome); d.renderOrder = 2; g.add(d);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 3.2, 3.4, 28, 1, true), UFO_MAT.beam); beam.position.y = -1.72; g.add(beam); g.userData.ufoB = beam; };
+  if (UFO.geo) fill(); else ufoLoad().then(fill).catch(() => { });
+  g.userData.ufo = 1; return { seat: UFO.top + 0.08, pose: 'sit', arms: -0.6, hover: 1.1, sh: 5.2 };
+}
+function ufoTick(g, dt, moving) {
+  const t = performance.now() / 1000; if (g.userData.ufoL) g.userData.ufoL.rotation.y += dt * (1.2 + 2.5 * moving);
+  if (g.userData.ufoB) { g.userData.ufoB.material.opacity = 0.1 + 0.07 * Math.sin(t * 4); g.userData.ufoB.scale.set(1 + 0.05 * Math.sin(t * 3), 1, 1 + 0.05 * Math.sin(t * 3)); }
+  UFO_MAT.lights.color.setHSL((t * 0.12) % 1, 0.35, 0.85 + 0.15 * Math.sin(t * 8)); UFO_MAT.glow.opacity = 0.75 + 0.25 * Math.sin(t * 5);
+  g.rotation.z = Math.sin(t * 1.3) * 0.03; g.rotation.x = Math.cos(t * 1.1) * 0.03;
+}
 function openRides() {
   if (!joined) return;
   openLife('🚲 탈것 가게', (box) => {
@@ -11624,6 +11654,8 @@ function openRides() {
       tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : '❄️ 시즌 2 패스 8단계에서 🚁 드론 · 🎈 열기구 · ✈️ 종이 비행기 중 하나를 골라 받아요')); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#FFE3C2'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('balloon'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); box.append(row); }
     { const R0 = RIDE_PLANE, have = planeHave(), on = have && bag.ride === 'plane', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* ✈️ 1108a */
       tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : '❄️ 시즌 2 패스 8단계에서 🚁 드론 · 🎈 열기구 · ✈️ 종이 비행기 중 하나를 골라 받아요')); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#EEF2F6'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('plane'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); if (have) { const dc = el2('button', 'btn', '🎨'); dc.title = '색 바꾸기'; dc.setAttribute('aria-label', '종이 비행기 색 바꾸기'); dc.onclick = () => openRideDeco('plane'); row.append(dc); } box.append(row); }
+    { const R0 = RIDE_UFO, have = rideOpen('ufo'), on = have && bag.ride === 'ufo', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* 🛸 1108z16 */
+      tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : `${R0.ss} 보상 · 받으면 계속 타요 · 하늘을 날아요`)); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#DDF7FF'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('ufo'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); box.append(row); }
     { const R0 = RIDE_RUDOLPH, have = rideOpen('rudolph'), on = have && bag.ride === 'rudolph', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* 🦌 1108h */
       tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : `${R0.ss} 보상 · 받으면 계속 타요 · 친구 3명까지 같이 타요`)); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#FFE0E0'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('rudolph'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); box.append(row); }
     { const R0 = RIDE_SLED, have = rideOpen('sled'), on = have && bag.ride === 'sled', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* 🛷 1106z */
@@ -11865,7 +11897,7 @@ function rideBuild(a, k, q = 0) {
     tri([nose, cl, lt], 0xEDEDEA); tri([nose, rt, cr], 0xE6E6E3); tri([nose, mid, cl], 0xD6D6D2); tri([nose, cr, mid], 0xCECECA); tri([nose, keel, mid], 0xC2C2BE);
     B(pl, 0.02, 0.01, 3.6, 0xB8B8B4, 0, 0.11, 0.42, { rx: 0.03 }); for (const sx of [-1, 1]) B(pl, 0.015, 0.01, 2.9, 0xD8D8D4, sx * 0.8, 0.22, -0.2, { ry: -sx * 0.5 });
     g.userData.plane = pl; seat = 0.9; pose = 'sit'; arms = -0.9; hover = 0.8; sh = 2.4; /* 1108b 다리를 앞으로 뻗고 앉아요 (날개를 뚫지 않게) */
-  } else if (k === 'myr') { ({ seat, pose, arms, hover, sh } = myrGeo(g, q, { B, Y, O, wheel, wings })); } /* 🛠️ 1108z4 */
+  } else if (k === 'myr') { ({ seat, pose, arms, hover, sh } = myrGeo(g, q, { B, Y, O, wheel, wings })); } else if (k === 'ufo') { ({ seat, pose, arms, hover, sh } = ufoGeo(g)); } /* 🛸 1108z16 */ /* 🛠️ 1108z4 */
   return { g, legs, wheels, wings, tails, seat, pose, arms, hover, sh };
 }
 function setRide(a, k, q = 0) {
@@ -11897,6 +11929,7 @@ function poseRide(a, moving, dt) { // 탈것 위 자세 + 탈것 움직임 (anim
   for (const [q, r] of R0.wheels) q.rotation.x += dt * moving * SPEED * 1.4 / Math.max(0.05, r) * 0.6;
   for (const [q, sd] of R0.wings) q.rotation.z = sd * (0.25 + Math.sin(ph * 0.7) * (0.35 + 0.25 * mv));
   for (const t of R0.tails) t.rotation.y = Math.sin(ph * 0.6) * 0.25;
+  if (R0.g.userData.ufo) ufoTick(R0.g, dt, moving); /* 🛸 */
   if (R0.g.userData.prop) R0.g.userData.prop.rotation.y += dt * (6 + 14 * moving); if (R0.g.userData.flag) R0.g.userData.flag.rotation.y = Math.sin(a.idle * 5) * 0.25; /* 🛠️ 1108z4 */
   if (R0.g.userData.plane) { const pl = R0.g.userData.plane, t = a.idle; pl.rotation.z = Math.sin(t * 1.1) * 0.06; pl.rotation.x = -0.06 * mv + Math.sin(t * 1.7) * 0.02; } /* ✈️ 살랑살랑 */
   if (R0.g.userData.balloon) { const fl = R0.g.userData.flame, t = a.idle; if (fl) { const k = 0.85 + Math.abs(Math.sin(t * 11)) * 0.35 + Math.sin(t * 17) * 0.08; fl.scale.set(1, k, 1); } R0.g.userData.balloon.rotation.y += dt * 0.15; R0.g.userData.balloon.parent.rotation.z = Math.sin(t * 0.9) * 0.02; } /* 🎈 불꽃 · 천천히 빙글 */
@@ -12122,7 +12155,7 @@ const BUFFS = [
   /* 🗑️ 1106m 🍄 거대 · 🔬 꼬마 물약 지움 (렉) */
 ];
 const buffOn = (k) => k !== 'spark' && typeof jmpW !== 'undefined' && jmpW.in ? (jmpW.until[k] || 0) > Date.now() || (jmpW.until.combo || 0) > Date.now() : (bag.buff?.[k] || 0) > Date.now() || (bag.buff?.combo || 0) > Date.now(); /* 🏁 1105a 점프맵 안에서는 거기서 마신 물약만 (8초) */
-const buffFair = () => !(S.siege?.on && typeof sgMine === 'function' && sgMine()); // ⚔️ 성 공방전 중에는 효과 없음
+const buffFair = () => !(S.siege?.on && typeof sgMine === 'function' && sgMine()) && !(typeof mkW !== 'undefined' && mkW?.play); // ⚔️ 성 공방전 중에는 효과 없음 · 🛠️ 1108z16 메이커 공방 맵을 하는 동안에도 (점프 물약으로 벽 넘기 막기)
 const buffSpeed = () => buffOn('speed') && buffFair() ? 1.35 : 1, buffJump = () => buffOn('jump') && buffFair() ? 1.45 : 1;
 function openPotionShop() {
   openLife('🍭 간식·물약 가게', (box) => {
@@ -15837,10 +15870,24 @@ function setWear(a, code) {
   });
   a.wearObjs = objs; a.wearHatG = h ? objs[0] : null; a.wearCover = [1, 2, 4, 6, 11, 12, 20, 21].includes(h); a.wearTal = h === 10 || h === 13 || (h >= 15 && h <= 18) || h === 23; /* 🎧 1107u 귀마개(19)·방울 털모자(20)는 탈이 아니에요 → 머리카락 그대로 · 털모자는 윗머리만 */ /* 🎩 1102m 머리를 감싸는 모자면 윗머리를 숨겨요 */ if (a.ttHead && a.wearHatG) a.wearHatG.visible = false; // 🏅 칭호 머리 장식을 달면 옷장 모자는 잠깐 벗어요
 }
+function wearCopyBox(box) { /* 👯 1108z16 친구 옷 따라 입기: 접속한 친구 옷을 보고 · 내가 가진 옷만 바로 입어요 (없는 옷은 알려 줘요) */
+  const L = [...remotes.entries()].filter(([, r]) => Number.isInteger(r.target?.w) && r.target.w > 0 && r.a?.g?.visible !== false).map(([u, r]) => ({ u, r, d: Math.hypot(r.pos.x - player.pos.x, r.pos.z - player.pos.z) })).sort((a, b) => a.d - b.d).slice(0, 12);
+  const det = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = `👯 친구 옷 따라 입기 (${L.length}명)`; sm.style.cssText = 'cursor:pointer;font-weight:800;font-size:16px;padding:6px 0'; det.append(sm); box.append(det);
+  if (!L.length) { det.append(el2('p', 'hint', '지금 옷을 입은 친구가 안 보여요. 친구와 같은 곳에 있을 때 다시 열어요!')); return; }
+  det.append(el2('p', 'hint', '내가 가진 옷은 바로 입고, 없는 옷은 🔒로 알려 줘요 (가게에서 사면 따라 입을 수 있어요)'));
+  for (const { u, r, d } of L) { const W = wearDecode(r.target.w), row = el2('div', 'lp-card wide'), top = el2('div', 'row-center wrap');
+    const its = WEAR_SLOTS.map((sl, k) => [sl, W[k] | 0]).filter(([sl, i]) => i && WEAR[sl][i]);
+    top.append(el2('b', '', `${cleanNick(r.target.n) || '친구'}${d < 8 ? ' · 👀 가까이' : ''}`), el2('span', '', its.map(([sl, i]) => (wearOwn(sl, i) ? '' : '🔒') + WEAR[sl][i].icon).join(' ')));
+    const b = el2('button', 'btn', '👯 따라 입기'); b.style.background = '#FFE9A8';
+    b.onclick = () => { let got = 0; const miss = []; WEAR_SLOTS.forEach((sl, k) => { const i = W[k] | 0; if (!WEAR[sl]?.[i] && i) return; if (!i || wearOwn(sl, i)) { if ((bag.wear[sl] | 0) !== i) { bag.wear[sl] = i; got++; } } else miss.push(WEAR[sl][i]); });
+      saveBag(); playSfx(got ? 'coin' : 'pick'); toast(`👯 ${cleanNick(r.target.n) || '친구'} 옷을 따라 입었어요${got ? ` (${got}곳 바꿈)` : ''}${miss.length ? ` · 🔒 없는 옷: ${miss.map(it => `${it.icon} ${it.name}${it.price && !it.ss && !it.star && !it.badge && !it.kk && !it.pe ? ` 🐚${it.price}` : ''}`).join(', ')}` : ''}`, miss.length ? 'info' : 'success'); refillLife(); };
+    top.append(b); row.append(top); det.append(row); }
+}
 function openWardrobe() {
   openLife('👕 옷가게 · 내 옷장', (box) => {
     box.textContent = '';
     box.append(el2('p', 'lp-big', `🐚 내 조개돈 ${bag.shell || 0}`), el2('p', 'hint', '산 옷은 이 기기에 저장되고, 입은 모습은 친구들에게도 보여요. 🏅 표시는 도감 배지를 받으면 생기고, ⭐ 표시는 주간 능력치 랭킹 1~3등 보상이에요.'));
+    wearCopyBox(box); /* 👯 1108z16 */
     clothWardrobeBox(box); // 👕 1102c 내가 만든 옷
     for (const slot of WEAR_SLOTS) {
       box.append(el2('h3', 'lp-sec', `${WEAR_SLOT[slot]} ${bag.wear[slot] ? `· 지금: ${WEAR[slot][bag.wear[slot]].icon} ${WEAR[slot][bag.wear[slot]].name}` : ''}`));
@@ -19719,6 +19766,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z16', d: '12월 3일', items: ['👯 친구 옷 따라 입기! 👕 옷가게 맨 위 「친구 옷 따라 입기」에서 친구를 골라요 (내가 가진 옷만 바로 입고, 없는 옷은 🔒로 알려 줘요)', '🛠️ 메이커 공방 맵에서는 물약 효과가 꺼져요 (점프 물약으로 벽 넘기 막기)', '🎓 마무리 축제가 1월 5일까지 늘었어요! 축제 패스 4단계 · 마지막 보상은 하늘을 나는 🛸 UFO (12/28부터)'] },
   { id: '1108z15', d: '12월 3일', items: ['🛠️ 메이커 공방 ❓ 문제 블록: 답하지 않고 창을 닫으면 다시 안 열리던 문제를 고쳤어요 (다가가면 다시 열려요)', '🏸 배드민턴: 친구가 친 콕이 뚝뚝 끊기지 않고 부드럽게 날아와요 · 화면을 가리는 친구·🤖는 잠깐 숨겨요'] },
   { id: '1108z14', d: '12월 3일', items: ['🎁 트리 조각은 선생님이 열어 준 친구에게만 보여요 · 닫으면 광장에서 사라져요'] },
   { id: '1108z13', d: '12월 3일', items: ['🎄 광장 트리가 바뀌었어요! 미술 시간에 작품을 다 그리면 선생님이 열어 줘요', '🎁 그다음 광장 곳곳에서 반짝이는 트리 조각을 하나 주워(E) → 🎄 트리에 가져가 달아요(E)', '🌟 한 명씩 달 때마다 트리에 색이 들어오고, 반 모두 달면 별과 전구가 반짝여요'] },
@@ -28961,7 +29009,7 @@ function openDailyQ() {
   openLife('📋 오늘의 할 일', (box) => {
     box.textContent = ''; const L = dqList();
     box.append(el2('p', 'hint', '날마다 할 일 3개! 하나 끝낼 때마다 🐚5와 ⭐1 · 3개 모두 하면 🐚15 더. 이번 주 ⭐10개면 🐚30, ⭐15개면 🐚60 (월요일에 새로 모아요)'));
-    { const Z = ssnNow(); if (Z && !Z.finale) { const b = el2('button', 'btn', `${Z.icon} ${Z.n} · 시즌 패스 보기 (⭐ 같이 모여요)`); b.style.cssText = `background:${Z.bg};border:2px solid ${Z.col}`; b.onclick = openSeason; const r = el2('div', 'row-center'); r.append(b); box.append(r); } }
+    { const Z = ssnNow(); if (ssnPass(Z)) { const b = el2('button', 'btn', `${Z.icon} ${Z.n} · 시즌 패스 보기 (⭐ 같이 모여요)`); b.style.cssText = `background:${Z.bg};border:2px solid ${Z.col}`; b.onclick = openSeason; const r = el2('div', 'row-center'); r.append(b); box.append(r); } }
     for (const m of L) { const cur = Math.min(m.goal, m.cur() | 0), ok = !!bag.dq?.done?.[m.id] || cur >= m.goal, card = el2('div', '');
       card.style.cssText = `display:flex;gap:10px;align-items:center;background:${ok ? '#E5F7DF' : '#fff'};border-radius:12px;padding:10px 12px;margin:7px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)${m.bonus ? ';border:2px dashed #F2C230' : ''}`;
       const ic = el2('div', '', ok ? '✅' : m.icon); ic.style.fontSize = '30px'; const tx = el2('div', ''); tx.style.flex = '1';
@@ -29000,7 +29048,7 @@ function openDqAdmin() {
     const list = el2('div', '');
     for (const r of rows) { const row = el2('div', ''); row.style.cssText = `display:flex;align-items:center;gap:8px;padding:7px 10px;margin:4px 0;border-radius:10px;background:${r.total && r.n >= r.total ? '#E5F7DF' : r.n ? '#FFF6D8' : '#fff'};box-shadow:0 1px 3px rgba(0,0,0,.06)`;
       const nm = el2('b', '', r.nm); nm.style.cssText = 'min-width:84px'; const ic = el2('span', ''); ic.style.cssText = 'flex:1;display:flex;flex-wrap:wrap;gap:4px'; for (const x of r.ms) { const m = DQ_ALL[x.id], ch = el2('span', '', `${x.ok ? '✅' : x.c ? '🟡' : '⬜'}${m.icon} ${x.c == null ? (x.ok ? '완료' : '') : `${x.c}/${x.g}`}`); ch.title = `${m.t} · ${x.c == null ? (x.ok ? '완료' : '아직 (학생이 새로고침하면 숫자가 보여요)') : `${x.c}/${x.g}`}`; ch.style.cssText = `font-size:14px;padding:2px 7px;border-radius:10px;white-space:nowrap;background:${x.ok ? '#CDEFC2' : x.c ? '#FFE9A8' : '#F0F0F0'}${m.bonus ? ';outline:1px dashed #C8A0E0' : ''}`; ic.append(ch); }
-      const Z2 = ssnNow(); row.append(nm, ic, el2('span', '', `${r.n}/${r.total} · ${r.pc}%`), el2('span', 'hint', `⭐${r.w}${Z2 && !Z2.finale ? ` · ${Z2.icon}${sspLv(r.u, Z2.id)}단계` : ''}`)); list.append(row); }
+      const Z2 = ssnNow(); row.append(nm, ic, el2('span', '', `${r.n}/${r.total} · ${r.pc}%`), el2('span', 'hint', `⭐${r.w}${ssnPass(Z2) ? ` · ${Z2.icon}${sspLv(r.u, Z2.id)}단계` : ''}`)); list.append(row); }
     if (!rows.length) list.append(el2('p', 'vempty', '오늘 기록이 아직 없어요. 학생들이 들어오면 15초 안에 나와요 (학생도 새 버전으로 새로고침해야 해요)'));
     box.append(list);
     if (absent.length) box.append(el2('p', 'hint', `👀 오늘 아직 기록이 없는 학생 (명단 기준): ${absent.join(', ')}`));
@@ -29205,31 +29253,35 @@ setInterval(() => { try { scrTick(); } catch (e) { console.warn('scr', e); } }, 
 const SSNS = [
   { id: 's1', icon: '🍂', n: '시즌 1 · 가을 수확제', sub: '🎭 꿈끼 발표회를 준비해요 · 오늘의 할 일로 ⭐를 모아요', from: Date.UTC(2026, 10, 2) / 864e5, to: Date.UTC(2026, 10, 22) / 864e5, col: '#F08A24', bg: '#FFF1E0' },
   { id: 's2', icon: '❄️', n: '시즌 2 · 겨울 마을', sub: '눈 내린 마을', from: Date.UTC(2026, 10, 23) / 864e5, to: Date.UTC(2026, 11, 27) / 864e5 /* ❄️ 1106z2 11/30 → 11/23 당겨요 */, col: '#4A9AE8', bg: '#EAF4FF' },
-  { id: 'fin', icon: '🎓', n: '5학년 마무리 축제', sub: '시상식 · 명예의 전당 · 나의 성장 기록장', from: Date.UTC(2026, 11, 28) / 864e5, to: Date.UTC(2026, 11, 30) / 864e5, col: '#B58CF0', bg: '#F4EEFF', finale: true },
+  { id: 'fin', icon: '🎓', n: '5학년 마무리 축제', sub: '시상식 · 명예의 전당 · 나의 성장 기록장 · 🛸 UFO 패스', from: Date.UTC(2026, 11, 28) / 864e5, to: Date.UTC(2027, 0, 5) / 864e5 /* 🎓 1108z16 1/5까지 */, col: '#B58CF0', bg: '#F4EEFF', finale: true, stars: [3, 7, 12, 18] /* 🛸 짧은 패스 4단계 */ },
 ];
 const SSN_STARS = [3, 6, 10, 15, 20, 26, 32, 40, 48, 56]; // 단계마다 필요한 누적 ⭐
+const ssnSt = (Z) => Z?.stars || SSN_STARS, ssnPass = (Z) => !!Z && (!Z.finale || !!SSN_REW[Z.id]), ssnPk = (id) => id === 'fin' ? 's3' : id; /* 🎓 1108z16 마무리 축제도 짧은 패스 · 서버 키 s3 */
 const SSN_REW = { // [종류, 키, 아이콘, 이름] · wear: 'h10' = 모자 10번 · pet: 펫 옷 키 · title: 칭호 키 · trail: 발자국 번호
+  fin: [['title', 'ssg', '🎉', '칭호 🎉축제손님'], ['trail', 't5', '🎊', '축제 꽃가루 발자국'], ['title', 'ssh', '🎓', '칭호 🎓멋진5학년'], ['ride', 'ufo', '🛸', 'UFO 탈것 (하늘을 날아요!)']], /* 🛸 1108z16 */
   s1: [['pet', 'maple', '🍁', '펫 단풍 스카프'], ['title', 'ssa', '🍂', '칭호 🍂수확꾼'], ['wear', 'f8', '🎤', '무대 헤드셋 마이크'], ['trail', 't1', '🍂', '단풍잎 발자국'], ['pet', 'scare', '🌾', '펫 허수아비 모자'],
     ['wear', 'h10', '🎃', '호박 모자'], ['title', 'ssb', '🎭', '칭호 🎭꿈끼스타'], ['trail', 't2', '✨', '무대 별빛 발자국'], ['wear', 'b10', '🍁', '단풍 망토'], ['title', 'ssc', '👑', '칭호 👑수확제왕']],
   s2: [['pet', 'wmuff', '🧣', '펫 눈꽃 털목도리'], ['title', 'ssd', '❄️', '칭호 ❄️눈송이'], ['wear', 'h19', '🎧', '털 귀마개'], ['trail', 't3', '❄️', '눈송이 발자국'],
     ['pet', 'rudolph', '🦌', '펫 루돌프 뿔', [['snow', 'snwdeco', '⛄', '눈사람 꾸미기 (내가 함께 만든 눈사람에 장식)']]], ['wear', 'h20', '🧶', '방울 털모자', [['boat', 'bdwin', '🚢', '배 겨울 장식']]],
     ['title', 'sse', '⛄', '칭호 ⛄눈사람장인'], ['ride', 'sled', '🛷', '눈썰매 탈것', [['trail', 't4', '🌌', '오로라 발자국'], ['pick', 'air', '🎁', '🚁 드론 · 🎈 열기구 · ✈️ 종이 비행기 (하나 골라요)']]], ['wear', 'b17', '🧥', '하얀 눈꽃 망토'], ['hpet', 'peng', '🐧', '아기 펭귄 펫', [['title', 'ssf', '👑', '칭호 👑겨울왕'], ['ride', 'rdr', '🦌', '루돌프 썰매 탈것 (친구 3명까지 같이)']]]], // ❄️ 1106z 시즌 2 (5번째 칸 = 같이 받는 보상)
 };
+const SSN_TRAIL_FIN = { icon: '🎊', n: '축제 꽃가루 발자국', cols: [0xFF6B9A, 0xFFD23C, 0x6BD0FF, 0x9AE66B] }; /* 🎊 1108z16 → SSN_TRAIL[5] */
 const SSN_TRAIL = [null, { icon: '🍂', n: '단풍잎 발자국', cols: [0xE8913A, 0xF2B640, 0xC0392B] }, { icon: '✨', n: '무대 별빛 발자국', cols: [0xFFE066, 0xFFFFFF, 0xB58CF0] }, { icon: '❄️', n: '눈송이 발자국', cols: [0xFFFFFF, 0xCFE8FF, 0x9FD0F5] }, { icon: '🌌', n: '오로라 발자국', cols: [0x5FE3A1, 0x7AB8FF, 0xC48CFF] }];
+SSN_TRAIL[5] = SSN_TRAIL_FIN; /* 🎊 1108z16 */
 const ssnById = (id) => SSNS.find(x => x.id === id);
 function ssnNow() { const o = S.ssnc; if (o && o !== 'auto' && ssnById(o)) return ssnById(o); const d = dayNum(); return SSNS.find(x => d >= x.from && d <= x.to) || null; }
 const ssnLeft = (Z) => Math.max(0, Z.to - dayNum());
 const ssnMD = (d) => { const t = new Date(d * 864e5); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
-const sspLv = (u, sid) => u === backend?.uid && bag.ssn?.id === sid ? bag.ssn.lv | 0 : +S.ssp?.[u]?.[sid] || 0;
+const sspLv = (u, sid) => u === backend?.uid && bag.ssn?.id === sid ? bag.ssn.lv | 0 : +S.ssp?.[u]?.[sid === 'fin' ? 's3' : sid] || 0;
 const ssOwn = (k) => isTeacher || !!bag.ssOwn?.[k];
-const SSN_TITLE = { ssa: ['🍂수확꾼', 's1', 2], ssb: ['🎭꿈끼스타', 's1', 7], ssc: ['👑수확제왕', 's1', 10], ssd: ['❄️눈송이', 's2', 2], sse: ['⛄눈사람장인', 's2', 7], ssf: ['👑겨울왕', 's2', 10] }; // 키: [글, 시즌, 단계]
+const SSN_TITLE = { ssa: ['🍂수확꾼', 's1', 2], ssb: ['🎭꿈끼스타', 's1', 7], ssc: ['👑수확제왕', 's1', 10], ssd: ['❄️눈송이', 's2', 2], sse: ['⛄눈사람장인', 's2', 7], ssf: ['👑겨울왕', 's2', 10], ssg: ['🎉축제손님', 'fin', 1], ssh: ['🎓멋진5학년', 'fin', 3] }; // 키: [글, 시즌, 단계]
 const ssnTitles = (u) => Object.entries(SSN_TITLE).filter(([, [, sid, lv]]) => sspLv(u, sid) >= lv).map(([k, [t]]) => [k, t, '']).reverse();
 function ssnStar(n = 1) { // ⭐ 시즌 별 (시즌이 열려 있을 때만 · 마무리 축제 때는 안 모아요)
-  const Z = ssnNow(); if (!Z || Z.finale || isTeacher) return;
+  const Z = ssnNow(); if (!ssnPass(Z) || isTeacher) return;
   if (bag.ssn?.id !== Z.id) bag.ssn = { id: Z.id, s: 0, lv: 0 };
   bag.ssn.s += n; const R = SSN_REW[Z.id] || []; let up = 0;
-  while (bag.ssn.lv < SSN_STARS.length && bag.ssn.s >= SSN_STARS[bag.ssn.lv] && R[bag.ssn.lv]) { const [kind, key, ic, nm, also] = R[bag.ssn.lv]; bag.ssn.lv++; up = bag.ssn.lv; ssnGive(kind, key); for (const [k2, key2] of also || []) ssnGive(k2, key2); setTimeout(() => { playSfx('fanfare'); burst(player.pos.clone().setY(2.4), RAINBOW, 60, 6, 3); showBanner(`${Z.icon} 시즌 패스 ${up}단계!`, `${ic} ${nm}${(also || []).map(x => ` + ${x[2]} ${x[3]}`).join('')}을(를) 받았어요! ${ssnHow(kind)}`, 6500); }, 900); }
-  saveBag(); if (up) backend.sspSet?.(Z.id, bag.ssn.lv);
+  while (bag.ssn.lv < ssnSt(Z).length && bag.ssn.s >= ssnSt(Z)[bag.ssn.lv] && R[bag.ssn.lv]) { const [kind, key, ic, nm, also] = R[bag.ssn.lv]; bag.ssn.lv++; up = bag.ssn.lv; ssnGive(kind, key); for (const [k2, key2] of also || []) ssnGive(k2, key2); setTimeout(() => { playSfx('fanfare'); burst(player.pos.clone().setY(2.4), RAINBOW, 60, 6, 3); showBanner(`${Z.icon} 시즌 패스 ${up}단계!`, `${ic} ${nm}${(also || []).map(x => ` + ${x[2]} ${x[3]}`).join('')}을(를) 받았어요! ${ssnHow(kind)}`, 6500); }, 900); }
+  saveBag(); if (up) backend.sspSet?.(ssnPk(Z.id), bag.ssn.lv);
 }
 const ssnHow = (kind) => kind === 'wear' ? '👕 옷가게에서 입어요' : kind === 'pet' ? '🐾 펫 가게에서 입혀요' : kind === 'title' ? '📊 → 🏷️ 내 칭호에서 달아요' : kind === 'ride' ? '🚲 탈것 가게에서 타요' : kind === 'hpet' ? '🐾 펫 가게에서 데려와요 (무료)' : kind === 'boat' ? '⛵ 조선소에서 배에 올려요' : kind === 'snow' ? '⛄ 광장 눈사람에 저절로 달려요' : '👣 시즌 창에서 골라요';
 function openSsnAirPick() { /* 🎁 1107x 시즌 2 패스 8단계: 🚁 드론 또는 🎈 열기구 하나 (한 번 고르면 바꿀 수 없어요) */
@@ -29250,7 +29302,7 @@ function ssnGive(kind, key) {
 function ssnSync() { // 다시 들어왔을 때 서버 단계가 모자라면 채워요 (칭호가 친구들에게 보이게)
   if (!isTeacher && bag.ssn?.id === 's2' && (bag.ssn.lv | 0) >= 10 && !bag.ssOwn?.rdr) { (bag.ssOwn ||= {}).rdr = 1; saveBag(); showBanner('🦌 루돌프 썰매를 받았어요!', '시즌 패스 10단계 보상이 새로 생겼어요 · 🚲 탈것 창에서 타요', 6000); } /* 🦌 1108h 이미 10단계인 친구도 받아요 */
   const Z = ssnNow(); if (!Z || !joined || isTeacher || bag.ssn?.id !== Z.id) return;
-  const lv = bag.ssn.lv | 0; if (lv > (+S.ssp?.[backend.uid]?.[Z.id] || 0) && !ssnSync.busy) { ssnSync.busy = true; backend.sspSet?.(Z.id, lv).finally(() => { setTimeout(() => { ssnSync.busy = false; }, 10000); }); }
+  const lv = bag.ssn.lv | 0; if (lv > (+S.ssp?.[backend.uid]?.[ssnPk(Z.id)] || 0) && !ssnSync.busy) { ssnSync.busy = true; backend.sspSet?.(ssnPk(Z.id), lv).finally(() => { setTimeout(() => { ssnSync.busy = false; }, 10000); }); }
 }
 function openSeason() {
   openLife('🗓️ 시즌 패스', (box) => {
@@ -29258,14 +29310,14 @@ function openSeason() {
     if (!Z) { const nx = SSNS.find(x => x.from > dayNum()); box.append(el2('p', 'vempty', nx ? `${nx.icon} ${nx.n}이(가) ${ssnMD(nx.from)}에 시작해요!` : '시즌이 모두 끝났어요. 1년 동안 수고했어요!')); return; }
     const head = el2('div', ''); head.style.cssText = `background:${Z.bg};border:3px solid ${Z.col};border-radius:14px;padding:10px 12px;text-align:center`;
     head.append(el2('div', 'lp-big', `${Z.icon} ${Z.n}`), el2('div', 'hint', `${ssnMD(Z.from)} ~ ${ssnMD(Z.to)} · ${ssnLeft(Z) ? `${ssnLeft(Z)}일 남았어요` : '오늘이 마지막 날!'} · ${Z.sub}`)); box.append(head);
-    if (Z.finale) { box.append(el2('p', 'hint', '🎓 마무리 축제 주간이에요! 시상식과 나의 성장 기록장이 곧 열려요.')); return; }
-    const me = bag.ssn?.id === Z.id ? bag.ssn : { s: 0, lv: 0 }, R = SSN_REW[Z.id] || [], next = SSN_STARS[me.lv];
+    if (Z.finale) box.append(el2('p', 'hint', '🎓 마무리 축제 주간이에요! 짧은 축제 패스 4단계 · 마지막 단계는 🛸 UFO!')); if (!ssnPass(Z)) return;
+    const me = bag.ssn?.id === Z.id ? bag.ssn : { s: 0, lv: 0 }, R = SSN_REW[Z.id] || [], next = ssnSt(Z)[me.lv];
     box.append(el2('p', 'lp-big', isTeacher ? '🧑‍🏫 선생님은 모든 보상을 가지고 있어요' : `⭐ 시즌 별 ${me.s}개 · ${me.lv}단계${next != null && R[me.lv] ? ` (다음 단계까지 ⭐${next - me.s})` : ' · 🎉 모두 받았어요!'}`));
     box.append(el2('p', 'hint', `📋 오늘의 할 일 미션 하나 ⭐1 · 3개 모두 하면 ⭐1 더${Z.id === 's2' ? ' · 📰 문해력 학습지 제출 ⭐1 (채점 80점 넘으면 ⭐1 더)' : ''} · 받은 보상은 시즌이 끝나도 계속 가져요`));
     if (!R.length) box.append(el2('p', 'hint', '이번 시즌 보상을 준비하고 있어요!'));
     R.forEach(([kind, key, ic, nm, also], i) => { if (also) nm += also.map(x => ` + ${x[2]} ${x[3]}`).join(''); const got = isTeacher || me.lv > i, card = el2('div', ''); card.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 10px;margin:5px 0;border-radius:12px;background:${got ? '#E5F7DF' : '#fff'};box-shadow:0 1px 3px rgba(0,0,0,.07)`;
       const lv = el2('b', '', `${i + 1}단계`); lv.style.minWidth = '52px'; const icn = el2('span', '', got ? ic : '🔒'); icn.style.fontSize = '26px';
-      const tx = el2('div', ''); tx.style.flex = '1'; tx.append(el2('b', '', nm), el2('div', 'hint', got ? `✅ 받았어요 · ${ssnHow(kind)}` : `⭐ ${SSN_STARS[i]}개 모으면`));
+      const tx = el2('div', ''); tx.style.flex = '1'; tx.append(el2('b', '', nm), el2('div', 'hint', got ? `✅ 받았어요 · ${ssnHow(kind)}` : `⭐ ${ssnSt(Z)[i]}개 모으면`));
       if (got && !isTeacher && also?.some(x => x[0] === 'pick') && !airPicked()) { const pk = el2('button', 'btn', '🎁 고르기'); pk.style.background = '#FFD23C'; pk.onclick = openSsnAirPick; tx.append(pk); } /* 🎁 1107x */
       card.append(lv, icn, tx); box.append(card); });
     { const got = isTeacher || !!bag.skyOwn || !!bag.dEgg, c2 = el2('div', ''); c2.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 10px;margin:5px 0;border-radius:12px;border:2px dashed #6EC1EC;background:${got ? '#E5F7DF' : '#F2FAFF'}`; const tx2 = el2('div', ''); tx2.style.flex = '1'; tx2.append(el2('b', '', `🎁 ${SKY_EGG_LV}단계 보너스: 🥚 하늘 용 알`), el2('div', 'hint', got ? (bag.skyOwn || isTeacher ? '✅ 🐲 하늘 용이 태어났어요 · 🚲 탈것 가게에서 타고 꾸며요' : `✅ 받았어요 · 🚲 탈것 가게에서 품어 줘요 (${bag.dEgg.n | 0}/${SKY_EGG_DAYS})`) : `${SKY_EGG_LV}단계가 되면 받아요 · 3일 품으면 계속 타는 🐲 하늘을 나는 용`)); c2.append(el2('span', '', got ? '🥚' : '🔒'), tx2); c2.firstChild.style.fontSize = '26px'; box.append(c2); } // 🐲 1102i
@@ -29285,9 +29337,9 @@ function ssnTick() { // 1초마다: 시즌 버튼 · 광장 장식 · 처음 알
   const Z = ssnNow();
   if (!ssnW.btn) { const b = document.createElement('button'); b.id = 'ssnBtn'; b.className = 'hidden'; b.setAttribute('aria-label', '시즌 패스 보기'); b.onclick = openSeason; document.body.append(b); ssnW.btn = b; } /* 🎀 1105zg 화면 위 가운데 · 상단 바 아래에 붙은 리본 (단계 + 별 막대) */
   const show = !!Z && joined && !(pb3.on || cart.on || sled.on || mrail.on) && !$('hud').classList.contains('hidden'); ssnW.btn.classList.toggle('hidden', !show); document.body.classList.toggle('has-ssn', show);
-  if (show) { const me = bag.ssn?.id === Z.id ? bag.ssn : { lv: 0, s: 0 }, lv = me.lv | 0, st = me.s | 0, a = SSN_STARS[lv - 1] || 0, b2 = SSN_STARS[lv], pc = b2 ? Math.max(0, Math.min(100, Math.round((st - a) / (b2 - a) * 100))) : 100;
-    const t = Z.finale ? `${Z.icon} 마무리 축제` : isTeacher ? `${Z.icon} 시즌 패스` : `${Z.icon} 시즌 패스 · ${lv}단계`, k = [t, pc, st, Z.id].join('|');
-    if (ssnW.key !== k) { ssnW.key = k; ssnW.btn.innerHTML = ''; ssnW.btn.append(el2('span', 'ssn-t', t)); if (!Z.finale && !isTeacher) { const bar = el2('span', 'ssn-bar'), fill = el2('i', ''); fill.style.width = pc + '%'; fill.style.background = Z.col; bar.append(fill); ssnW.btn.append(bar, el2('span', 'ssn-n', b2 ? `⭐${st}/${b2}` : '⭐완료')); }
+  if (show) { const me = bag.ssn?.id === Z.id ? bag.ssn : { lv: 0, s: 0 }, lv = me.lv | 0, st = me.s | 0, a = ssnSt(Z)[lv - 1] || 0, b2 = ssnSt(Z)[lv], pc = b2 ? Math.max(0, Math.min(100, Math.round((st - a) / (b2 - a) * 100))) : 100;
+    const t = !ssnPass(Z) ? `${Z.icon} 마무리 축제` : isTeacher ? `${Z.icon} 시즌 패스` : `${Z.icon} 시즌 패스 · ${lv}단계`, k = [t, pc, st, Z.id].join('|');
+    if (ssnW.key !== k) { ssnW.key = k; ssnW.btn.innerHTML = ''; ssnW.btn.append(el2('span', 'ssn-t', t)); if (ssnPass(Z) && !isTeacher) { const bar = el2('span', 'ssn-bar'), fill = el2('i', ''); fill.style.width = pc + '%'; fill.style.background = Z.col; bar.append(fill); ssnW.btn.append(bar, el2('span', 'ssn-n', b2 ? `⭐${st}/${b2}` : '⭐완료')); }
       ssnW.btn.style.background = Z.bg; ssnW.btn.style.borderColor = Z.col; }
     const hb = $('hud').getBoundingClientRect(), top = Math.round(hb.bottom - 3) + 'px'; if (ssnW.btn.style.top !== top) ssnW.btn.style.top = top; }
   if (Z && joined && stateLoaded && ssnW.told !== Z.id && bag.ssnTold !== Z.id) { ssnW.told = Z.id; if (!isTeacher) { bag.ssnTold = Z.id; saveBag(); } setTimeout(() => { playSfx('fanfare'); showBanner(`${Z.icon} ${Z.n} 시작!`, `${Z.sub} · 화면 위 ${Z.icon} 시즌 패스 리본을 눌러 봐요`, 7000); }, 2500); }
@@ -30922,6 +30974,7 @@ async function mkGo() { // 🌀 포털 → 공방
 function mkPlay(m) { // m = { g, n, st, maker, test }
   if (!mkW.hub) mkBuildHub(); mkEnd(true); closeModals(); if (bag.ride) { bag.ride = ''; saveBag(); }
   const F = mkFieldAt(backend.uid), P = mkW.play = { ...m, F, stars: 0, need: mkCnt(m.g, 'O'), key: false, got: new Set(), open: new Set(), qCd: {}, t0: 0, tp: 0, falls: 0 };
+  if ((bag.buff?.jump || 0) > Date.now() || (bag.buff?.speed || 0) > Date.now() || (bag.buff?.combo || 0) > Date.now()) toast('🧪 메이커 맵에서는 물약 효과가 꺼져요 (맵에서 나오면 다시 켜져요)', 'info'); /* 🛠️ 1108z16 */
   mkBuildField(P); mkRespawn(true); P.t0 = performance.now(); playSfx('fanfare');
   showBanner(m.test ? '🧪 시험 플레이' : '🛠️ 도전 시작!', `${mkName(m.n)}${P.need ? ` · ⭐ ${P.need}개를 모아 🏁` : ' · 🏁까지 가요'}${!m.test && mkDesc(m.maker, m.st) ? `\n📝 ${mkDesc(m.maker, m.st)}` : ''}`, 4000);
 }
