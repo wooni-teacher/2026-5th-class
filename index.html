@@ -19719,6 +19719,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z15', d: '12월 3일', items: ['🛠️ 메이커 공방 ❓ 문제 블록: 답하지 않고 창을 닫으면 다시 안 열리던 문제를 고쳤어요 (다가가면 다시 열려요)', '🏸 배드민턴: 친구가 친 콕이 뚝뚝 끊기지 않고 부드럽게 날아와요 · 화면을 가리는 친구·🤖는 잠깐 숨겨요'] },
   { id: '1108z14', d: '12월 3일', items: ['🎁 트리 조각은 선생님이 열어 준 친구에게만 보여요 · 닫으면 광장에서 사라져요'] },
   { id: '1108z13', d: '12월 3일', items: ['🎄 광장 트리가 바뀌었어요! 미술 시간에 작품을 다 그리면 선생님이 열어 줘요', '🎁 그다음 광장 곳곳에서 반짝이는 트리 조각을 하나 주워(E) → 🎄 트리에 가져가 달아요(E)', '🌟 한 명씩 달 때마다 트리에 색이 들어오고, 반 모두 달면 별과 전구가 반짝여요'] },
   { id: '1108z10', d: '12월 2일', items: ['🏆 랭킹에 🏃 체육력 · 🏸 배드민턴이 안 나오던 문제를 고쳤어요 (점수는 저장돼 있었고, 랭킹으로 보내는 칸이 빠져 있었어요)'] },
@@ -21458,7 +21459,7 @@ function bdmStop(silent) {
   const m = bdmMatch(bdm.c);
   if (!silent && m && m.id === bdm.id && m.ph !== 'end') bdmLeave(bdm.c);
   if (!silent && bdm.hits >= 10 && !bdm.done) earnMat('배드민턴 열심히 하기');
-  bdm.on = false; $('bdmBar').classList.add('hidden'); $('bdmHit').classList.add('hidden'); $('bdmTools').classList.add('hidden'); bdmApplyView(); camPitch = 0.6;
+  bdm.on = false; bdmOcclude(true); $('bdmBar').classList.add('hidden'); $('bdmHit').classList.add('hidden'); $('bdmTools').classList.add('hidden'); bdmApplyView(); camPitch = 0.6;
 }
 const BDM_PE_WIN = 8, BDM_PE_AI = 3, BDM_PE_DAY = 24; /* 🏸 1108z3 친구에게 이기면 +8 · 🤖 컴퓨터에게 이기면 +3 · 하루 24까지 */
 function bdmEnd(won, m) {
@@ -21547,6 +21548,7 @@ function bdmCourt(c, dt) {
     const sp = bdmSlotPos(m, c, m.srv), dir = -bdmSide(bdmTeam(m.srv));
     const fpMe = m.srv === bdm.slot && bdm.view === '1' && bdm.c === c; show = sp ? new V3(sp.x + dir * (fpMe ? 2.6 : 1.0), sp.y + (fpMe ? 1.15 : m.srv === bdm.slot && bdm.c === c ? 1.6 : 1.3), sp.z + dir * (fpMe ? 0.9 : 0.6)) /* 서브할 사람 앞 오른쪽 */ : new V3(BDM.nx + dir * 4, 1.3, cz);
   }
+  if (sh?.live && V.disp && V.disp.distanceTo(show) < 6) { V.disp.lerp(show, 1 - Math.exp(-dt * 14)); show = V.disp; } else V.disp = show.clone(); /* 🏸 1108z15 친구가 친 콕이 늦게 와도 뚝 끊기지 않고 부드럽게 따라가요 */
   mesh.position.copy(show); if (sh?.live && sh.v.lengthSq() > 0.01) { mesh.lookAt(show.clone().sub(sh.v)); mesh.rotateX(Math.PI / 2); } else mesh.rotation.set(0, 0, 0);
   mesh.userData.shadow.position.set(show.x, BDM.floor + 0.02, show.z);
   // 🤖 움직이기 (모든 기기가 같은 방법으로 계산해요) · 치기와 서브는 host만
@@ -21631,6 +21633,14 @@ function bdmCourtLabels() { // 코트 위 안내: 비었는지·모으는 중·�
   for (const c of ['c0', 'c1']) { const m = bdmMatch(c), L = bld['bdmLab_' + c]; if (!L) continue; L.visible = !(bdm.on && bdm.c === c); // 내가 뛰는 코트는 위쪽 점수 띠로 봐요
     L.userData.set(!bdmLive(m) ? [`🏸 배드민턴 코트`, '비어 있어요 · 옆에서 E'] : m.ph === 'wait' ? [`⏳ ${m.n === 4 ? '복식' : '단식'} 친구 모으는 중`, `${Object.values(m.s || {}).filter(Boolean).length} / ${m.n}명 · 옆에서 E로 참가`] : [`🔵 A팀 ${m.sc?.a || 0} : ${m.sc?.b || 0} B팀 🟠`, m.n === 4 ? '복식 2:2' : '단식 1:1']); }
 }
+function bdmOcclude(off) { /* 🏸 1108z15 화면을 가리는 친구 · 🤖는 잠깐 숨겨요 (카메라와 보는 곳 사이에 있으면) */
+  const hid = bdm.hid || new Set(), now = new Set();
+  if (!off) { const C = camera.position, seg = bdm.look.clone().sub(C), len2 = Math.max(0.01, seg.lengthSq()), w = new V3(), q = new V3();
+    const test = (g) => { if (!g) return; g.getWorldPosition(w); w.y += 1.0; const t = w.clone().sub(C).dot(seg) / len2; if (t <= 0.02 || t >= 0.8) return; q.copy(C).addScaledVector(seg, t); if (q.distanceTo(w) < 1.4) now.add(g); };
+    for (const [, r] of remotes) if (r.a?.g && (r.a.g.visible || hid.has(r.a.g))) test(r.a.g);
+    const V = bdc[bdm.c]; if (V) for (const k in V.ais) test(V.ais[k].av?.g); }
+  for (const g of hid) if (!now.has(g)) g.visible = true; for (const g of now) g.visible = false; bdm.hid = now;
+}
 function bdmCamera(dt) { // 3인칭(기본): 내 뒤 조금 위에서 · 1인칭: 눈높이에서 넓게. 콕이 높이 뜨면 고개를 들어요
   if (!bdm.on) return false;
   const base = bdm.side < 0 ? -Math.PI / 2 : Math.PI / 2; camYaw = base + clamp(Math.atan2(Math.sin(camYaw - base), Math.cos(camYaw - base)), -0.6, 0.6);
@@ -21638,7 +21648,7 @@ function bdmCamera(dt) { // 3인칭(기본): 내 뒤 조금 위에서 · 1인칭
   const eye = fp ? new V3(pp.x, pp.y + 1.95, pp.z) : new V3(pp.x - f.x * 6.2, pp.y + 5.3, pp.z - f.z * 6.2); // 3인칭: 내 뒤 높은 곳에서 코트 전체를
   const look = new V3(pp.x + f.x * 6.5, 0.9, pp.z + f.z * 6.5), V = bdc[bdm.c];
   if (V?.mesh?.visible) { const s = V.mesh.position, ahead = (s.x - pp.x) * f.x + (s.z - pp.z) * f.z; if (ahead > -1.5) { const w = clamp(1 - ahead / 14, 0.2, fp ? 0.7 : 0.55); look.y = THREE.MathUtils.lerp(look.y, s.y, w); look.z = THREE.MathUtils.lerp(look.z, s.z, 0.3); } else look.y = Math.max(look.y, s.y + 1.5); }
-  camera.position.lerp(eye, 1 - Math.exp(-dt * (fp ? 18 : 9))); bdm.look = bdm.look ? bdm.look.lerp(look, 1 - Math.exp(-dt * 7)) : look.clone(); camera.lookAt(bdm.look);
+  camera.position.lerp(eye, 1 - Math.exp(-dt * (fp ? 18 : 9))); bdm.look = bdm.look ? bdm.look.lerp(look, 1 - Math.exp(-dt * 7)) : look.clone(); camera.lookAt(bdm.look); bdmOcclude();
   if (fp && bdm.racket) { const sw = bdm.swing; bdm.racket.position.copy(camera.localToWorld(new V3(0.55 - sw * 0.25, -0.52 + sw * 0.35, -0.95))); /* 화면 오른쪽 아래 구석 */ bdm.racket.quaternion.copy(camera.quaternion); bdm.racket.rotateZ(-0.5 + sw * 1.4); bdm.racket.rotateX(-0.4 - sw * 0.9); }
   return true;
 }
@@ -31045,6 +31055,7 @@ function mkTick(dt) {
     if ((it.k === 'O' || it.k === 'K') && d < 1.3 && p.y < 2.5) { P.got.add(it.i); it.m.visible = false; playSfx('pick'); burst(new V3(it.x, 1.3, it.z), [0xFFD23C, 0xFFFFFF], 16, 3, 2);
       if (it.k === 'O') { P.stars++; toast(`⭐ ${P.stars}/${P.need}`, 'success'); } else if (!P.key) { P.key = true; removeColliders('mkd'); P.dor.visible = false; toast('🔑 열쇠! 🔒 문이 모두 열렸어요', 'success'); } } }
   { const onTp = ch === 'A' || ch === 'B'; if (onTp && !P.tpLock && p.y < 0.5) { const j = P.g.indexOf(ch === 'A' ? 'B' : 'A'); if (j >= 0) { const [x, z] = mkCellXZ(j); p.set(x, 0.3, z); player.vy = 0; P.tpLock = true; playSfx('cast'); burst(new V3(x, 1, z), [0x8E5BE8, 0x3FB6A8, 0xFFFFFF], 24, 3, 2); } } else if (!onTp) P.tpLock = false; }
+  if (mkW.qOpen >= 0 && $('lifePanel').classList.contains('hidden')) { P.qCd[mkW.qOpen] = now + 1500; mkW.qOpen = -1; } /* ❓ 1108z15 답하지 않고 창을 닫으면 다시 열려요 (전엔 다시 안 열려서 블록이 안 풀렸어요) */
   if (mkW.qOpen < 0) for (const Q of P.qs) { if (P.open.has(Q.i) || now < (P.qCd[Q.i] || 0)) continue; if (Math.hypot(p.x - Q.x, p.z - Q.z) < MK_C / 2 + 1.0 && $('lifePanel').classList.contains('hidden')) { openMkQ(Q); break; } }
   if (ch === 'G' && p.y < 1.5) { if (P.stars >= P.need) mkWin(); else if (now > (P.gTip || 0)) { P.gTip = now + 2500; toast(`⭐ 별을 ${P.need - P.stars}개 더 모아야 도착해요!`, 'warn'); } }
 }
