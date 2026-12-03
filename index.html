@@ -1519,7 +1519,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
 
     <h3>🎄 광장 트리 (미술 연계)</h3>
     <p class="hint">학생마다 트리 도안을 탭으로 색칠하고 ✅ 완료 → 광장 3D 트리에 장식 색이 하나씩 들어오고 둘레 액자에 그림이 걸려요. 반 모두 완료하면 별과 전구가 반짝여요.</p>
-    <div class="row-center wrap"><button class="btn" id="tpXmtOpen" style="background:#E3F7E3">🎄 진행 상황</button><button class="btn" id="tpXmtGal" style="background:#FFE9A8">🖼️ 갤러리 · 크게 보기</button></div>
+    <div class="row-center wrap"><button class="btn" id="tpXmtOpen" style="background:#E3F7E3">🎄 진행 상황</button><button class="btn" id="tpXmtDoan" style="background:#D7F0FF">🎨 도안 열기</button><button class="btn" id="tpXmtGal" style="background:#FFE9A8">🖼️ 갤러리 · 크게 보기</button></div>
 
     <h3>🏃 체육 마당</h3>
     <p class="hint">🌀 포털 → 체육 마당: 📹 동작 인식 운동(팔 벌려 뛰기·스쿼트·무릎 올리기 · 영상은 저장하지 않아요) · 🤝 스포츠맨십 카드(하루 3장) · 🏆 이번 주 체육력 순위판. 체육 시간 태도 평가는 ⭐ 칭찬·능력치 탭의 🏃 체육력 평가에서 줘요.</p>
@@ -15293,7 +15293,7 @@ function initTpTabs() {
   $('tpPeOpen')?.addEventListener('click', () => { closeModals(); stg.tab = 'pe'; openPraise(); }); /* 🗂️ 1108y */
   $('tpCmpOpen')?.addEventListener('click', () => { closeModals(); openLife('💌 칭찬 배달 기록', (box) => { box.textContent = ''; cmpPanel(box); }); });
   $('tpSpgGo')?.addEventListener('click', () => { closeModals(); spgGo(); });
-  $('tpXmtOpen')?.addEventListener('click', () => { closeModals(); openXmtT(); }); $('tpXmtGal')?.addEventListener('click', () => { closeModals(); openXmtGallery(); }); /* 🎄 1108z11 */
+  $('tpXmtOpen')?.addEventListener('click', () => { closeModals(); openXmtT(); }); $('tpXmtDoan')?.addEventListener('click', () => { closeModals(); openXmt(); }); $('tpXmtGal')?.addEventListener('click', () => { closeModals(); openXmtGallery(); }); /* 🎄 1108z11 */
   $('tpMailOpen')?.addEventListener('click', () => { closeModals(); openMailbox(); }); /* 🕊️ 1108e */
   $('tpClv')?.addEventListener('click', () => { closeModals(); openCloverT(); }); /* 🍀 1108v */
   $('tpMhBig')?.addEventListener('click', async () => { closeModals(); await mhLoad(); await mhCfg(); mhBig(kws.mt || 1); }); /* 📺 1108s */
@@ -19300,7 +19300,7 @@ const xmtDone = () => Object.entries(S.xmt || {}).filter(([, v]) => v?.d).sort((
 const xmtName = (u, v) => rosterOf(u) || v?.n || '친구';
 function xmtAssets() {
   if (xmt.a) return Promise.resolve(xmt.a); if (xmt.loading) return xmt.loading;
-  const img = (f) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = XMT_DIR + f; });
+  const img = (f) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(f)); i.src = XMT_DIR + f + '?v=1108z12'; });
   xmt.loading = Promise.all([img('lab.png'), img('line.png')]).then(([lab, line]) => {
     const W = lab.naturalWidth, H = lab.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(lab, 0, 0); const px = c.getImageData(0, 0, W, H).data;
     const L = new Uint16Array(W * H); let n = 0; for (let i = 0; i < W * H; i++) { const v = px[i * 4] | (px[i * 4 + 1] << 8); L[i] = v; if (v > n) n = v; }
@@ -19352,7 +19352,7 @@ function xmtPalette() {
   const er = el2('button', '', '🧽'); er.style.cssText = `flex:0 0 46px;width:46px;height:46px;padding:0;border-radius:50%;border:${xmt.sel < 0 ? '5px solid #222' : '2px solid #0003'};background:#fff;font-size:22px;cursor:pointer`; er.title = '지우개'; er.onclick = () => { xmt.sel = -1; xmtPalette(); }; P.append(er);
 }
 async function openXmt(view) { /* view = { c, title } 이면 보기만 (선생님 큰 화면) */
-  if (!joined) return; try { await xmtAssets(); } catch (e) { toast('⚠️ 트리 도안을 불러오지 못했어요 (인터넷을 확인해요)', 'warn'); return; }
+  if (!joined) return; toast('🎨 도안을 여는 중…', 'info'); try { await xmtAssets(); } catch (e) { console.warn('🎄 도안', e); toast(`⚠️ 트리 도안을 불러오지 못했어요 (${e?.message || '인터넷'}) · 새로고침 후 다시 해 봐요`, 'warn'); return; }
   closeLife(); const ov = xmtOverlay(); ov.classList.remove('hidden'); const A = xmt.a, me = S.xmt?.[backend.uid];
   xmt.view = !!view; xmt.c = (view ? view.c : me?.c || '').padEnd(A.n, '0').slice(0, A.n); xmt.d = !view && !!me?.d; xmt.hist = []; xmt.zoom = 1; xmt.dirty = 0;
   $('xmtPal').style.display = view ? 'none' : ''; xmtPalette(); xmtPaint($('xmtCv'), xmt.c); $('xmtCv').style.pointerEvents = view ? 'none' : ''; xmtBar();
@@ -19387,7 +19387,7 @@ function openXmtT() { /* 관리화면 · 트리 앞 (선생님) */
   openLife('🎄 광장 트리 (미술 연계)', (box) => { box.textContent = ''; const D = xmtDone(), G = xmtGoal();
     box.append(el2('p', 'lp-big', `🎄 ${D.length} / ${G}명 완료${D.length >= G ? ' · 🌟 트리 완성!' : ''}`));
     box.append(el2('p', 'hint', `학생은 광장 트리 앞에서 🎨 도안을 탭으로 색칠하고 ✅ 완료를 눌러요 (${Math.round(XMT_NEED * 100)}% 이상 칠해야 완료). 한 명이 완료할 때마다 트리 장식 한 묶음에 색이 들어오고 둘레 액자에 그림이 걸려요. 반 모두(📝 명단 ${G}명) 완료하면 별과 전구가 반짝여요.`));
-    const r = el2('div', 'row-center wrap'), g = el2('button', 'btn', '🖼️ 갤러리 · 크게 보기'), go = el2('button', 'btn', '🎄 트리 앞으로 가기'); g.style.background = '#FFE9A8'; go.style.background = '#E3F7E3'; g.onclick = openXmtGallery; go.onclick = () => { closeLife(); xmtGo(); }; r.append(g, go); box.append(r);
+    const r = el2('div', 'row-center wrap'), dn = el2('button', 'btn', '🎨 도안 열기 (선생님 칠해 보기 · 저장 안 돼요)'), g = el2('button', 'btn', '🖼️ 갤러리 · 크게 보기'), go = el2('button', 'btn', '🎄 트리 앞으로 가기'); dn.style.background = '#D7F0FF'; g.style.background = '#FFE9A8'; go.style.background = '#E3F7E3'; dn.onclick = () => openXmt(); g.onclick = openXmtGallery; go.onclick = () => { closeLife(); xmtGo(); }; r.append(dn, g, go); box.append(r); /* 🎨 1108z12 선생님도 도안을 바로 열어요 */
     const wait = rosterNames().filter(n => !D.some(([u, v]) => xmtName(u, v) === n)); if (wait.length && rosterNames().length) box.append(el2('p', 'hint', `⏳ 아직: ${wait.join(', ')}`));
   });
 }
@@ -19401,7 +19401,7 @@ function buildXmasTree() {
     cyl(f, 0.06, 1.3, 0x8A5A34, 0, 0.65, 0, { solid: false }); box(f, 1.18, 1.5, 0.08, 0xC89B5E, 0, 1.95, -0.02, { solid: false });
     const pm = new THREE.MeshBasicMaterial({ color: 0xffffff }), pl = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 1.38), pm); pl.position.set(0, 1.95, 0.03); f.add(pl); xmt.tree.frames.push({ f, pm, key: '' }); }
   addInteract({ pos: new V3(XMT.x, 1, XMT.z + 4.6), r: 4.2, dy: 2.4, text: () => { const D = xmtDone().length, G = xmtGoal(); if (isTeacher) return ['🎄 트리 관리 · 갤러리', `${D} / ${G}명 완료`]; const m = S.xmt?.[backend?.uid]; return [m?.d ? '🎨 내 도안 다시 보기' : '🎨 트리 도안 색칠하기', `${D} / ${G}명 완료${m?.d ? ' · ✅ 나는 완료!' : ''}`]; }, run: () => isTeacher ? openXmtT() : openXmt() });
-  fetch(XMT_DIR + 'tree.bin').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then((buf) => {
+  fetch(XMT_DIR + 'tree.bin?v=1108z12').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then((buf) => {
     const dv = new DataView(buf), hl = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); let off = 4 + hl; const C = new THREE.Color();
     const white = new THREE.MeshLambertMaterial({ color: 0xF6F6F0 }), edgeM = new THREE.LineBasicMaterial({ color: 0x2A2A2A, transparent: true, opacity: 0.55 });
     for (const [gid, n] of H.g) { const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
@@ -19770,6 +19770,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z12', d: '12월 3일', items: ['🎨 선생님 화면에서도 트리 도안을 바로 열 수 있어요 (🎄 트리 관리 · 관리화면 🎄 광장 트리 → 🎨 도안 열기)'] },
   { id: '1108z11', d: '12월 3일', items: ['🎄 광장(수영장 아래 · 미술 공방 위)에 우리 반 트리가 생겼어요! 트리 앞에서 🎨 도안을 색칠하고 ✅ 완료를 눌러요', '🖍️ 색을 고르고 칸을 톡 누르면 칠해져요 · 🔍로 크게 보고 · ↩️ 되돌리기 · 🧽 지우개', '✅ 한 명이 완료할 때마다 트리 장식에 색이 들어오고, 트리 둘레 액자에 내 그림이 걸려요 · 반 모두 완료하면 🌟 트리 완성!'] },
   { id: '1108z10', d: '12월 2일', items: ['🏆 랭킹에 🏃 체육력 · 🏸 배드민턴이 안 나오던 문제를 고쳤어요 (점수는 저장돼 있었고, 랭킹으로 보내는 칸이 빠져 있었어요)'] },
   { id: '1108z9', d: '12월 2일', items: ['🏃 동작 인식 운동은 한 개 할 때마다 체육력이 바로 올라요 (화면 위 🏃 +숫자)', '📊 내 능력치 · 🏆 랭킹 · 체육 마당 창을 열어 둔 채로도 숫자가 바로 바뀌어요'] },
