@@ -19365,7 +19365,9 @@ function buildXmasTree() {
 }
 function xmtSync() { /* 단 조각만큼 색이 들어와요 */
   const T = xmt.tree; if (!T) return; const D = xmtDone(), G = xmtGoal(), k = D.length, all = k >= G, taken = xmtTaken();
-  xmt.pieces.forEach((pg, i) => { pg.visible = !taken.has(i) && bag.xmtCarry !== i; });
+  const see = isTeacher ? Object.values(S.xmpok || {}).some(Boolean) : (xmtOkFor(backend?.uid) && !xmtMine()?.d); /* 🎁 1108z14 열린 학생에게만 조각이 보여요 (선생님은 하나라도 열려 있을 때) */
+  if (!isTeacher && Number.isInteger(bag.xmtCarry) && !xmtOkFor(backend?.uid) && !xmtMine()?.d && stateLoaded) { bag.xmtCarry = null; saveBag(); toast('🎁 선생님이 조각 줍기를 닫아서 조각을 내려놓았어요', 'info'); }
+  xmt.pieces.forEach((pg, i) => { pg.visible = see && !taken.has(i) && bag.xmtCarry !== i; });
   const sig = JSON.stringify([D.map(([u, v]) => [u, v.p]), G]); if (sig === xmt.sig) return; xmt.sig = sig;
   const frac = k / G, colored = new Set(taken); if (all) for (let i = 0; i < 15; i++) colored.add(i); /* 명단이 15명보다 적어도 다 달면 장식이 모두 칠해져요 */
   for (const [gid, P] of Object.entries(T.parts)) { const n = +gid; const on = n <= 15 ? colored.has(n - 1) : n === 99 ? k >= 1 : n >= 100 && n <= 103 ? frac >= [0.12, 0.33, 0.6, 0.85][n - 100] : all; P.m.material = on ? P.on : P.white; }
@@ -19717,6 +19719,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z14', d: '12월 3일', items: ['🎁 트리 조각은 선생님이 열어 준 친구에게만 보여요 · 닫으면 광장에서 사라져요'] },
   { id: '1108z13', d: '12월 3일', items: ['🎄 광장 트리가 바뀌었어요! 미술 시간에 작품을 다 그리면 선생님이 열어 줘요', '🎁 그다음 광장 곳곳에서 반짝이는 트리 조각을 하나 주워(E) → 🎄 트리에 가져가 달아요(E)', '🌟 한 명씩 달 때마다 트리에 색이 들어오고, 반 모두 달면 별과 전구가 반짝여요'] },
   { id: '1108z10', d: '12월 2일', items: ['🏆 랭킹에 🏃 체육력 · 🏸 배드민턴이 안 나오던 문제를 고쳤어요 (점수는 저장돼 있었고, 랭킹으로 보내는 칸이 빠져 있었어요)'] },
   { id: '1108z9', d: '12월 2일', items: ['🏃 동작 인식 운동은 한 개 할 때마다 체육력이 바로 올라요 (화면 위 🏃 +숫자)', '📊 내 능력치 · 🏆 랭킹 · 체육 마당 창을 열어 둔 채로도 숫자가 바로 바뀌어요'] },
