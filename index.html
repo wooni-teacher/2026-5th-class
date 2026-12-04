@@ -11484,6 +11484,7 @@ function rideBlockMe() { // 지금 내가 탈 수 없는 까닭 (없으면 '')
   if (sgInSG(p) || trRegion()) return '⚔️ 공성전·체험장에서는 탈 수 없어요 (👑 왕만 말을 타요)';
   if (rideIndoor(p.x, p.z)) return '🏫 건물 안·경기장에서는 내려서 걸어요';
   if (inMk(p.x, p.z)) return '🛠️ 메이커 공방에서는 내려서 걸어요 (맵은 내 발로 깨요!)'; /* 1107k */
+  if (inCt(p.x, p.z)) return '🗼 협동 타워에서는 내려서 걸어요 (함께 발로 올라가요!)'; /* 1108z25 */
   if (playZoneHere(p)) return '🎮 놀이 중에는 탈것을 탈 수 없어요'; /* 1107l */
   if (hideOn() && (hideIn(backend?.uid) || isSeeker(backend?.uid))) return '🙈 숨바꼭질 중에는 탈 수 없어요';
   if (sea.on || sail.on) return '⛵ 배를 타는 중이에요';
@@ -12165,7 +12166,7 @@ const BUFFS = [
   /* 🗑️ 1106m 🍄 거대 · 🔬 꼬마 물약 지움 (렉) */
 ];
 const buffOn = (k) => k !== 'spark' && typeof jmpW !== 'undefined' && jmpW.in ? (jmpW.until[k] || 0) > Date.now() || (jmpW.until.combo || 0) > Date.now() : (bag.buff?.[k] || 0) > Date.now() || (bag.buff?.combo || 0) > Date.now(); /* 🏁 1105a 점프맵 안에서는 거기서 마신 물약만 (8초) */
-const buffFair = () => !(S.siege?.on && typeof sgMine === 'function' && sgMine()) && !(typeof mkW !== 'undefined' && mkW?.play); // ⚔️ 성 공방전 중에는 효과 없음 · 🛠️ 1108z16 메이커 공방 맵을 하는 동안에도 (점프 물약으로 벽 넘기 막기)
+const buffFair = () => !(S.siege?.on && typeof sgMine === 'function' && sgMine()) && !(typeof mkW !== 'undefined' && mkW?.play) && !(typeof inCt === 'function' && inCt(player.pos.x, player.pos.z)); /* 🗼 1108z25 협동 타워에서도 물약 효과 없음 */ // ⚔️ 성 공방전 중에는 효과 없음 · 🛠️ 1108z16 메이커 공방 맵을 하는 동안에도 (점프 물약으로 벽 넘기 막기)
 const buffSpeed = () => buffOn('speed') && buffFair() ? 1.35 : 1, buffJump = () => buffOn('jump') && buffFair() ? 1.45 : 1;
 function openPotionShop() {
   openLife('🍭 간식·물약 가게', (box) => {
@@ -19827,6 +19828,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z25', d: '12월 4일', items: ['🗼 협동 타워 벽 넘기를 막았어요 (탈것 · 물약 효과 없음 · 벽 위에 올라가면 방 입구로)'] },
   { id: '1108z24', d: '12월 4일', items: ['🗼 선생님도 협동 타워 팀을 만들고 참가할 수 있어요 · 팀 저장이 막히면 이유를 알려 줘요'] },
   { id: '1108z23', d: '12월 4일', items: ['🗼 협동 타워가 바뀌었어요! 로비 👫 팀 게시판에서 팀을 만들고(2명 이상) 난이도를 골라 🚀 출발해요 · 팀원만 함께 들어가요', '🙂 쉬움 5층 · ⏱️ 8분 / 🔥 어려움 7층 · ⏱️ 12분 (이어 밟기 · 3초 다리 두 줄 · 계산 자물쇠 · 1.5초 발판 · 둘 다 맞히기 · 🔥 레이저 복도 · 🔦 어둠의 미로)', '⏰ 시간이 다 되면 로비로 돌아가요 · 꼭대기에 가면 기록과 🐚 (쉬움 30 · 어려움 60, 하루 한 번씩)'] },
   { id: '1108z22', d: '12월 4일', items: ['🗼 협동 타워 · 🎡 놀이동산 · 🏃 체육 마당에서 친구가 안 보이던 문제를 고쳤어요 (선생님이 규칙을 새로 게시하면 돼요)'] },
@@ -31053,6 +31055,7 @@ function ctTick() {
   const mt = ctMyTeam(); if (mt && mt[1].go && (!ct.run || ct.run.go !== mt[1].go) && backend.now() - mt[1].go < CT_LV[mt[1].lv | 0].lim * 1000) ctStart(mt[0], mt[1]);
   if (ct.run && !mt && !ct.run.done) ctAbort('👋 팀이 없어졌어요 · 로비로 돌아가요');
   if (!ct.built || !ctRegion()) { if (ct.hud) ct.hud.style.display = 'none'; ctMapShow(false); return; }
+  if (player.pos.y > 2.6 && !hv.travel) { const l = ctLoc(player.pos.x, player.pos.z); player.pos.set(ctX(l.k) - 9, 0.2, CT.rows[l.r].z); player.vy = 0; toast('🧱 벽 위로는 못 올라가요! 방 입구로 돌아가요', 'warn'); } /* 🧱 1108z25 벽 넘기 막기 */
   const now = performance.now(), set = (key, on, lit) => { const P = ct.plates[key]; if (!P) return; P.m.material.emissiveIntensity = on ? 0.9 : lit ? 0.55 : 0.05; P.m.position.y = on ? 0.03 : 0.08; };
   const R = ct.run, here = ctLoc(player.pos.x, player.pos.z);
   if (R && !R.done) { const L = CT_LV[R.lv], left = Math.max(0, Math.ceil(L.lim - (backend.now() - R.go) / 1000)); ctHud(`${L.icon} ${L.n} · ${here?.k ? (here.k > L.fl ? '🏆 꼭대기' : `${here.k}층`) : '로비'} · ⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · 👫 ${R.ids.length}명`); if (left <= 0) { ctAbort('⏰ 시간이 다 됐어요! 팀을 다시 만들어 도전해요'); return; } }
