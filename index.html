@@ -3379,7 +3379,7 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
     async mailDel(u, id) { try { await D.set(D.ref(db, `${DB_ROOT}/secrets/${room}/mail/${u}/${id}`), null); return { ok: true }; } catch (e) { return { ok: false }; } },
     async clvSet(d, v) { try { await D.set(R(`state/clv/${uid}/${d}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🍀 1108v */
     async xmtSet(v) { try { await D.set(R(`state/xmt/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🎄 1108z11 */
-    async cttSet(path, v) { try { await D.set(R(`state/ctt/${path}`), v ?? null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🗼 1108z23 */
+    async cttSet(path, v) { try { await D.set(R(`state/ctt/${path}`), v ?? null); return { ok: true }; } catch (e) { console.warn('🗼 ctt', path, e); return { ok: false, err: String(e?.code || e?.message || '').slice(0, 40) }; } }, /* 🗼 1108z23 */
     async pelvSet(v) { try { await D.set(R(`state/pelv/${uid}`), v); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🏃 1108p */
     async sspSet(sid, lv) { try { await D.set(R(`state/ssp/${uid}/${sid}`), lv); return { ok: true }; } catch (e) { return { ok: false }; } }, // 🗓️ 1028n 시즌 단계
     async scrpSet(o) { try { await D.set(R(`state/scrp/${uid}`), o); return { ok: true }; } catch (e) { return { ok: false }; } }, // 🎭 1029c
@@ -19827,6 +19827,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z24', d: '12월 4일', items: ['🗼 선생님도 협동 타워 팀을 만들고 참가할 수 있어요 · 팀 저장이 막히면 이유를 알려 줘요'] },
   { id: '1108z23', d: '12월 4일', items: ['🗼 협동 타워가 바뀌었어요! 로비 👫 팀 게시판에서 팀을 만들고(2명 이상) 난이도를 골라 🚀 출발해요 · 팀원만 함께 들어가요', '🙂 쉬움 5층 · ⏱️ 8분 / 🔥 어려움 7층 · ⏱️ 12분 (이어 밟기 · 3초 다리 두 줄 · 계산 자물쇠 · 1.5초 발판 · 둘 다 맞히기 · 🔥 레이저 복도 · 🔦 어둠의 미로)', '⏰ 시간이 다 되면 로비로 돌아가요 · 꼭대기에 가면 기록과 🐚 (쉬움 30 · 어려움 60, 하루 한 번씩)'] },
   { id: '1108z22', d: '12월 4일', items: ['🗼 협동 타워 · 🎡 놀이동산 · 🏃 체육 마당에서 친구가 안 보이던 문제를 고쳤어요 (선생님이 규칙을 새로 게시하면 돼요)'] },
   { id: '1108z20', d: '12월 4일', items: ['🗼 협동 타워가 열렸어요! 🌀 포털 → 🗼 협동 타워 · 친구와 힘을 합쳐 층마다 장치를 풀고 꼭대기까지 (혼자서는 못 올라가요)', '🎀 새 꾸미기 칸: 목·귀 장식 (나비넥타이 · 목걸이 · 귀걸이 · 금메달)', '🤲 양손 소품: 손 소품을 왼손에도 들어요 · 👗 내 코디 3칸에 저장하고 한 번에 갈아입어요'] },
@@ -30933,21 +30934,21 @@ const ctTeams = () => Object.entries(S.ctt || {}).filter(([, T]) => T && backend
 const ctIds = (h, T) => [h, ...Object.keys(T?.m || {}).filter(u => u !== h)];
 const ctMyTeam = () => { const u = backend?.uid; return ctTeams().find(([h, T]) => h === u || T.m?.[u]) || null; };
 const ctName = () => (cleanNick(myNick) || '친구').slice(0, 12);
-async function ctTeamDo(path, v) { const r = await backend.cttSet?.(path, v); if (!r?.ok) toast('⚠️ 저장하지 못했어요 (선생님이 database.rules.json을 게시했는지 확인해요)', 'warn'); setTimeout(() => { try { refillLife(); } catch (e) { } }, 300); return r; }
+async function ctTeamDo(path, v) { const r = await backend.cttSet?.(path, v); if (!r?.ok) toast(`⚠️ 팀 저장이 막혔어요${r?.err ? ` (${r.err})` : ''} · 선생님이 새 database.rules.json을 게시했는지 확인해요`, 'warn'); setTimeout(() => { try { refillLife(); } catch (e) { } }, 300); return r; }
 function openCtTeam() {
   if (!joined) return;
   openLife('👫 협동 타워 팀', (box) => { box.textContent = ''; const me = backend.uid, mine = ctMyTeam();
     box.append(el2('p', 'hint', '팀을 만들고 친구들이 참가하면, 방장이 🚀 출발을 눌러요. 팀원만 같은 탑으로 함께 가요. 시간 안에 꼭대기까지 가야 해요!'));
     const tbl = el2('div', 'hint', CT_LV.map(L => `${L.icon} ${L.n}: ${L.fl}층 · ⏱️ ${L.lim / 60}분 · ${L.min}명 이상 · 🐚 ${L.sh}`).join('  |  ')); tbl.style.fontWeight = '700'; box.append(tbl);
-    if (!mine && !isTeacher) { const r = el2('div', 'row-center wrap'); for (let lv = 0; lv < 2; lv++) { const L = CT_LV[lv], b = el2('button', 'btn', `${L.icon} ${L.n} 팀 만들기`); b.style.cssText = `font-size:17px;padding:10px 16px;background:${lv ? '#FFD6C2' : '#D7F5D0'}`; b.onclick = () => ctTeamDo(me, { n: ctName(), lv, at: backend.now(), m: { [me]: ctName() } }); r.append(b); } box.append(r); }
+    if (!mine) { const r = el2('div', 'row-center wrap'); /* 🧑‍🏫 1108z24 선생님도 팀을 만들고 참가해요 */ for (let lv = 0; lv < 2; lv++) { const L = CT_LV[lv], b = el2('button', 'btn', `${L.icon} ${L.n} 팀 만들기`); b.style.cssText = `font-size:17px;padding:10px 16px;background:${lv ? '#FFD6C2' : '#D7F5D0'}`; b.onclick = () => ctTeamDo(me, { n: ctName(), lv, at: backend.now(), m: { [me]: ctName() } }); r.append(b); } box.append(r); }
     const L0 = ctTeams(); box.append(el2('h3', 'lp-sec', `🗼 지금 팀 (${L0.length})`)); if (!L0.length) box.append(el2('p', 'vempty', '아직 팀이 없어요 · 먼저 만들어 봐요!'));
     for (const [h, T] of L0) { const ids = ctIds(h, T), L = CT_LV[T.lv | 0], c = el2('div', 'lp-card wide'), isMine = mine && mine[0] === h, going = T.go && backend.now() - T.go < L.lim * 1000 + 30000;
       c.append(el2('div', 'lp-name', `${L.icon} ${T.n || '친구'}의 팀 · ${L.n} · 👫 ${ids.length}명${going ? ' · 🚀 도전 중' : ''}`), el2('div', 'hint', ids.map(u => (u === h ? '👑' : '') + (T.m?.[u] || (u === h ? T.n : '친구'))).join(', ')));
       const r = el2('div', 'row-center wrap');
-      if (!isTeacher && !mine && !going && ids.length < 4) { const b = el2('button', 'btn', '🙋 참가'); b.style.background = '#FFE9A8'; b.onclick = () => ctTeamDo(`${h}/m/${me}`, ctName()); r.append(b); }
+      if (!mine && !going && ids.length < 4) { const b = el2('button', 'btn', '🙋 참가'); b.style.background = '#FFE9A8'; b.onclick = () => ctTeamDo(`${h}/m/${me}`, ctName()); r.append(b); }
       if (isMine && h === me && !going) { const ok = ids.length >= L.min, b = el2('button', 'btn', ok ? '🚀 출발!' : `👫 ${L.min - ids.length}명 더 필요해요`); b.disabled = !ok; b.style.cssText = 'font-size:18px;padding:10px 18px;background:' + (ok ? '#C8F0C8' : '#eee'); b.onclick = () => ctTeamDo(`${h}/go`, backend.now()); r.append(b); }
       if (isMine) { const b = el2('button', 'btn', h === me ? '🗑️ 팀 없애기' : '👋 나가기'); b.style.background = '#FFE0E0'; b.onclick = () => { if (h === me) ctTeamDo(h, null); else ctTeamDo(`${h}/m/${me}`, null); ctAbort(); }; r.append(b); }
-      if (isTeacher) { const b = el2('button', 'btn', '🗑️ 지우기'); b.style.background = '#FFE0E0'; b.onclick = () => backend.adminUpdate({ [`ctt/${h}`]: null }).then(() => setTimeout(refillLife, 300)); r.append(b); }
+      if (isTeacher && !isMine) { const b = el2('button', 'btn', '🗑️ 지우기'); b.style.background = '#FFE0E0'; b.onclick = () => backend.adminUpdate({ [`ctt/${h}`]: null }).then(() => setTimeout(refillLife, 300)); r.append(b); }
       c.append(r); box.append(c); }
     const best = [0, 1].map(lv => bag.ctBest2?.[lv]).map((s, lv) => s ? `${CT_LV[lv].icon} ${Math.floor(s / 60)}분 ${s % 60}초` : '').filter(Boolean); if (best.length) box.append(el2('p', 'hint', `🏅 내 최고 기록: ${best.join(' · ')}`));
   });
