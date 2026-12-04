@@ -26572,9 +26572,8 @@ function fillSiegeAdmin(force) {
     sel.value = String((s ? s.team?.[u] : sgw.assign[u]) || 0);
     sel.onchange = () => { const v = +sel.value; if (s?.on) { if (v) { backend.adminUpdate({ [`siege/team/${u}`]: v }); if (u === backend.uid) setTimeout(sgSpawn, 400); } else if (u === backend.uid) backend.adminUpdate({ [`siege/team/${u}`]: null }); } else { if (v) sgw.assign[u] = v; else delete sgw.assign[u]; } };
     const find = el2('button', 'btn', '📍'); find.title = '이 학생 위에 빛기둥 보이기'; find.onclick = () => sgBeam(u);
-    { const sp = tg?.me ? sgMySp() : String(tg?.sp || remotes.get(u)?.target?.sp || ''); if (/^[0-9]{4,5}$/.test(sp)) { const t = el2('span', 'hint', `🧮${sp[0]} 🔤${sp[1]} 🏛️${sp[2]} 📚${sp[3]}${sp[4] ? ` 🏃${sp[4]}` : ''}`); t.title = '과목별 공방전 단계 (레벨 3마다 1단계 · 🎚️로 정해 준 레벨 포함)'; t.style.cssText = 'margin:0 4px;font-size:12px;white-space:nowrap'; row.append(t); } } /* 📊 1108z20 학생 능력치 단계 */
     const lk = rosterOf(u) || u, lvSel = document.createElement('select'); lvSel.className = 'tinput'; lvSel.style.width = 'auto'; lvSel.title = '🎚️ 공방전 레벨 정해 주기 (모든 과목이 적어도 이 레벨 · 공방전에서만)'; lvSel.setAttribute('aria-label', `학생 ${i + 1} 공방전 레벨`); /* 🎚️ 1108z17 */
-    for (const v of [0, 3, 6, 9, 12, 15]) lvSel.append(new Option(v ? `🎚️ 최소 Lv${v} (${v / 3}단계)` : '🎚️ 원래 능력치', String(v))); lvSel.value = String([0, 3, 6, 9, 12, 15].includes(+S.sglv?.[lk]) ? +S.sglv[lk] : 0);
+    for (const v of [0, 3, 6, 9, 12, 15]) lvSel.append(new Option(v ? `🎚️ Lv${v}` : '🎚️ 원래대로', String(v))); lvSel.value = String([0, 3, 6, 9, 12, 15].includes(+S.sglv?.[lk]) ? +S.sglv[lk] : 0);
     if (!tg.teach) { lvSel.onchange = () => { const v = +lvSel.value; adminDo({ [`sglv/${lk}`]: v || null }, v ? `🎚️ ${nickOf(u, tg) || '학생'} 공방전 레벨 Lv${v}` : '🎚️ 공방전 레벨을 원래대로'); }; row.append(lvSel); }
     row.append(sel, find); box.append(row);
   });
