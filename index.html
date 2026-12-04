@@ -10551,7 +10551,7 @@ function openBag() {
       box.append(el2('h3', 'lp-sec', `📖 내가 잡아 본 생물 ${d.have} / ${d.all} (${d.pct}%)`), el2('p', '', `도감 배지: ${badges} · 배지를 받으면 👕 옷장에 배지 전용 꾸미기가 생겨요`));
       const b = el2('button', 'btn', '👕 내 옷장'); b.onclick = openWardrobe; const w = el2('div', 'row-center'); w.append(b); box.append(w); }
     box.append(el2('h3', 'lp-sec', '재료'), el2('p', 'lp-big', Object.entries(MATS).map(([k, m]) => `${m.icon} ${m.name} ${bag.m[k] || 0}`).join('   ')));
-    { const ps = BUFFS.filter(B => bag.pot?.[B.k] > 0); box.append(el2('h3', 'lp-sec', '🧪 간식·물약')); /* 🏁 1105a 가방에 보관 → 꺼내 마시기 */
+    if (false) { const ps = BUFFS.filter(B => bag.pot?.[B.k] > 0); box.append(el2('h3', 'lp-sec', '🧪 간식·물약')); /* 🗑️ 1108z26 */ /* 🏁 1105a 가방에 보관 → 꺼내 마시기 */
       if (ps.length) { const r = el2('div', 'row-center wrap'); for (const B of ps) { const b = el2('button', 'btn', `${B.icon} ${B.n} ×${bag.pot[B.k]} · 마시기`); b.style.background = '#F3E9FF'; b.onclick = () => potDrink(B.k); r.append(b); } box.append(r); }
       else box.append(el2('div', 'vempty', '🍭 간식·물약 가게에서 사서 넣어 둬요')); }
     box.append(el2('h3', 'lp-sec', `곤충·물고기 (${critCount()}/${CAP_CRIT})`));
@@ -12083,7 +12083,7 @@ const SHOP_X = 70.6, SHOPS = [
   { k: 'yard', z: 70, icon: '🌳', n: '마당·가구 가게', d: '마당 장식 · 집 가구', col: 0x7CC85C, run: () => openYardShop() },
   { k: 'wear', z: 80, icon: '👕', n: '옷가게', d: '모자 · 얼굴 · 몸 옷 · 신발 · 손 소품', col: 0x4A9AE8, run: () => openWardrobe() },
   { k: 'pet', z: 90, icon: '🐾', n: '펫 가게', d: '집 펫 데려오기 · 간식', col: 0xFF9AC0, run: () => openPetShop() },
-  { k: 'potion', z: 100, icon: '🍭', n: '간식·물약 가게', d: '빨라지는 물약 · 점프 젤리', col: 0xB58CF0, run: () => openPotionShop() },
+  /* 🗑️ 1108z26 간식·물약 가게 지움 (물약 없앰) */
   { k: 'paint', z: 110, icon: '🎨', n: '페인트·리모델링', d: '집 모양 · 색 · 이름', col: 0xF5B82A, run: () => { const id = myLot(); if (!id) { toast('🏡 먼저 우리 집 마을에서 땅을 사요', 'info'); return; } openHouse(id); } },
   { k: 'gift', z: 120, icon: '🏪', n: '기념품 교환소', d: '잡은 생물 팔기', col: 0xE2584A, run: () => openShop() },
   { k: 'coin', z: 130, icon: '🪙', n: '반 공동 구매소', d: '반 동전 · 탈것 · 반 이벤트', col: 0xD9A82A, run: () => openCoinStore() },
@@ -12165,7 +12165,7 @@ const BUFFS = [
   { k: 'combo', icon: '🍹', n: '무지개 주스', d: '1분 동안 빠르기 + 점프 + 반짝', pr: 55, sec: 60 },
   /* 🗑️ 1106m 🍄 거대 · 🔬 꼬마 물약 지움 (렉) */
 ];
-const buffOn = (k) => k !== 'spark' && typeof jmpW !== 'undefined' && jmpW.in ? (jmpW.until[k] || 0) > Date.now() || (jmpW.until.combo || 0) > Date.now() : (bag.buff?.[k] || 0) > Date.now() || (bag.buff?.combo || 0) > Date.now(); /* 🏁 1105a 점프맵 안에서는 거기서 마신 물약만 (8초) */
+const buffOn = (k) => typeof jmpW !== 'undefined' && jmpW.in ? (jmpW.until[k] || 0) > Date.now() || (jmpW.until.combo || 0) > Date.now() : false; /* 🗑️ 1108z26 물약 없앰 · 점프맵 코스 안의 무료 부스터만 */ /* 🏁 1105a 점프맵 안에서는 거기서 마신 물약만 (8초) */
 const buffFair = () => !(S.siege?.on && typeof sgMine === 'function' && sgMine()) && !(typeof mkW !== 'undefined' && mkW?.play) && !(typeof inCt === 'function' && inCt(player.pos.x, player.pos.z)); /* 🗼 1108z25 협동 타워에서도 물약 효과 없음 */ // ⚔️ 성 공방전 중에는 효과 없음 · 🛠️ 1108z16 메이커 공방 맵을 하는 동안에도 (점프 물약으로 벽 넘기 막기)
 const buffSpeed = () => buffOn('speed') && buffFair() ? 1.35 : 1, buffJump = () => buffOn('jump') && buffFair() ? 1.45 : 1;
 function openPotionShop() {
@@ -19828,6 +19828,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z26', d: '12월 4일', items: ['🗑️ 물약을 없앴어요 (간식·물약 가게 · 가방 물약) · 가방에 있던 물약은 🐚 조개로 돌려줘요', '🏁 점프맵 보통·어려움 코스의 🧪 구간은 코스 안 무료 부스터로 그대로 써요 (횟수만 정해져 있어요)'] },
   { id: '1108z25', d: '12월 4일', items: ['🗼 협동 타워 벽 넘기를 막았어요 (탈것 · 물약 효과 없음 · 벽 위에 올라가면 방 입구로)'] },
   { id: '1108z24', d: '12월 4일', items: ['🗼 선생님도 협동 타워 팀을 만들고 참가할 수 있어요 · 팀 저장이 막히면 이유를 알려 줘요'] },
   { id: '1108z23', d: '12월 4일', items: ['🗼 협동 타워가 바뀌었어요! 로비 👫 팀 게시판에서 팀을 만들고(2명 이상) 난이도를 골라 🚀 출발해요 · 팀원만 함께 들어가요', '🙂 쉬움 5층 · ⏱️ 8분 / 🔥 어려움 7층 · ⏱️ 12분 (이어 밟기 · 3초 다리 두 줄 · 계산 자물쇠 · 1.5초 발판 · 둘 다 맞히기 · 🔥 레이저 복도 · 🔦 어둠의 미로)', '⏰ 시간이 다 되면 로비로 돌아가요 · 꼭대기에 가면 기록과 🐚 (쉬움 30 · 어려움 60, 하루 한 번씩)'] },
@@ -27609,6 +27610,7 @@ function praiseSync() { // 학생 기기: 칭찬 · 반 목표 보상 받기
   if (talkW.chip) { const show = joined && !!T && C.g > 0 && !cart.on && !sea.on && !sail.on && !bgOpen(), txt = !T ? '' : T.n >= C.g ? `🎉 오늘 우리 반 발표 목표 달성! (${T.n}번)` : `📣 오늘 우리 반 발표 ${T.n} / ${C.g}`; talkW.chip.classList.toggle('hidden', !show); if (talkW.chip.textContent !== txt) talkW.chip.textContent = txt; }
   const uid = backend?.uid; if (!uid || isTeacher || !stateLoaded) return;
   if (!rankW.boot) { rankW.boot = 1; setTimeout(() => { try { rankPush(); } catch (e) { } }, 4000); } /* 🏆 1108z10 들어오면 이번 주 점수를 한 번 보내요 (빠졌던 체육력도 올라가요) */
+  if (!bag.potRef) { let r = 0; for (const B of BUFFS) r += (bag.pot?.[B.k] | 0) * (B.pr | 0); bag.potRef = 1; bag.pot = {}; bag.buff = {}; if (r) { earnShell(r, 'x'); setTimeout(() => toast(`🧪 물약이 없어져서 가방의 물약 값 🐚 ${r}을 돌려줬어요`, 'success'), 4000); } saveBag(); } /* 🗑️ 1108z26 */
   if (!bag.motRef) { let r = 0; MOTS.forEach((M, i) => { if (M && bag.own?.['m' + i]) r += M.price | 0; }); bag.motRef = 1; if (r) { earnShell(r, 'x'); setTimeout(() => toast(`💃 몸짓 가게가 정리돼서 산 몸짓 값 🐚 ${r}을 돌려줬어요`, 'success'), 3000); } saveBag(); } /* 💃 1108z19 */
   try { cmpSync(); } catch (e) { console.warn(e); } /* 💌 1108e */
   /* 🗑️ 1108u 독서록 사진 인증 삭제 */ try { clvSync(); } catch (e) { console.warn(e); } /* 🍀 1108v */
@@ -31800,11 +31802,11 @@ function jmpUI(show) {
   jmpW.hud.style.display = show ? '' : 'none'; jmpW.bar.style.display = show ? 'flex' : 'none';
 }
 function jmpBarFill() {
-  const key = JMP_POTS.map(k => `${k}${bag.pot?.[k] | 0}`).join('') + (jmpW.run ? jmpW.run.c + jmpW.run.pot : '');
+  const key = JMP_POTS.join('') + (jmpW.run ? jmpW.run.c + jmpW.run.pot : '-');
   if (jmpW.bar.dataset.k === key) return; jmpW.bar.dataset.k = key; jmpW.bar.textContent = '';
   { const h = el2('button', 'btn', '↩️ 처음으로'); h.style.cssText = 'font-size:15px;padding:7px 10px;background:#FFE9A8'; h.onclick = (e) => { e.preventDefault(); jmpHome(); }; jmpW.bar.append(h); }
   { const x = el2('button', 'btn', '🚪 나가기'); x.style.cssText = 'font-size:15px;padding:7px 10px;background:#FFD9D9'; x.onclick = (e) => { e.preventDefault(); jmpW.run = null; jmpW.until = {}; exitRoom('jmp'); }; jmpW.bar.append(x); } /* 🚪 1105zx 도전 중에도 바로 밖으로 */
-  JMP_POTS.forEach((k, i) => { const B = BUFFS.find(x => x.k === k), b = el2('button', 'btn', `${B.icon} ${bag.pot?.[k] | 0}${matchMedia('(pointer: fine)').matches ? ` (${i + 1})` : ''}`); b.style.cssText = 'font-size:15px;padding:7px 10px;background:#F3E9FF'; b.title = B.n; b.disabled = !(bag.pot?.[k] > 0); b.onclick = (e) => { e.preventDefault(); potDrink(k); }; jmpW.bar.append(b); });
+  JMP_POTS.forEach((k, i) => { const B = BUFFS.find(x => x.k === k), r0 = jmpW.run, C0 = r0 && JMP_C[r0.c], left = C0?.pot ? C0.pot - r0.pot : 0, b = el2('button', 'btn', `${B.icon} ${left}${matchMedia('(pointer: fine)').matches ? ` (${i + 1})` : ''}`); b.style.cssText = 'font-size:15px;padding:7px 10px;background:#F3E9FF'; b.title = `${B.n} (점프맵 부스터 · 무료)`; b.disabled = !left; b.onclick = (e) => { e.preventDefault(); potDrink(k); }; jmpW.bar.append(b); });
 }
 function jmpHome() { /* ↩️ 1105b 처음 위치로: 도전 중이면 그 코스 출발 발판 · 아니면 방 입구 */
   const r = jmpW.run, b = r && jmpW.boxes[r.c]?.s, R = ROOMS.jmp; jmpW.run = null; jmpW.until = {};
@@ -32026,7 +32028,7 @@ const szCamMul = () => SZW.cur > 1 ? 1 + (SZW.cur - 1) * 0.5 : 0.4 + 0.6 * SZW.c
 function potDrink(k) {
   const B = BUFFS.find(x => x.k === k); if (!B) return;
   if ((k === 'giant' || k === 'tiny') && (jmpW.in || !szFair())) { toast('⚔️ 대결·점프맵 중에는 크기 물약을 마실 수 없어요', 'info'); return; } /* 🍄🔬 1106f */
-  if (!(bag.pot?.[k] > 0)) { toast(`${B.icon} ${B.n}이(가) 가방에 없어요. 🍭 간식·물약 가게에서 사요`, 'warn'); return; }
+  if (!jmpW.in) { toast('🗑️ 물약은 없어졌어요', 'info'); return; } /* 🗑️ 1108z26 */
   if (jmpW.in && k !== 'spark') {
     const r = jmpW.run, C2 = r && JMP_C[r.c];
     if (!r) { toast('🏁 출발 발판에 올라선 다음 마셔요', 'info'); return; }
@@ -32034,7 +32036,7 @@ function potDrink(k) {
     if (r.pot >= C2.pot) { toast(`🧪 이번 도전에서는 물약을 ${C2.pot}번까지 써요. 출발점에서 다시 시작하면 다시 쓸 수 있어요`, 'warn'); return; }
     r.pot++; jmpW.until[k] = Date.now() + JMP_POT_SEC * 1000;
   } else { if (k === 'giant' || k === 'tiny') { if (bag.buff) delete bag.buff[k === 'giant' ? 'tiny' : 'giant']; bag.szAt = backend?.now?.() || Date.now(); } if ((bag.buff?.[k] || 0) > Date.now()) { toast('이미 효과가 있어요', 'info'); return; } (bag.buff ||= {})[k] = Date.now() + B.sec * 1000; }
-  bag.pot[k]--; saveBag(); updateHUD(null); playSfx('fanfare'); burst(player.pos.clone().setY(1.5), [0xB58CF0, 0xFFD23C, 0xFFFFFF], 30, 4, 2);
+  saveBag(); updateHUD(null); playSfx('fanfare'); /* 🏁 1108z26 점프맵 부스터는 무료 (횟수만) */ burst(player.pos.clone().setY(1.5), [0xB58CF0, 0xFFD23C, 0xFFFFFF], 30, 4, 2);
   toast(`${B.icon} ${B.n}! ${jmpW.in && k !== 'spark' ? `${JMP_POT_SEC}초 동안 효과` : B.d}`, 'success'); if (!$('lifePanel').classList.contains('hidden')) refillLife();
 }
 addEventListener('keydown', e => { if (!jmpW.in || e.repeat || e.target instanceof HTMLInputElement) return; const i = '123'.indexOf(e.key); if (i >= 0 && ![...document.querySelectorAll('.modal')].some(m => !m.classList.contains('hidden'))) potDrink(JMP_POTS[i]); });
