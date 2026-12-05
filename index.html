@@ -19634,31 +19634,36 @@ function tcCard(u, v, big) { /* 한 사람 캡슐 카드 */
   const c = el2('div', ''); c.style.cssText = `background:linear-gradient(#FFFDF4,#FFF3D6);border:3px solid #E8C26A;border-radius:18px;padding:${big ? '22px 26px' : '12px 14px'};margin:8px 0;text-align:left;font-size:${big ? 'min(3.6vw,30px)' : '16px'};line-height:1.5;color:#3B2F2A`;
   const h = el2('div', '', `${v.e != null ? TC_E[v.e] || '😊' : '📦'} ${tcName(u, v)}의 타임캡슐`); h.style.cssText = `font-weight:900;font-size:1.25em;margin-bottom:6px;color:#8A5A14`; c.append(h);
   const row = (ic, t) => { if (!t) return; const d = el2('div', ''); d.append(el2('b', '', ic + ' '), document.createTextNode(t)); c.append(d); };
-  row('가장 기억에 남는 순간:', TC_M[v.m]); row('올해 내가 자란 점:', TC_G[v.g]); row('6학년 나에게:', TC_W[v.w]); row('고마운 친구:', v.f ? String(v.f).split(',').join(', ') : ''); row('한마디:', v.t ? `“${v.t}”` : '');
+  const tx = (x, L) => typeof x === 'string' ? x : L[x]; /* ✏️ 1108z30 직접 쓴 글 (예전 번호도 읽어요) */
+  row('가장 기억에 남는 순간:', tx(v.m, TC_M)); row('올해 내가 자란 점:', tx(v.g, TC_G)); row('6학년 나에게:', tx(v.w, TC_W)); row('고마운 친구:', v.f ? String(v.f).split(',').map(x => x.trim()).filter(Boolean).join(', ') : ''); row('하고 싶은 말:', v.t ? `“${v.t}”` : '');
   return c;
 }
 function openTcap() {
   if (isTeacher) return openTcapT();
   openLife('📦 우리 반 타임캡슐', (box) => { box.textContent = ''; const mine = tcMine();
     if (tcOpen()) { box.append(el2('p', 'hint', '🎉 타임캡슐이 열렸어요! 선생님이 하나씩 꺼내면 모두 화면에 크게 나와요.')); if (mine) box.append(tcCard(backend.uid, mine)); else box.append(el2('p', 'vempty', '내 캡슐은 없어요')); return; }
-    if (!tcW.ed) tcW.ed = mine ? { ...mine } : { m: null, g: null, w: null, e: null, f: '', t: '' }; const E = tcW.ed;
-    box.append(el2('p', 'hint', `올해의 나를 탭으로 골라 캡슐에 넣어요. 🔒 방학식 날까지 아무도 못 봐요 · 그날 선생님이 하나씩 꺼내 함께 읽어요${mine ? ' · ✅ 이미 넣었어요 (고칠 수 있어요)' : ''}`));
-    const pick = (title, list, k, cols) => { box.append(el2('h3', 'lp-sec', title)); const r = el2('div', 'row-center wrap');
-      list.forEach((t, i) => { const on = E[k] === i, b = el2('button', 'btn', t); b.style.cssText = `font-size:${cols ? 24 : 15}px;padding:8px 11px;margin:3px;background:${on ? '#FFE7A8' : '#fff'};border:2px solid ${on ? '#E8A93A' : 'transparent'}`; b.onclick = () => { E[k] = i; refillLife(); }; r.append(b); }); box.append(r); };
-    pick('① 지금 기분', TC_E, 'e', 1); pick('② 올해 우리 반에서 가장 기억에 남는 순간', TC_M, 'm'); pick('③ 올해 내가 가장 많이 자란 점', TC_G, 'g'); pick('④ 6학년이 될 나에게 한마디', TC_W, 'w');
-    { box.append(el2('h3', 'lp-sec', '⑤ 고마운 친구 (3명까지 · 골라도 되고 안 골라도 돼요)')); const sel = new Set(String(E.f || '').split(',').filter(Boolean)), me = cleanNick(myNick), r = el2('div', 'row-center wrap');
-      for (const nm of rosterNames().filter(n => n !== me)) { const on = sel.has(nm), b = el2('button', 'btn', `${on ? '💛 ' : ''}${nm}`); b.style.cssText = `font-size:15px;padding:7px 10px;margin:3px;background:${on ? '#FFE7A8' : '#fff'}`; b.onclick = () => { if (on) sel.delete(nm); else if (sel.size < 3) sel.add(nm); else { toast('💛 3명까지 골라요', 'info'); return; } E.f = [...sel].join(','); refillLife(); }; r.append(b); }
-      if (!rosterNames().length) r.append(el2('p', 'hint', '선생님이 명단을 넣으면 친구 이름이 나와요')); box.append(r); }
-    { box.append(el2('h3', 'lp-sec', '⑥ 하고 싶은 말 (쓰고 싶을 때만 · 80자)')); const ta = document.createElement('textarea'); ta.maxLength = 80; ta.rows = 2; ta.value = E.t || ''; ta.placeholder = '안 써도 괜찮아요'; ta.style.cssText = 'width:100%;font-size:16px;border-radius:10px;padding:8px;border:2px solid #E8D9B0;box-sizing:border-box'; ta.oninput = () => { E.t = ta.value.slice(0, 80); }; box.append(ta); }
-    const ok = E.m != null && E.g != null && E.w != null, b = el2('button', 'btn', mine ? '📦 고친 내용으로 다시 넣기' : '📦 타임캡슐에 넣기'); b.disabled = !ok; b.style.cssText = 'font-size:19px;padding:12px 24px;background:#FFD23C;display:block;margin:10px auto';
-    b.onclick = async () => { b.disabled = true; const v = { n: (cleanNick(myNick) || '친구').slice(0, 12), m: E.m, g: E.g, w: E.w, e: E.e ?? 0, f: String(E.f || '').slice(0, 60), t: String(E.t || '').replace(/\s+/g, ' ').trim().slice(0, 80), at: backend.now() };
+    if (!tcW.ed) { const tx = (x, L) => typeof x === 'string' ? x : x != null ? (L[x] || '').replace(/^\S+\s/, '') : ''; tcW.ed = mine ? { ...mine, m: tx(mine.m, TC_M), g: tx(mine.g, TC_G), w: tx(mine.w, TC_W) } : { m: '', g: '', w: '', e: null, f: '', t: '' }; } const E = tcW.ed;
+    box.append(el2('p', 'hint', `올해의 나를 직접 써서 캡슐에 넣어요. 🔒 방학식 날까지 아무도 못 봐요 · 그날 선생님이 하나씩 꺼내 함께 읽어요${mine ? ' · ✅ 이미 넣었어요 (고칠 수 있어요)' : ''}`));
+    { box.append(el2('h3', 'lp-sec', '① 지금 기분')); const r = el2('div', 'row-center wrap'); TC_E.forEach((t, i) => { const on = E.e === i, b = el2('button', 'btn', t); b.style.cssText = `font-size:24px;padding:6px 10px;margin:3px;background:${on ? '#FFE7A8' : '#fff'};border:2px solid ${on ? '#E8A93A' : 'transparent'}`; b.onclick = () => { E.e = i; refillLife(); }; r.append(b); }); box.append(r); }
+    const field = (title, k, max, ph, need) => { box.append(el2('h3', 'lp-sec', title)); const ta = document.createElement('textarea'); ta.maxLength = max; ta.rows = 2; ta.value = E[k] || ''; ta.placeholder = ph; ta.style.cssText = 'width:100%;font-size:17px;border-radius:10px;padding:8px;border:2px solid #E8D9B0;box-sizing:border-box;font-family:inherit';
+      const cnt = el2('div', 'hint', `${(E[k] || '').length} / ${max}${need ? ' · 꼭 써요' : ' · 안 써도 돼요'}`); cnt.style.textAlign = 'right'; ta.oninput = () => { E[k] = ta.value.slice(0, max); cnt.textContent = `${E[k].length} / ${max}${need ? ' · 꼭 써요' : ' · 안 써도 돼요'}`; tcW.okFn?.(); }; box.append(ta, cnt); return ta; };
+    field('② 올해 우리 반에서 가장 기억에 남는 순간', 'm', 100, '예) 꿈끼 발표회에서 친구들과 무대에 섰던 순간', true);
+    field('③ 올해 내가 가장 많이 자란 점', 'g', 100, '예) 친구 말을 끝까지 들어 주게 됐어요', true);
+    field('④ 6학년이 될 나에게 한마디', 'w', 100, '예) 지금처럼 꾸준히! 너는 할 수 있어', true);
+    const fta = field('⑤ 고마운 친구와 그 까닭', 'f', 80, '예) 하늘 - 늘 같이 놀아 줘서', false);
+    { const me = cleanNick(myNick), r = el2('div', 'row-center wrap'); for (const nm of rosterNames().filter(n => n !== me)) { const b = el2('button', 'btn', `+ ${nm}`); b.style.cssText = 'font-size:14px;padding:5px 9px;margin:2px;background:#fff'; b.onclick = () => { const v = (E.f ? E.f.replace(/\s+$/, '') + ', ' : '') + nm; E.f = v.slice(0, 80); fta.value = E.f; fta.oninput(); fta.focus(); }; r.append(b); } if (r.childElementCount) { box.append(el2('div', 'hint', '이름을 누르면 칸에 들어가요')); box.append(r); } }
+    field('⑥ 그 밖에 하고 싶은 말', 't', 120, '안 써도 괜찮아요', false);
+    const okNow = () => [E.m, E.g, E.w].every(x => String(x || '').trim().length >= 2), b = el2('button', 'btn', mine ? '📦 고친 내용으로 다시 넣기' : '📦 타임캡슐에 넣기'); b.disabled = !okNow(); b.style.cssText = 'font-size:19px;padding:12px 24px;background:#FFD23C;display:block;margin:10px auto';
+    const warn = el2('p', 'hint', '②·③·④를 써야 넣을 수 있어요'); warn.hidden = okNow(); tcW.okFn = () => { b.disabled = !okNow(); warn.hidden = okNow(); };
+    const cl = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n);
+    b.onclick = async () => { b.disabled = true; const v = { n: (cleanNick(myNick) || '친구').slice(0, 12), m: cl(E.m, 100), g: cl(E.g, 100), w: cl(E.w, 100), e: E.e ?? 0, f: cl(E.f, 80), t: cl(E.t, 120), at: backend.now() };
       const r = await backend.tcapSet?.(v); if (!r?.ok) { b.disabled = false; toast('⚠️ 넣지 못했어요 (선생님이 database.rules.json을 게시했는지 확인해요)', 'warn'); return; }
       tcW.ed = null; playSfx('fanfare'); burst(player.pos.clone().setY(2.4), [0xFFD23C, 0xE8C26A, 0xFFFFFF], 40, 4, 2); toast('📦 타임캡슐에 넣었어요! 방학식 날 열어요', 'success'); refillLife(); };
-    if (!ok) box.append(el2('p', 'hint', '②·③·④를 골라야 넣을 수 있어요')); box.append(b); });
+    box.append(warn, b); });
 }
 function openTcapT() {
   if (!isTeacher) return;
-  openLife('📦 우리 반 타임캡슐 (선생님)', (box) => { box.textContent = ''; const L = Object.entries(S.tcap || {}).filter(([, v]) => v && v.m != null), O = S.tco || {}, seen = O.seen || {};
+  openLife('📦 우리 반 타임캡슐 (선생님)', (box) => { box.textContent = ''; const L = Object.entries(S.tcap || {}).filter(([, v]) => v && v.m != null && v.m !== ''), O = S.tco || {}, seen = O.seen || {};
     const names = new Set(L.map(([u, v]) => tcName(u, v))), miss = rosterNames().filter(n => !names.has(n));
     box.append(el2('p', 'lp-big', `📦 넣은 학생 ${L.length}명${rosterNames().length ? ` / ${rosterNames().length}명` : ''}`));
     if (miss.length) box.append(el2('p', 'hint', `아직 안 넣은 학생: ${miss.join(', ')}`));
@@ -19692,7 +19697,7 @@ function buildTcap() { // 📦 광장 타임캡슐 (예전 🍀 클로버함 자
   box(cap, 0.5, 0.36, 0.08, 0xFFF6D8, 0, 0, 0.55, o); box(cap, 0.18, 0.12, 0.09, 0xE8B23A, 0, -0.05, 0.56, { solid: false, emissive: 0.3 });
   box(g, 1.3, 1.3, 1.3, 0x000000, x, 0.9, z, { solid: true }).visible = false;
   makeLabel(g, ['📦 우리 반 타임캡슐', '올해의 나를 넣고 방학식에 열어요'], 0.8, x, 3.4, z);
-  addInteract({ pos: new V3(x, 1, z + 1.3), r: 2.4, text: () => { const L = Object.values(S.tcap || {}).filter(v => v && v.m != null).length; if (isTeacher) return ['📦 타임캡슐 관리', `${L}명 넣었어요${tcOpen() ? ' · 🎉 열림' : ''}`]; return [tcOpen() ? '📦 타임캡슐이 열렸어요' : tcMine() ? '📦 내 캡슐 고치기' : '📦 타임캡슐에 넣기', tcOpen() ? '선생님이 하나씩 꺼내 읽어요' : `우리 반 ${L}명 넣었어요 · 방학식에 열어요`]; }, run: () => isTeacher ? openTcapT() : openTcap() });
+  addInteract({ pos: new V3(x, 1, z + 1.3), r: 2.4, text: () => { const L = Object.values(S.tcap || {}).filter(v => v && v.m != null && v.m !== '').length; if (isTeacher) return ['📦 타임캡슐 관리', `${L}명 넣었어요${tcOpen() ? ' · 🎉 열림' : ''}`]; return [tcOpen() ? '📦 타임캡슐이 열렸어요' : tcMine() ? '📦 내 캡슐 고치기' : '📦 타임캡슐에 넣기', tcOpen() ? '선생님이 하나씩 꺼내 읽어요' : `우리 반 ${L}명 넣었어요 · 방학식에 열어요`]; }, run: () => isTeacher ? openTcapT() : openTcap() });
   registerSolids(g, 'tcap');
 }
 function buildClover() { // 광장 🍀 클로버함 (예전 독서 쉼터 자리)
@@ -20037,6 +20042,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z30', d: '12월 5일', items: ['✏️ 📦 타임캡슐을 모두 직접 써요: 기억에 남는 순간 · 내가 자란 점 · 6학년 나에게 · 고마운 친구와 까닭 · 하고 싶은 말 (기분만 탭으로 골라요)'] },
   { id: '1108z29', d: '12월 5일', items: ['📦 광장 🍀 클로버함 자리에 우리 반 타임캡슐! 올해 가장 기억에 남는 순간 · 내가 자란 점 · 6학년 나에게 · 고마운 친구를 탭으로 골라 넣어요 · 방학식 날 선생님이 하나씩 꺼내 함께 읽어요', '🗑️ 반 기부함이 없어졌어요 · 오늘의 할 일 🎈 기부 미션은 🎰 캡슐뽑기 저금통으로'] },
   { id: '1108z28', d: '12월 5일', items: ['🔒 오늘의 할 일 먼저! 꼭 할 일 3개(📖 독서 + 공부 2개)를 끝내야 탈것 · 낚시 · 놀이동산 · 점프맵 · 메이커 · 협동 타워 · 방탈출 · 가게 같은 놀이가 열려요 (공부 마을 · 교실 · 체육 마당은 언제나 열려 있어요)', '🏃 체육 마당 동작 인식 운동에 새 동작 6개: 🦿 런지 · 🙆 옆구리 늘리기 · 🌳 나무 자세 · 🏃 제자리 달리기 · 👏 머리 위 박수 · 🪞 동작 따라 하기'] },
   { id: '1108z27', d: '12월 5일', items: ['📗 부기 독서함! 부기에서 📖 책을 다 읽거나 ✍️ 독후 활동을 하면 학교 앞 📗 독서함(또는 📋 오늘의 할 일 📖 카드)에서 탭으로 골라 보내요 · 선생님이 ✅ 하면 📚 국어력 · 🐚', '📋 오늘의 할 일: 📖 독서는 날마다 꼭! 놀이 미션은 🎈 선택이 됐어요', '🔥 연속 독서 (월~금 · 토·일은 쉬어도 안 끊겨요): 3일 칭호 📖책새싹 · 5일 📖 펼친 동화책 · 10일 칭호 📚책벌레 + 🎓 책박사 학사모 · 15일 📚 책탑 가방 · 20일 칭호 👑독서왕', '🌳 반 전체가 읽은 책이 쌓일수록 우리 학교가 「독서 나무 학교」로 자라요 (목표: 한 사람 15권씩 · 8단계)'] },
