@@ -3352,3 +3352,12 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 학교 지붕 파랑 0x3A5BC7 · 문 옆 등 · 회양목. PORTAL {12, -31} + 갈라지는 길(PortalPath). 학당 박공에 큰 「숫자 아이콘」(📏🍕🦋🔢🧊🎲) · 불 켜진 문.
 - iconBubble(스프라이트 말풍선 · 둥실) · eSign: 감사 게시판 ❤️ + 등 + E 말뚝, 타임캡슐 💊.
 - 규칙 변경 있음: mrr qs.
+
+## §439 1108z33 🤖 ChatGPT(Codex) 작업 기록 (커밋 76e8bdf · Claude가 대신 적음)
+- img/ver2/ 시안 그림 6장(village-building-concepts · village-avatar-concepts · portal-villages-learning · portal-villages-math-play · relay-runner-sprites · relay-finish-line, 각 1~2.4MB).
+- designImage(name, alt, lazy) · openDesignGallery(): 포털 창(openPortal) 아래 「🎨 마을 디자인 보기」 → openLife로 시안 6장(lazy).
+- villageGuideSign(group, lines, x, z, {heading, color, width}): 나무 기둥 2개 + 판 + signPlane(rotation.y 0 = +z 쪽을 봐요). 쓰는 곳: buildHanok(역사의 길 북쪽 · 길가 등 2개) · buildEnglishVillage(입구 + EV_Z 레슨마다) · mkBuildHub(📋 친구 맵 / 🧰 내 맵 + 색 지붕) · apBuild(놀이기구 안내) · ctBuild(줄마다 👫 팀 모임 자리 발판 2개 + 표지) · spgBuild(안내 + 운동 스테이션 · 카드 자리 색 지붕) · kvBuild(정류소 4곳 방향 안내).
+- makeAvatar: shirtIdx 3이면 노란 가방(등 + 앞 끈), 1이면 주황 작은 가방.
+- 시작 화면 #teacherPracticeBtn 「🧑‍🏫 선생님 기능 연습」 → askPin → join(true, true) (혼자 연습 모드 + 선생님).
+- 이어달리기 결과(mrcResult rl) 맨 위에 relay-finish-line 그림 (⚠️ 약 1.9MB · 결과 때 모든 기기가 받아요 → 줄이거나 빼는 것 검토).
+- 규칙 변경 없음. UPDATES 1108z33으로 학생 소식에 넣었어요.
