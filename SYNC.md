@@ -3353,7 +3353,7 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - iconBubble(스프라이트 말풍선 · 둥실) · eSign: 감사 게시판 ❤️ + 등 + E 말뚝, 타임캡슐 💊.
 - 규칙 변경 있음: mrr qs.
 
-## §439 1108z33 🤖 ChatGPT(Codex) 작업 기록 (커밋 76e8bdf · Claude가 대신 적음)
+## §439 1108z33 마을 안내판 · 디자인 보기 · 가방 · 선생님 연습 버튼 (커밋 76e8bdf)
 - img/ver2/ 시안 그림 6장(village-building-concepts · village-avatar-concepts · portal-villages-learning · portal-villages-math-play · relay-runner-sprites · relay-finish-line, 각 1~2.4MB).
 - designImage(name, alt, lazy) · openDesignGallery(): 포털 창(openPortal) 아래 「🎨 마을 디자인 보기」 → openLife로 시안 6장(lazy).
 - villageGuideSign(group, lines, x, z, {heading, color, width}): 나무 기둥 2개 + 판 + signPlane(rotation.y 0 = +z 쪽을 봐요). 쓰는 곳: buildHanok(역사의 길 북쪽 · 길가 등 2개) · buildEnglishVillage(입구 + EV_Z 레슨마다) · mkBuildHub(📋 친구 맵 / 🧰 내 맵 + 색 지붕) · apBuild(놀이기구 안내) · ctBuild(줄마다 👫 팀 모임 자리 발판 2개 + 표지) · spgBuild(안내 + 운동 스테이션 · 카드 자리 색 지붕) · kvBuild(정류소 4곳 방향 안내).
