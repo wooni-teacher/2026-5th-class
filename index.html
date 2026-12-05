@@ -1049,6 +1049,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
 #sgSerOv td small{color:#3E8E4A;font-weight:800}#sgSerOv td.pt{font-size:22px;font-weight:900;color:#C8402E}
 #sgSerOv tr.top td{background:#FFF0B8}#sgSerOv .btn{background:#FFE066;color:#4A2A10}
 </style>
+<link rel="stylesheet" href="img/ver2/village.css">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -1071,16 +1072,28 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
   </div>
 </section>
 <section id="join" class="hidden">
-  <div class="card sticker">
+  <div class="join-layout">
+    <aside class="join-village" aria-hidden="true">
+      <div class="join-village-scene"></div>
+      <span>우리 반 학교 마을</span>
+    </aside>
+    <div class="card sticker">
     <h1>🏫 반월 5학년 교실 만들기</h1>
     <p class="sub">친구들과 힘을 모아 마을을 지어요</p>
     <label class="field" for="room">우리 반 코드</label>
     <input id="room" maxlength="20" placeholder="선생님이 알려 준 코드" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <canvas id="preview" width="300" height="340" aria-label="내 캐릭터 미리보기"></canvas>
+    <div class="join-customize">
+      <div class="join-preview">
+        <canvas id="preview" width="300" height="340" aria-label="내 캐릭터 미리보기"></canvas>
+        <span aria-hidden="true">내 캐릭터</span>
+      </div>
+      <div class="join-style">
     <div class="field">머리 모양</div>
     <div class="choices five" id="hairs"></div>
     <div class="field">머리 색</div>
     <div class="choices five" id="hairColors"></div>
+      </div>
+    </div>
     <div class="field">닉네임 (8글자까지 · 머리 위에 보여요)</div>
     <input id="nickIn" class="tinput" maxlength="8" autocomplete="off" placeholder="예: 반짝별" style="font-size:20px;text-align:center">
     <div class="field">옷 색깔</div>
@@ -1096,6 +1109,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <button id="teacherJoinBtn" class="hidden" style="display:block;margin:6px auto 0;border:0;background:none;font-size:17px;text-decoration:underline;opacity:.7">🧑‍🏫 선생님으로 들어가기</button>
     <button id="teacherPracticeBtn" type="button" class="btn" style="margin:6px auto;display:block">🧑‍🏫 선생님 기능 연습</button>
     <p class="note" id="modeNote"></p>
+    </div>
   </div>
 </section>
 
@@ -4160,6 +4174,18 @@ function buildSchool() {
   doorDetail(g, 3, 4, 0, 2, -4.05);
   box(g, 5.2, 0.2, 1.4, C.stone, 0, 0.1, -4.9); box(g, 4.2, 0.2, 0.7, C.stone, 0, 0.3, -4.5); // 계단 (올라설 수 있어요)
   roofTrim(g, 23, 9, 7, 2); roofTrim(g, 5, 5, 12, -1.5);
+
+  const trim = { solid: false };
+  box(g, 23.15, 0.65, 0.14, 0xA4ACC2, 0, 0.42, -2.58, trim);
+  box(g, 23.15, 0.16, 0.18, 0xA8B6CD, 0, 3.62, -2.59, trim);
+  box(g, 6.3, 0.38, 2.95, 0x344A78, 0, 4.55, -4.95, trim);
+  box(g, 6.44, 0.16, 3.0, 0xDBC38D, 0, 4.33, -4.95, trim);
+  for (const x of [-2.68, 2.68]) {
+    box(g, 0.46, 4.25, 0.46, 0xE3C9A4, x, 2.15, -5.9, trim);
+    box(g, 0.68, 0.25, 0.68, 0xB9A893, x, 0.15, -5.9, trim);
+    villageSconce(g, x, 2.75, -6.18);
+  }
+  for (const z of [-6.8, -7.35, -7.9]) box(g, 6, 0.035, 0.48, 0xD7C8AE, 0, 0.029, z, trim);
   box(g, 1, 2.2, 1, 0xB5564A, -7, 9.2, 4, { solid: false }); box(g, 1.2, 0.25, 1.2, 0x8E3F35, -7, 10.4, 4, { solid: false });
   signPlane(g, ['🏫 우리 학교'], 4.5, 1.3, 0, 5.5, -4.12, { bg: '#FFFFFF', fg: '#3B2F2A', font: 70, pad: 8 });
   for (const x of [-9.5, -6.5, 6.5, 9.5]) for (const y of [2.3, 5]) { box(g, 2, 1.7, 0.15, C.glass, x, y, -2.55, { solid: false }); frameWindow(g, 2, 1.7, x, y, -2.55, y < 3); }
@@ -4298,6 +4324,15 @@ function buildWorld() {
     im.receiveShadow = SHADOWS; scene.add(im);
   }
   cyl(scene, 12, 0.15, C.plaza, 0, 0.075, 0);
+
+  { const o = { solid: false }; /* 모서리가 보이는 석재 띠 */
+    for (let i = 0; i < 24; i++) {
+      const a = i * Math.PI / 12, color = i % 2 ? 0xC7B8A7 : 0xE6D6C4;
+      box(scene, 2.68, 0.025, 0.62, color, Math.sin(a) * 10.7, 0.158, Math.cos(a) * 10.7, { ...o, ry: a });
+    }
+    cyl(scene, 4.2, 0.13, 0xB9AFA8, 0, 0.213, 0, o);
+    cyl(scene, 3.83, 0.2, 0xDDD1BD, 0, 0.34, 0, o);
+  }
   cyl(scene, 3.5, 0.8, C.stone, 0, 0.55, 0);
   { const rim = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.28, 8, 40), M(0xDCD6CC)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.98; rim.castShadow = rim.receiveShadow = SHADOWS; scene.add(rim); }
   cyl(scene, 3.1, 0.05, C.water, 0, 0.97, 0, { solid: false });
@@ -4422,24 +4457,25 @@ function makeAvatar(animalIdx, shirtIdx, hairIdx = 0, hairColorIdx = 0, parent =
   g.add(rig);
   const limb = (x, y, w, h, d, color, end) => {
     const p = new THREE.Group(); p.position.set(x, y, 0);
-    box(p, w, h, d, color, 0, -h / 2, 0, o);
+    p.userData.cloth = box(p, w, h, d, color, 0, -h / 2, 0, o);
     if (end) box(p, w + 0.04, 0.14, d + 0.12, end, 0, -h + 0.05, 0.05, o); // 신발·손
     if (end === 0x3B3B46) { box(p, w + 0.06, 0.045, d + 0.15, 0xF4F1EA, 0, -h - 0.04, 0.05, o); box(p, w + 0.05, 0.03, 0.06, 0xF4F1EA, 0, -h + 0.03, 0.29, o); } // 👟 1108z31 흰 밑창 · 앞코
     rig.add(p); return p;
   };
   const legL = limb(-0.2, 0.6, 0.32, 0.6, 0.36, C.pants, 0x3B3B46);
   const legR = limb(0.2, 0.6, 0.32, 0.6, 0.36, C.pants, 0x3B3B46);
-  box(rig, 0.8, 0.66, 0.5, shirt, 0, 0.92, 0, o);                                   // 몸
+  const torso = box(rig, 0.8, 0.66, 0.5, shirt, 0, 0.92, 0, o);                                   // 몸
   for (const sx of [-1, 1]) { const cl = box(rig, 0.2, 0.09, 0.05, 0xF7F5EF, sx * 0.1, 1.2, 0.255, o); cl.rotation.z = sx * -0.42; } // 👔 1108z31 흰 깃
   box(rig, 0.82, 0.06, 0.52, new THREE.Color(shirt).multiplyScalar(0.82).getHex(), 0, 0.61, 0, o); // 옷 밑단 (조금 진하게)
   const mark = box(rig, 0.3, 0.2, 0.04, new THREE.Color(shirt).lerp(new THREE.Color(0xFFFFFF), 0.5).getHex(), 0, 1.02, 0.26, o); // 옷 무늬 (👕 1102c 앞판 그림을 입으면 숨겨요)
+  const studentGear = new THREE.Group(); rig.add(studentGear);
   if (shirtIdx === 3) {
-    box(rig, 0.48, 0.42, 0.2, 0xE7AE22, 0, 0.95, -0.33, o);
-    box(rig, 0.51, 0.15, 0.05, 0xFFD75B, 0, 1.08, -0.44, o);
-    for (const x of [-0.25, 0.25]) box(rig, 0.055, 0.39, 0.025, 0xFFD75B, x, 1.06, 0.265, o);
+    box(studentGear, 0.48, 0.42, 0.2, 0xE7AE22, 0, 0.95, -0.33, o);
+    box(studentGear, 0.51, 0.15, 0.05, 0xFFD75B, 0, 1.08, -0.44, o);
+    for (const x of [-0.25, 0.25]) box(studentGear, 0.055, 0.39, 0.025, 0xFFD75B, x, 1.06, 0.265, o);
   } else if (shirtIdx === 1) {
-    box(rig, 0.54, 0.26, 0.17, 0xBB582B, 0, 1.16, -0.28, o);
-    box(rig, 0.36, 0.14, 0.08, 0xDA7036, 0, 1.08, -0.37, o);
+    box(studentGear, 0.54, 0.26, 0.17, 0xBB582B, 0, 1.16, -0.28, o);
+    box(studentGear, 0.36, 0.14, 0.08, 0xDA7036, 0, 1.08, -0.37, o);
   }
   const armL = limb(-0.52, 1.2, 0.24, 0.52, 0.28, shirt, C.skin);
   const armR = limb(0.52, 1.2, 0.24, 0.52, 0.28, shirt, C.skin);
@@ -4462,6 +4498,8 @@ function makeAvatar(animalIdx, shirtIdx, hairIdx = 0, hairColorIdx = 0, parent =
   parent.add(g);
   for (const e of eyes) e.userData.sy = e.scale.y;
   const av = { g, rig, head, legL, legR, armL, armR, book, eyes, badge, mark, phase: 0, idle: Math.random() * 6, blink: 1 + Math.random() * 3, still: 0, squash: 0, air: 0, act: null };
+  const cloth = [torso, armL.userData.cloth, armR.userData.cloth, legL.userData.cloth, legR.userData.cloth];
+  av.v2Outfit = { cloth, originals: cloth.map(part => part.material), studentGear };
   makeProps(av);
   return av;
 }
@@ -9567,8 +9605,8 @@ function applyEnv(force = false) {
   if (sky) { sky.top.value.setHex(night ? 0x0B1640 : 0x5FB3F0); sky.bottom.value.setHex(night ? 0x2B3F73 : season === 'wi' ? 0xF2F6FA : 0xEAF7FF); }
   scene.background.setHex(night ? 0x1A2650 : 0xEAF7FF);
   scene.fog.color.setHex(night ? 0x1A2650 : 0xE3F4FF);
-  if (world.hemi) { world.hemi.intensity = night ? 0.35 : 0.75; world.hemi.color.setHex(night ? 0x8FA6E0 : 0xE8F4FF); }
-  if (world.sun) { world.sun.intensity = night ? 0.35 : 3.0; world.sun.color.setHex(night ? 0xAFC4FF : 0xFFF0D6); }
+  if (world.hemi) { world.hemi.intensity = night ? 0.61 : 0.78; world.hemi.color.setHex(night ? 0x8FA6E0 : 0xE8F4FF); }
+  if (world.sun) { world.sun.intensity = night ? 0.52 : 3.0; world.sun.color.setHex(night ? 0xAFC4FF : 0xFFF0D6); }
   renderer.toneMappingExposure = night ? 0.95 : 1.02;
   setEnvMap(night);
   env.stars.visible = night;
@@ -14034,6 +14072,15 @@ function buildHanok() {
   // 나루터 (배를 타고 내리는 곳)
   box(g, HV.x0 - HV.dock[0] + 0.5, 0.3, 2.6, 0xB07C50, (HV.x0 + HV.dock[0]) / 2, 0.15, 0);
   for (let x = HV.dock[0] + 1; x < HV.x0; x += 3) for (const sz of [-1.35, 1.35]) cyl(g, 0.16, 1.4, 0x8A5A34, x, -0.2, sz, o);
+
+  for (let x = HV.dock[0] + 0.45; x < HV.x0; x += 0.68) {
+    box(g, 0.61, 0.045, 2.62, Math.round((x - HV.dock[0]) / 0.68) % 2 ? 0xA0704D : 0xC2966A, x, 0.321, 0, o);
+  }
+  for (const z of [-1.42, 1.42]) {
+    box(g, 10.7, 0.15, 0.14, 0x916346, HV.x0 - 5.7, 1.05, z, o);
+    villageSconce(g, HV.x0 - 2.15, 1.36, z);
+    villageSconce(g, HV.x0 - 9.3, 1.36, z);
+  }
   if (!TRANSIT_OFF) { const b = new THREE.Group(); b.position.set(HV.dock[0] - 2, 0, 3.2); b.rotation.y = 0.3; g.add(b); // 나룻배
     mesh(SPH_LO, b, 1.1, 0.45, 3.2, 0x9C6A3E, 0, 0.15, 0, { solid: false }); box(b, 1.8, 0.1, 5.6, 0x7A4A2A, 0, 0.45, 0, o); cyl(b, 0.05, 2.6, 0x8A5A34, 0, 1.6, 0.6, o); }
   lantern(g, HV.dock[0] + 0.5, 1.1, 1.8);
@@ -14731,7 +14778,7 @@ const TL_ITEMS = [['없음', '🚫'], ['안경', '👓'], ['나비넥타이', '�
 const tlLook = (() => {
   const raw = store.get('sv-teach-look'), v = raw ? raw.split(',').map(Number) : [];
   const ok = (n, max, d) => Number.isInteger(n) && n >= 0 && n < max ? n : d;
-  return { hat: ok(v[0], 4, 1), item: ok(v[1], 4, 2), trail: ok(v[2], 2, 1) };
+  return { hat: ok(v[0], 4, 0), item: ok(v[1], 4, 1), trail: ok(v[2], 2, 0) };
 })();
 const tlCode = () => 1 + tlLook.hat + 4 * tlLook.item + 16 * tlLook.trail;
 const TL_CONE = new THREE.ConeGeometry(1, 1, 8);
@@ -14750,10 +14797,26 @@ function setTeachLook(a, code) {
   if (a.tl) { for (const x of a.tl.objs) { x.parent?.remove(x); if (x.isSprite) { x.material.map?.dispose(); x.material.dispose(); } } a.tl = null; }
   a.tcode = code;
   if (a.badge) a.badge.position.y = 2.75;
+  const outfit = a.v2Outfit;
+  if (outfit) {
+    outfit.cloth.forEach((part, i) => { part.material = code ? M(i < 3 ? 0x263451 : 0xCFB89B) : outfit.originals[i]; });
+    outfit.studentGear.visible = !code;
+  }
+  a.tlLab = null;
   if (!code) return;
   const n = code - 1, hat = n % 4, item = (n >> 2) % 4, trail = n >> 4, o = { solid: false }, objs = [], GOLD = 0xFFC93C;
   const add = (parent, fn) => { const g = new THREE.Group(); parent.add(g); fn(g); objs.push(g); return g; };
   if (hat && a.badge) a.badge.position.y = 3.02; // 모자 위로 동물 배지를 살짝 올려요
+
+  add(a.rig, g => {
+    for (const side of [-1, 1]) box(g, 0.09, 0.31, 0.05, 0xEFE5CE, side * 0.07, 1.11, 0.285, { ...o, rz: side * 0.31 });
+    box(g, 0.74, 0.10, 0.52, 0x263451, 0, 0.65, 0, o);
+    box(g, 0.12, 0.13, 0.046, GOLD, -0.27, 1.1, 0.295, { ...o, rz: Math.PI / 4 });
+  });
+  add(a.armL, g => {
+    box(g, 0.25, 0.38, 0.13, 0xBB8D53, -0.17, -0.40, 0.03, o);
+    box(g, 0.21, 0.33, 0.139, 0xF2D9AF, -0.17, -0.4, 0.03, o);
+  });
   a.tlLab = null; { const au = new THREE.Group(); au.name = 'tlAura'; a.g.add(au); objs.push(au); a.tlAura = au; // ✨ 1101n 선생님 표시 글자 대신 몸 주변 금빛 아우라 (titleTick이 움직여요)
     const c1 = new THREE.Mesh(TL_AURA_CYL, tlAuraMat), c2 = new THREE.Mesh(TL_AURA_CYL, tlAuraMat2); c1.position.y = 1.15; c2.position.y = 1.0; c2.scale.set(0.78, 0.85, 0.78); au.add(c1, c2); au.userData.c = [c1, c2]; au.userData.sp = [];
     for (let k = 0; k < 8; k++) { const sp = new THREE.Mesh(TL_AURA_DOT, tlAuraDotMat); sp.userData.a = k / 8 * Math.PI * 2; sp.userData.ph = k / 8; au.add(sp); au.userData.sp.push(sp); } }
@@ -17620,6 +17683,20 @@ function buildMathVillage() {
   // 광산 입구 5곳
   for (const m of MINES) {
     const mg = new THREE.Group(); mg.position.set(m.x, 0, Z0); g.add(mg);
+
+    box(mg, 5.75, 0.32, 1.42, 0x6F4939, 0, 5.24, 1.05, o);
+    box(mg, 5.86, 0.12, 0.18, 0xC19564, 0, 5.38, 1.78, o);
+    villageSconce(mg, -2.42, 3.55, 0.91);
+    villageSconce(mg, 2.42, 3.55, 0.91);
+    const pair = signPlane(mg, [m.u + '  ' + m.icon], 1.7, 1.05, 3.4, 3.0, 1.35, {
+      font: 65, pad: 2, fg: '#243453', bg: '#FAF4E6', stroke: false
+    });
+    pair.rotation.y = 0;
+    for (let stripe = -2; stripe <= 2; stripe++) {
+      box(g, 0.28, 0.025, 4.9, stripe % 2 ? 0xE7D6B8 : 0xFFF1D7, m.x + stripe * 0.48, 0.068, 4, o);
+    }
+    villagePathMark(g, m.x, 1.05, 0, 0xFFF1D7);
+    villagePathMark(g, m.x, 7.2, Math.PI, 0xFFF1D7);
     box(mg, 6.2, 6, 1.5, 0x5C534A, 0, 3, -0.55, o); // (1024c: 뒷면이 바위 앞면과 겹치지 않게)                                                       // 입구 둘레 돌
     box(mg, 4.2, 4.6, 0.3, 0x1E1915, 0, 2.3, 0.25, o);                                                    // 어두운 굴
     for (const sx of [-2.2, 2.2]) box(mg, 0.45, 4.9, 0.45, 0x8A5A34, sx, 2.45, 0.5);                      // 나무 기둥
@@ -18361,6 +18438,13 @@ const STUDY = {
 const HALL_BOARD = { m1: ['이상·이하 ●', '초과·미만 ○', '올림 · 버림 · 반올림'], m2: ['분자 × 분자', '분모 × 분모', '대분수는 가분수로!'], m3: ['합동 · 대응', '선대칭 = 접기', '점대칭 = 180° 돌리기'], m4: ['자연수처럼 곱하고', '소수점 아래 자리 수를', '더한 만큼 소수점!'], m5: ['면 6 · 모서리 12', '꼭짓점 8', '보이는 모서리 9개'], m6: ['평균 = 합 ÷ 수', '불가능 0 · 반반 1/2', '확실 1'] };
 function buildStudyHall(g, m) { // 📘 학당 건물 (문은 북쪽 큰길을 봐요)
   const o = { solid: false }, x = m.x, z = MS.hz, q = new THREE.Group(); q.position.set(x, 0, z); g.add(q);
+
+  box(q, 8.05, 0.44, 0.1, 0xC2B6A6, 0, 0.46, -3.05, o);
+  for (const sx of [-1, 1]) {
+    box(q, 0.24, 3.65, 0.13, shade(m.color, 0.74), sx * 3.86, 2.03, -3.08, o);
+    frameWindow(q, 1.4, 1.0, sx * 2.6, 1.9, -3.02, false);
+    villageSconce(q, sx * 1.28, 2.57, -3.26);
+  }
   box(q, 9, 0.3, 7, 0xC9C2B4, 0, 0.15, 0, o); box(q, 8, 3.8, 6, 0xFFF6E4, 0, 2.1, 0);
   mesh(GABLE, q, 9, 2.0, 7, m.color, 0, 4.0, 0, { solid: false, ry: Math.PI / 2 });
   box(q, 1.6, 2.3, 0.12, 0x5C3A22, 0, 1.35, -3.02, o); for (const sx of [-2.6, 2.6]) box(q, 1.4, 1.0, 0.1, C.glass, sx, 1.9, -3.02, o);
@@ -19714,10 +19798,19 @@ setInterval(() => { try { if (stateLoaded) tcShow(); } catch (e) { console.warn(
 function buildTcap() { // 📦 광장 타임캡슐 (예전 🍀 클로버함 자리)
   const g = new THREE.Group(); g.name = 'TimeCapsule'; scene.add(g); const o = { solid: false }, x = PR.x, z = PR.z;
   cyl(g, 1.7, 0.18, 0x8A6A44, x, 0.09, z, o); cyl(g, 1.45, 0.12, 0x6FA84A, x, 0.22, z, o); /* 흙 둔덕 + 잔디 */
-  const cap = new THREE.Group(); cap.position.set(x, 1.25, z); cap.rotation.z = 0.12; g.add(cap);
-  cyl(cap, 0.55, 1.5, 0xC9CED6, 0, 0, 0, { solid: false }); ball(cap, 0.55, 0xC9CED6, 0, 0.75, 0, o); ball(cap, 0.55, 0xB8BEC8, 0, -0.75, 0, o);
-  for (const y of [-0.35, 0.35]) cyl(cap, 0.57, 0.08, 0xE8B23A, 0, y, 0, { solid: false, emissive: 0.25 });
-  box(cap, 0.5, 0.36, 0.08, 0xFFF6D8, 0, 0, 0.55, o); box(cap, 0.18, 0.12, 0.09, 0xE8B23A, 0, -0.05, 0.56, { solid: false, emissive: 0.3 });
+  box(g, 2.55, 0.24, 1.8, 0xBAB0AA, x, 0.32, z, o);
+  box(g, 2.15, 0.26, 1.45, 0xD8C8B4, x, 0.55, z, o);
+  const cap = new THREE.Group();
+  cap.position.set(x, 0.68, z); g.add(cap);
+  box(cap, 1.88, 0.62, 1.22, 0x354D87, 0, 0.31, 0, o);
+  box(cap, 1.96, 0.21, 1.28, 0x6589C4, 0, 0.70, 0, o);
+  box(cap, 1.68, 0.11, 1.05, 0x81A2D9, 0, 0.84, 0, o);
+  for (const dx of [-0.57, 0.57]) {
+    box(cap, 0.14, 0.81, 1.31, 0xD3A240, dx, 0.403, 0, o);
+    box(cap, 0.14, 0.06, 1.10, 0xF4CB5F, dx, 0.9, 0, o);
+  }
+  box(cap, 0.35, 0.31, 0.13, 0xF4CB5F, 0, 0.52, 0.67, o);
+  box(cap, 0.065, 0.1, 0.035, 0x3F3340, 0, 0.50, 0.75, o);
   box(g, 1.3, 1.3, 1.3, 0x000000, x, 0.9, z, { solid: true }).visible = false;
   makeLabel(g, ['📦 우리 반 타임캡슐', '올해의 나를 넣고 방학식에 열어요'], 0.8, x, 3.4, z); iconBubble(g, '💊', x, 4.8, z, '#F2B636', 1.3); /* 🫧 1108z32 */
   addInteract({ pos: new V3(x, 1, z + 1.3), r: 2.4, text: () => { const L = Object.values(S.tcap || {}).filter(v => v && v.m != null && v.m !== '').length; if (isTeacher) return ['📦 타임캡슐 관리', `${L}명 넣었어요${tcOpen() ? ' · 🎉 열림' : ''}`]; return [tcOpen() ? '📦 타임캡슐이 열렸어요' : tcMine() ? '📦 내 캡슐 고치기' : '📦 타임캡슐에 넣기', tcOpen() ? '선생님이 하나씩 꺼내 읽어요' : `우리 반 ${L}명 넣었어요 · 방학식에 열어요`]; }, run: () => isTeacher ? openTcapT() : openTcap() });
@@ -20065,6 +20158,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z34', d: '12월 5일', items: ['🏫 마을 ver2: 학교 현관, 광장, 포털과 각 마을의 건물과 길이 새로 꾸며졌어요', '🎒 입장 화면을 바꾸고 선생님 캐릭터에 남색 옷·별 배지·책을 더했어요', '🎡 놀이동산 관람차 포토존과 협동 타워 로비를 둘러보세요'] },
   { id: '1108z33', d: '12월 5일', items: ['🪧 마을마다 안내판이 생겼어요: 역사의 길 · 영어 마을 레슨 표지 · 한글 마을 · 메이커 공방 · 놀이동산 · 체육 마당 · 협동 타워 팀 모임 자리', '🎨 포털 창에 「마을 디자인 보기」: 새 마을 시안 그림을 볼 수 있어요', '🎒 일부 옷 색에 가방이 생겼어요 · 체육 마당과 메이커 공방에 색 지붕'] },
   { id: '1108z32', d: '12월 5일', items: ['🏃 수학 마을의 예전 의자 달리기장을 없애고, 새 🏃 수학 달리기장 건물로 바꿨어요 · 들어가면 바로 경기장이에요 (동쪽 체크 문은 없어졌어요)', '🧠 생각 시간(8·12·16·20초)을 골라요: 문제 하나를 볼 시간만큼 문 사이가 멀어져요 · 답을 고르면 문까지 ⚡ 빨리 달려가요', '🏫 학교 지붕이 파래지고 문 옆에 등 · 🌀 포털은 정문 오른쪽으로 · 📘 학당마다 큰 단원 숫자와 아이콘 · 광장 ❤️ 감사 게시판 · 💊 타임캡슐 말풍선과 E 안내'] },
   { id: '1108z31', d: '12월 5일', items: ['🏃 수학 달리기장이 새로워졌어요! 광차 대신 직접 달려요 · 경기장이 더 커지고 관중석 · 체크무늬 결승 아치 · 🟨 바통 존이 생겼어요', '⏱️ 이제 1등이 들어와도 끝나지 않아요: 정한 시간(3·5·7분) 동안 모두 끝까지 달리고, 문(문제)이 계속 나와요 · 🏅 점수 = 정답 ×10 − 오답 ×5', '🏃‍♂️ 이어달리기! 선생님이 열면 수학력으로 팀(2~6팀 · 한 팀 1~8명)을 고르게 나눠요 · 내 구간을 달리고 🟨 바통을 넘겨요', '😄 캐릭터가 조금 바뀌었어요: 웃는 입 · 흰 깃 · 흰 밑창 운동화 · 리본 · 머리핀 · 달릴 때 앞으로 기울어요'] },
@@ -20561,6 +20655,18 @@ function portalTex() {
 function makePortal(x, z, lines, col, prompt, run, here) { // 돌기둥 두 개 + 빙글빙글 고리 (앞·뒤 어디서나 E)
   const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
   const o = { solid: false }, R = 2.5;
+
+  const rim = R + 0.51;
+  for (let i = 0; i < 12; i++) {
+    const a = (i + 0.5) * Math.PI / 12;
+    box(g, 0.53, 0.72, 0.78, i % 3 ? 0x666388 : 0x8D82AA, Math.cos(a) * rim,
+      R + 0.35 + Math.sin(a) * rim, 0, { ...o, rz: a });
+  }
+  box(g, 7.1, 0.14, 4.45, 0x88829F, 0, 0.02, 0, o);
+  for (const side of [-1, 1]) {
+    box(g, 0.65, 0.65, 0.66, 0x666388, side * 3.45, 0.325, 1.7, o);
+    villageSconce(g, side * 3.45, 0.98, 1.7);
+  }
   for (const sx of [-1, 1]) { box(g, 0.9, 0.5, 0.9, 0xB8B2A8, sx * (R + 0.35), 0.25, 0); cyl(g, 0.32, 4.6, 0xD8D2C8, sx * (R + 0.35), 2.3, 0); ball(g, 0.42, col, sx * (R + 0.35), 4.85, 0, { solid: false, emissive: 0.6 }); }
   const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.22, 10, 48), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, roughness: 0.4 })); ring.position.y = R + 0.35; g.add(ring);
   const disk = new THREE.Mesh(new THREE.CircleGeometry(R - 0.1, 40), new THREE.MeshBasicMaterial({ map: portalTex(), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); disk.position.y = R + 0.35; g.add(disk);
@@ -20590,7 +20696,7 @@ function openPortal(home) { // 🌀 1108x home: 다른 마을에서 열 때 '우
   if (!joined || hv.travel) return; const here = portalHere();
   openLife('🌀 마을 포털', (box) => {
     box.textContent = ''; box.append(el2('p', 'hint', home ? '어느 마을로 갈까요? 여기서 다른 마을로 바로 가거나 우리 마을 광장으로 돌아가요.' : '어느 마을로 갈까요? 어느 마을에서든 🌀 포털을 타면 다른 마을로 바로 가요.'));
-    const list = el2('div', 'sg-roles');
+    const list = el2('div', 'sg-roles v2-destinations');
     if (home) { const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'); t.append(el2('b', '', '우리 마을 광장'), el2('span', 'sg-role-tag', '처음 마을 · 분수 광장')); b.append(el2('span', 'sg-role-ic', '🏠'), t); b.style.background = '#E3F7E3'; b.onclick = () => { closeLife(); setTimeout(() => { try { if (here === 'ev') stopEvGame(); } catch (e) { } home(); }, 150); }; list.append(b); }
     const dests = [['🏯', '역사 마을', '시대 퀴즈 · 서당 · 역사의 길', 'hv'], ['⛏️', '수학 광산 마을', '수학 문제로 광석 캐기', 'math'], ['🗽', '영어 마을', 'Lesson 7~12 영어 놀이 · 훈련소', 'ev'], ['🔤', '한글 마을 (국어)', '문장 · 맞춤법 · 속담 · 읽기 · 📰 쑥쑥 문해력', 'kv']]; // 1101i
     dests.push(['🛠️', '메이커 공방', '친구가 만든 맵 도전 · 내 맵 만들기', 'mk']); /* 1107g */
@@ -20601,6 +20707,7 @@ function openPortal(home) { // 🌀 1108x home: 다른 마을에서 열 때 '우
     if (S.siege?.on) dests.unshift(['⚔️', '전쟁터', '성 공방전 중! 우리 성으로 가요', 'sg']);
     for (const [ic, name, sub, d] of dests) {
       const lk = ['mk', 'ap', 'ct'].includes(d) && dqLocked(); /* 🔒 1108z28 */ const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'), isHere = d === here; t.append(el2('b', '', name), el2('span', 'sg-role-tag', isHere ? '📍 지금 여기예요' : lk ? '🔒 오늘의 할 일을 먼저 끝내요' : sub)); if (isHere) { b.disabled = true; b.style.opacity = '0.5'; } if (lk) { b.style.opacity = '0.55'; }
+      b.dataset.destination = d;
       b.append(el2('span', 'sg-role-ic', ic), t); b.onclick = () => { if (lk) { dqGateMsg(); return; } closeLife(); try { if (here === 'ev' && d !== 'ev') stopEvGame(); } catch (e) { } setTimeout(() => d === 'mk' ? mkGo() : d === 'ap' ? apGo() : d === 'spg' ? spgGo() : d === 'ct' ? ctGo() : d === 'sg' ? sgSpawn() : d === 'pml' ? enterRoom('pml') : travelTo(d, true), 150); }; list.append(b);
     }
     const gallery = el2('button', 'btn', '🎨 마을 디자인 보기');
@@ -20608,6 +20715,30 @@ function openPortal(home) { // 🌀 1108x home: 다른 마을에서 열 때 '우
     gallery.onclick = openDesignGallery;
     box.append(list, gallery);
   });
+}
+function villageSconce(group, x, y, z) {
+  const o = { solid: false };
+  box(group, 0.42, 0.58, 0.31, 0x46394A, x, y, z, o);
+  box(group, 0.31, 0.4, 0.32, 0xFFE3A4, x, y, z, { solid: false, emissive: 0.8 });
+  box(group, 0.5, 0.11, 0.41, 0x46394A, x, y + 0.31, z, o);
+}
+function villageCanopy(group, x, z, width, depth, color, height = 3.8, posts = true) {
+  const o = { solid: false };
+  box(group, width + 0.56, 0.22, depth + 0.42, color, x, height, z, o);
+  box(group, width + 0.7, 0.21, 0.23, shade(color, 0.77), x, height - 0.10, z + depth * 0.5, o);
+  if (posts) for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    box(group, 0.19, height, 0.19, 0x74543D, x + sx * width * 0.5, height / 2, z + sz * depth * 0.49, o);
+  }
+  box(group, width * 0.4, 0.065, 0.23, 0xFFE3A4, x, height - 0.16, z, { solid: false, emissive: 0.7 });
+}
+function villagePathMark(group, x, z, angle, color) {
+  const mark = new THREE.Group();
+  mark.position.set(x, 0.072, z);
+  mark.rotation.y = angle;
+  group.add(mark);
+  const paint = { solid: false, emissive: 0.14 };
+  box(mark, 0.17, 0.022, 1.1, color, 0, 0, 0.1, paint);
+  for (const side of [-1, 1]) box(mark, 0.15, 0.022, 0.56, color, side * 0.19, 0, -0.31, { ...paint, ry: side * -0.75 });
 }
 function updatePortal(dt) { for (const P of portals) { P.disk.rotation.z -= dt * 1.6; P.ring.material.emissiveIntensity = 0.45 + Math.sin(time * 3) * 0.15; } }
 
@@ -21530,6 +21661,17 @@ function buildEnglishVillage() {
   for (const lesson of EV_Z) {
     villageGuideSign(g, [lesson.icon + ' Lesson ' + lesson.n, lesson.ko], lesson.npc[0] - 2.5,
       Math.sign(lesson.z) * 6.8, { heading: lesson.z < 0 ? 0 : Math.PI });
+
+    const direction = Math.sign(lesson.z), wayX = lesson.npc[0];
+    const porch = new THREE.Group();
+    porch.position.set(wayX + 3.8, 0, direction * 11.5);
+    porch.rotation.y = direction < 0 ? 0 : Math.PI;
+    g.add(porch);
+    villageCanopy(porch, 0, 0, 3.5, 2.6, lesson.col, 3.1);
+    box(porch, 3.35, 0.10, 2.5, 0xDBBE9A, 0, 0.05, 0, o);
+    for (let stripe = -2; stripe <= 2; stripe++) box(porch, 0.65, 0.12, 0.65, stripe % 2 ? 0xFFF2D7 : lesson.col,
+      stripe * 0.68, 2.78, 1.45, { ...o, rx: 0.34 });
+    villagePathMark(g, wayX, direction * 4.45, direction > 0 ? Math.PI : 0, 0xFAE9B4);
   }
   lawnPlane(g, W + 60, D + 60, EV.cx, 0, 0x8ACB64, 0);
   spkBuild(g); // 🎤 1102l 말하기 부스
@@ -24673,6 +24815,9 @@ function buildHistRoad() {
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 9), new THREE.MeshStandardMaterial({ color: E.col, roughness: 1 })); pad.rotation.x = -Math.PI / 2; pad.position.set(E.x, 0.018, E.z); g.add(pad);
     box(g, 12, 0.05, 2.6, C.path, HIST.path + E.side * 8, 0.02, E.z, o);
     const px = HIST.path + E.side * 2.6, pz = E.z;
+
+    villagePathMark(g, HIST.path + E.side * 1.2, pz, -E.side * Math.PI / 2, 0xFFF0BF);
+    villageSconce(g, px, 0.73, pz + 1.25);
     box(g, 0.5, 1.1, 0.5, 0xA8A294, px, 0.55, pz - 1.5);
     const d = (HIST_SNAP.eras.find(x => x.n === E.n) || {}).d || '';
     const sgE = signPlane(g, [`${E.icon} ${E.n}`, d || ' '], 2.6, 1.0, px, 1.55, pz - 1.5, { font: 46, pad: 4, fg: '#3B2F2A', bg: '#FFF4D6' }); sgE.rotation.y = E.side < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -29879,6 +30024,13 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
    그림처럼: 갈색 나무 벽 · 노란 띠 · 남색 평지붕 · 넓은 입구(안쪽 불빛) · 모서리 🏃 간판(두 면) · 큰길에서 입구까지 흰 트랙 줄 */
 function buildRunHall() {
   const g = new THREE.Group(); g.name = 'RunHall'; scene.add(g); const o = { solid: false }, { x, z } = MR_HALL, W = 13, D = 8, fz = z - D / 2;
+
+  box(g, 6.2, 0.26, 2.5, 0x2B3046, x, 3.42, fz - 1.28, o);
+  box(g, 6.3, 0.14, 0.17, 0xF2B636, x, 3.33, fz - 2.56, o);
+  for (const dx of [-2.9, 2.9]) {
+    box(g, 0.2, 3.3, 0.2, 0x674832, x + dx, 1.65, fz - 2.45, o);
+    villageSconce(g, x + dx, 2.63, fz - 2.58);
+  }
   box(g, W, 4.2, D, 0x6B4530, x, 2.1, z, { surf: 'wood' });
   for (let k = -6; k <= 6; k++) box(g, 0.08, 4.0, 0.06, 0x553423, x + k, 2.1, fz - 0.03, o); // 세로 판자 줄
   box(g, W + 0.8, 0.5, D + 0.8, 0x2B3046, x, 4.45, z, o); box(g, W + 0.9, 0.36, 0.12, 0xF2B636, x, 4.05, fz - 0.42, o); for (const sx of [-1, 1]) box(g, 0.12, 0.36, D + 0.9, 0xF2B636, x + sx * (W / 2 + 0.43), 4.05, z, o); // 지붕 · 노란 띠
@@ -31110,6 +31262,15 @@ const mkSec = (ms) => (ms / 1000).toFixed(1) + '초';
 /* ---------- 🏗️ 공방 광장 ---------- */
 function mkBuildHub() {
   const g = new THREE.Group(); g.name = 'MakerHub'; scene.add(g); const o = { solid: false }, { x, z, w, d } = MKH;
+
+  villageCanopy(g, x - 9, z - 8.1, 7.2, 4.1, 0x4A78AB, 4.75);
+  villageCanopy(g, x + 9, z - 8.1, 7.2, 4.1, 0xCF8C53, 4.75);
+  const demoZ = z + 8.1;
+  box(g, 9.8, 0.06, 3.1, 0xD0BD9F, x - 3, 0.072, demoZ, o);
+  [0.26, 0.54, 0.88].forEach((height, i) => {
+    box(g, 1.25, height, 1.25, [0x729ACB, 0x918ABC, 0xCC9D53][i], x - 4 + 1.65 * i, 0.11 + height / 2, demoZ, o);
+  });
+  villagePathMark(g, x - 6.6, demoZ, -Math.PI / 2, 0xFFF4D9);
   box(g, w, 0.3, d, 0xE9DCC6, x, -0.15, z, o); box(g, w - 2, 0.05, d - 2, 0xF4EBDD, x, 0.02, z, o);
   for (let k = -3; k <= 3; k++) box(g, 0.08, 0.06, d - 2, 0xDCCDB4, x + k * 5.5, 0.05, z, o);
   for (const [px, pz, pw, pd] of [[x, z - d / 2, w, 0.6], [x, z + d / 2, w, 0.6], [x - w / 2, z, 0.6, d], [x + w / 2, z, 0.6, d]]) box(g, pw, 1.1, pd, 0x9A6B43, px, 0.55, pz, { solid: true });
@@ -31166,6 +31327,23 @@ function apBuild() {
   for (let k = -5; k <= 5; k++) for (const s of [-1, 1]) box(g, 0.5, 0.06, 0.5, [0xFF8FB3, 0xFFD23C, 0x7FD1FF][(k + 6) % 3], X + s * 3.2, 0.05, Z + k * 6.4, o);
   for (const [px, pz, pw, pd] of [[X, Z - D / 2, W, 0.5], [X - W / 2, Z, 0.5, D], [X + W / 2, Z, 0.5, D], [X - W / 4 - 2.5, Z + D / 2, W / 2 - 5, 0.5], [X + W / 4 + 2.5, Z + D / 2, W / 2 - 5, 0.5]]) box(g, pw, 1.2, pd, 0xFFFFFF, px, 0.6, pz, S0); // 울타리
   // 🎪 입구 아치
+
+  { const wx = X - 25, wz = Z + 13, hub = 8.5, radius = 6.4, rotation = 0.0;
+    const wheel = new THREE.Group(); wheel.name = 'FerrisWheelLandmark'; wheel.position.set(wx, 0, wz); wheel.rotation.y = rotation; g.add(wheel);
+    box(wheel, 14.5, 0.34, 4.1, 0xDBBCD8, 0, 0.17, 0, o);
+    for (const side of [-1, 1]) box(wheel, 0.75, 9.1, 0.8, 0x756AA6, side * 1.6, 4.65, -0.35, { ...o, rz: side * 0.35 });
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.21, 6, 32), M(0xDDBDE1));
+    rim.position.y = hub; wheel.add(rim);
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4, dx = Math.cos(a), dy = Math.sin(a);
+      box(wheel, radius, 0.13, 0.19, 0xF8D6E5, dx * radius * 0.5, hub + dy * radius * 0.5, 0, { ...o, rz: a });
+      const color = [0xDA88B5, 0xEEBA68, 0x94A3DF, 0x82C7B7][i % 4];
+      box(wheel, 1.54, 1.08, 1.03, color, dx * radius, hub + dy * radius - 0.45, 0.44, o);
+      box(wheel, 1.18, 0.46, 0.06, 0xFFF1C8, dx * radius, hub + dy * radius - 0.32, 0.98, { ...o, emissive: 0.26 });
+    }
+    cyl(wheel, 0.74, 0.45, 0xE7AB65, 0, hub, 0.22, { ...o, rx: Math.PI / 2 });
+    villageGuideSign(g, ['🎡 관람차 포토존'], wx + 7.8, wz + 2.5, { width: 3.7, color: '#7A456B' });
+  }
   { const az = Z + D / 2; for (const s of [-1, 1]) { cyl(g, 0.45, 6, [0xE2584A, 0x4A9AE8][(s + 1) / 2], X + s * 4.2, 3, az, S0); ball(g, 0.6, 0xFFD23C, X + s * 4.2, 6.3, az, { solid: false, emissive: 0.5 }); }
     box(g, 9.2, 1.4, 0.4, 0xFFF1D6, X, 6.0, az, o); signPlane(g, ['🎡 반월 놀이동산'], 8.6, 1.3, X, 6.0, az + 0.22, { font: 56, fg: '#C0392B', bg: '#FFF1D6', stroke: false }); }
   // 🌀 광장으로
@@ -31402,6 +31580,19 @@ function ctRng(seed) { let h = seed | 0; return () => { h = (h * 1103515245 + 12
 function ctBuild() {
   if (ct.built) return; ct.built = true; const g = new THREE.Group(); g.name = 'CoopTower'; scene.add(g); ct.g = g; const o = { solid: false }, S0 = { solid: true };
   const FL = [[0xB9C3D6, 0x9FD49A, 0x9ACBEF, 0xF2D38C, 0xE9A7C9, 0xC3A7EF, 0xFFE58A], [0x8A93A6, 0xE8957A, 0x7FB0E0, 0xE0B860, 0xD9789F, 0xB0603A, 0x4A4E6A, 0xFFE58A, 0xFFE58A]];
+
+  { const x = ctX(0) + 10.1, z = CT.rows[0].z - 3.9;
+    for (let i = 0; i < 4; i++) {
+      const width = 9.4 - i * 1.65, y = 6.7 + i * 2.55;
+      box(g, width, 2.65, width * 0.84, [0x687AA5, 0x7D8BB4, 0x9D96C3, 0xB8A8CD][i], x, y, z, o);
+      box(g, width + 0.35, 0.24, width * 0.84 + 0.36, 0xB5AACA, x, y + 1.38, z, o);
+      box(g, 1.6, 0.95, 0.11, 0xFFDB95, x, y, z + width * 0.42 + 0.06, { ...o, emissive: 0.56 });
+    }
+    for (const [dx, y, color] of [[-4.2, 9.7, 0xE9BD61], [4, 9.7, 0x8BCAF0], [0, 17.6, 0xCF9DDB]]) {
+      box(g, 0.13, 2.0, 0.13, 0xD9CDDD, x + dx, y, z, o);
+      box(g, 1.32, 0.72, 0.08, color, x + dx + (dx < 0 ? -0.66 : 0.66), y + 0.58, z, o);
+    }
+  }
   for (const row of CT.rows) {
     for (const side of [-1, 1]) {
       box(g, 3.2, 0.025, 3.2, 0xFFE6A3, ctX(0) + side * 3, 0.038, row.z + 6.5, o);
@@ -31703,6 +31894,14 @@ function spgBuild() {
   { const hx = X, hz = Z - 14; cyl(g, 0.12, 3.2, 0x3B3B46, hx, 1.6, hz, S0); box(g, 1.6, 1.1, 0.08, 0xFFFFFF, hx, 3.3, hz + 0.1, o); mesh(WEAR_TORUS, g, 0.32, 0.32, 0.32, 0xF08A24, hx, 2.95, hz + 0.45, { solid: false, rx: Math.PI / 2 }); } // 🏀
   makeLabel(g, ['🏃 체육 마당', '📹 동작 인식 운동 · 🤝 스포츠맨십 카드'], 1.3, X, 5.5, Z + D / 2 - 6);
   // 📹 운동 스테이션
+
+  for (const side of [-1, 1]) {
+    const x = X + side * 22, color = side < 0 ? 0x376DAA : 0xC59335;
+    box(g, 6, 0.026, 4.5, 0xD7C8B5, x, 0.065, Z + 8.4, o);
+    box(g, 6.4, 0.12, 0.2, color, x, 4.08, Z + 8.22, o);
+    villageSconce(g, x + side * 2.6, 3.35, Z + 7.93);
+    villagePathMark(g, X + side * 12, Z + 20.8, -side * Math.PI / 2, 0xFFF2CB);
+  }
   villageGuideSign(g, ['↖ 📹 동작 인식 운동', '🤝 스포츠맨십 카드 ↗'], X - 4.5, Z + D / 2 - 4, { width: 4.9 });
   for (const [offset, color] of [[-22, 0x357EC7], [22, 0xD5A429]]) {
     box(g, 6.6, 0.25, 4.4, color, X + offset, 4.35, Z + 6, o);
@@ -33644,6 +33843,15 @@ function kdRoomTick() {
 // ---------- 🏗️ 마을 짓기 ----------
 function kvHanok(g, x, z, w, d, wall, roof, ry = 0) { const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = ry; g.add(h); const o = { solid: false };
   box(h, w + 1, 0.5, d + 1, 0xB8B0A2, 0, 0.25, 0); box(h, w, 2.6, d, wall, 0, 1.8, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(h, 0.25, 2.7, 0.25, 0x7A4A2A, sx * (w / 2), 1.85, sz * (d / 2), o);
+
+  for (const side of [-1, 1]) {
+    const px = side * (w / 4 + 0.4);
+    box(h, 1.31, 1.16, 0.07, 0x654B43, px, 2.0, d / 2 + 0.034, o);
+    box(h, 1.18, 1.02, 0.073, 0xFFE7A2, px, 2.0, d / 2 + 0.05, { solid: false, emissive: 0.42 });
+    for (const dx of [-0.3, 0, 0.3]) box(h, 0.04, 1.01, 0.04, 0x644439, px + dx, 2.0, d / 2 + 0.102, o);
+    box(h, 1.2, 0.055, 0.041, 0x644439, px, 2.0, d / 2 + 0.102, o);
+    villageSconce(h, side * 1.25, 2.35, d / 2 + 0.15);
+  }
   box(h, w + 0.1, 0.18, 0.12, 0x7A4A2A, 0, 3.05, d / 2, o); box(h, 1.4, 2.0, 0.08, 0x8A5A34, 0, 1.5, d / 2 + 0.02, o); for (const sx of [-1, 1]) box(h, 1.2, 1.0, 0.06, 0xF2E6C8, sx * (w / 4 + 0.4), 2.0, d / 2 + 0.03, { solid: false, emissive: 0.15 });
   mesh(GABLE, h, w + 2.4, 1.9, d + 1.8, roof, 0, 3.1, 0, { solid: false, ry: Math.PI / 2 }); box(h, w + 2.6, 0.18, 0.3, roof, 0, 3.15, d / 2 + 0.9, o); return h; }
 function kvLetter(g, ch, x, z, col) { // 🔤 자음·모음 조형물 (네모 막대로)
@@ -33720,6 +33928,12 @@ function kvBuild() {
     kvHanok(g, S2.x, S2.z, k === 'det' ? 10 : 9, 6, k === 'det' ? 0xE6E0F0 : 0xF4EEDC, k === 'det' ? 0x4A3E6A : 0x3B3F4A, (S2.z < cz ? 0 : Math.PI)); makeLabel(g, [`${S2.icon} ${S2.n}`, `${S2.sub} · E`], 1.1, S2.x, 6.6, S2.z);
   }
   kvDecor(g); /* 🏮 1105d */
+
+  for (const dx of [-7.5, 7.5]) for (const dz of [-7.5, 7.5]) {
+    const color = dx * dz > 0 ? 0xE1AF96 : 0x9FAFCA;
+    box(g, 2.55, 0.024, 2.55, color, cx + dx, 0.093, cz + dz, o);
+    villagePathMark(g, cx + dx, cz + dz, Math.atan2(-dx, -dz), 0xFFF4DD);
+  }
   villageGuideSign(g, ['↖ 📝 문장 공방     ✏️ 맞춤법 서당 ↗', '← 🏮 속담 정자      📖 이야기 도서관 →'], cx - 5.5, cz + 12, { color: '#604338', width: 6.6 });
   registerSolids(g, 'kv');
   try { buildVilDecor('kv'); } catch (e) { console.warn('kv decor', e); } /* 🙈 1105v 숨바꼭질 숨을 곳 */
