@@ -4188,6 +4188,25 @@ function villagePaving(parent, x, z, width, depth, y, heading = 0, round = false
   surface.position.set(x, y, z); surface.rotation.y = heading;
   surface.receiveShadow = SHADOWS; parent.add(surface);
 }
+function villageTreeLine(parent, x, z, width, depth) {
+  const grove = new THREE.Group(), o = { solid: false, surf: null };
+  grove.position.set(x, 0, z); parent.add(grove);
+  box(grove, width + 27, 0.35, depth + 25, 0x78966C, 0, -0.36, 0, o);
+  function tree(dx, dz, i) {
+    const h = 4.6 + (i * 7 % 5) * 0.7;
+    box(grove, 0.68, h * 0.58, 0.68, 0x705749, dx, h * 0.28, dz, o);
+    const leaf = [0x54794E, 0x70915C, 0x426B4F][i % 3];
+    mesh(SPH_LO, grove, 2.7, h * 0.42, 2.4, leaf, dx, h * 0.76, dz, { ...o, flat: true });
+    mesh(SPH_LO, grove, 1.9, 1.7, 1.9, leaf, dx + 1.52, h * 0.65, dz + 0.25, { ...o, flat: true });
+  }
+  for (let i = 0, dx = -width / 2; dx <= width / 2; dx += 5.3, i++) {
+    tree(dx, -depth / 2 - 4.4 - i % 3, i);
+    if (i % 3 === 0) mesh(SPH_LO, grove, 10.5, 9 + i % 7, 5.5, 0x668474, dx, 0, -depth / 2 - 12, { ...o, flat: true });
+  }
+  for (const side of [-1, 1]) for (let i = 0, dz = -depth / 2 + 4; dz < depth / 2; dz += 8.2, i++)
+    tree(side * (width / 2 + 4 + i % 2), dz, i);
+  batchStatic(grove);
+}
 function villageBollard(parent, x, z) {
   const o = { solid: false };
   box(parent, 0.55, 0.2, 0.55, 0x8C817D, x, 0.1, z, o);
@@ -30218,7 +30237,10 @@ function buildRunHall() {
   const sign = { font: 118, pad: 2, fg: '#283951', bg: '#FBDC91', stroke: false };
   signPlane(signs, ['🏃'], 1.57, 1.31, 0, 0, -0.955, sign);
   signPlane(signs, ['🏃'], 1.57, 1.31, 0.955, 0, 0, sign).rotation.y = Math.PI / 2;
-  box(g, 5.75, 0.03, 9, 0x998993, x, 0.067, fz - 4.5, o);
+  box(g, 5.75, 0.03, 9, 0x90858C, x, 0.067, fz - 4.5, { ...o, surf: null });
+  for (const offset of [-1.55, 1.55]) {
+    box(g, 0.52, 0.29, 0.1, 0xFFD38B, x + offset, 2.33, z + 1.07, { ...o, emissive: 0.87 });
+  }
   for (const dx of [-1.36, 1.36]) {
     box(g, 0.115, 0.025, 9, 0xFFF1DF, x + dx, 0.098, fz - 4.5, o);
     box(g, 0.115, 0.026, 4, 0xFFF1DF, x + dx, 0.374, fz + 2, o);
@@ -31463,6 +31485,13 @@ function mkBuildHub() {
     face.rotation.y = 0;
     villagePaving(g, x + offset, z - 3.9, 6.9, 10.8, 0.092);
   }
+  villageTreeLine(g, x, z, w, d);
+  // 두 건물 사이 공용 현관과 긴 작업 벤치
+  villageCanopy(g, x, z - 11.6, 7.5, 4.8, 0x88684E, 3.75);
+  box(g, 6.6, 0.19, 1.05, 0x835F45, x, 1.08, z - 12, o);
+  for (const dx of [-2.6, 2.6]) box(g, 0.28, 1, 0.78, 0x6B4D3C, x + dx, 0.52, z - 12, o);
+  for (const [i, color] of [0xB98458, 0x578BA5, 0xD6A94D].entries())
+    box(g, 0.65, 0.64, 0.65, color, x - 2 + i * 0.86, 1.49, z - 12, o);
   const demoZ = z + 1.4;
   box(g, 9.8, 0.06, 3.1, 0xD0BD9F, x - 3, 0.072, demoZ, o);
   [0.26, 0.54, 0.88].forEach((height, i) => {
@@ -31485,10 +31514,6 @@ function mkBuildHub() {
   { const bx = x + 16, bz = z + 9; const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); ring.rotation.y = Math.PI / 2; g.add(ring);
     makeLabel(g, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => mkRegion() ? ['🌀 포털 타기', '다른 마을로 바로 · 우리 마을 광장'] : null, run: () => openPortal(() => travelTo('home', true)) }); /* 🌀 1108x */ }
   makeLabel(g, ['🛠️ 메이커 공방', '친구가 만든 맵에 도전하고 · 내 맵을 만들어요'], 1.5, x, 6.5, z - 13);
-  for (const [offset, lines, color] of [[-9, ['📋 친구 맵', '골라서 도전'], '#325D8A'], [9, ['🧰 내 맵', '작업대에서 만들기'], '#875338']]) {
-    villageGuideSign(g, lines, x + offset, z - 3.6, { color, width: 3.4 });
-
-  }
   for (const [lx, lz] of [[-18, -11], [18, -11], [-18, 11], [18, 11]]) { cyl(g, 0.12, 3.2, 0x5A4030, x + lx, 1.6, z + lz, o); ball(g, 0.4, 0xFFE9A8, x + lx, 3.4, z + lz, { solid: false, emissive: 0.6 }); }
   g.updateMatrixWorld(true); registerSolids(g, 'mkhub'); batchStatic(g); mkW.hub = g;
 }
@@ -31547,6 +31572,7 @@ function apBuild() {
     cyl(wheel, 0.74, 0.45, 0xE7AB65, 0, hub, 0.22, { ...o, rx: Math.PI / 2 });
     villageGuideSign(g, ['🎡 관람차 포토존'], wx + 7.8, wz + 2.5, { width: 3.7, color: '#7A456B' });
   }
+  villageTreeLine(g, X, Z, W, D);
   { const gate = new THREE.Group(); gate.position.set(X, 0, Z + 24.5); g.add(gate);
     const arc = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.73, 4, 12, Math.PI), M(0xE897BD));
     arc.position.y = 3.1; gate.add(arc);
@@ -31798,7 +31824,7 @@ function ctBuild() {
   if (ct.built) return; ct.built = true; const g = new THREE.Group(); g.name = 'CoopTower'; scene.add(g); ct.g = g; const o = { solid: false }, S0 = { solid: true };
   const FL = [[0xB9C3D6, 0x9FD49A, 0x9ACBEF, 0xF2D38C, 0xE9A7C9, 0xC3A7EF, 0xFFE58A], [0x8A93A6, 0xE8957A, 0x7FB0E0, 0xE0B860, 0xD9789F, 0xB0603A, 0x4A4E6A, 0xFFE58A, 0xFFE58A]];
 
-  { const x = ctX(0) + 13;
+  { const x = ctX(0) + 18.6;
 
     for (const row of CT.rows) {
       const wall = new THREE.Group(); wall.position.set(ctX(0) + 12.51, 0, row.z); wall.rotation.y = -Math.PI / 2; g.add(wall);
@@ -32129,6 +32155,13 @@ function spgBuild() {
   for (const s of [-1, 1]) { const gx = X + s * 9, gz = Z - 2; for (const dz of [-1.6, 1.6]) cyl(g, 0.08, 1.6, 0xFFFFFF, gx, 0.8, gz + dz, o); cyl(g, 0.08, 3.3, 0xFFFFFF, gx, 1.6, gz, { solid: false, rx: Math.PI / 2 }); } // ⚽ 골대
   { const hx = X, hz = Z - 14; cyl(g, 0.12, 3.2, 0x3B3B46, hx, 1.6, hz, S0); box(g, 1.6, 1.1, 0.08, 0xFFFFFF, hx, 3.3, hz + 0.1, o); mesh(WEAR_TORUS, g, 0.32, 0.32, 0.32, 0xF08A24, hx, 2.95, hz + 0.45, { solid: false, rx: Math.PI / 2 }); } // 🏀
   makeLabel(g, ['🏃 체육 마당', '📹 동작 인식 운동 · 🤝 스포츠맨십 카드'], 1.3, X, 5.5, Z + D / 2 - 6);
+  villageTreeLine(g, X, Z, W, D);
+  // 중앙 전광판은 두 스테이션 사이, 트랙 뒤쪽에 세운다.
+  for (const dx of [-2.75, 2.75]) box(g, 0.32, 4.4, 0.32, 0x68594C, X + dx, 2.2, Z - 18.5, o);
+  box(g, 6.5, 2.6, 0.45, 0x504644, X, 4.65, Z - 18.5, o);
+  const fieldSign = signPlane(g, ['반월 체육 마당', '●   ◆   ●'], 6.12, 2.24, X, 4.65, Z - 18.24,
+    { font: 75, pad: 3, fg: '#FFE0A0', bg: '#293A45', stroke: false });
+  fieldSign.rotation.y = 0;
   // 📹 운동 스테이션
 
   for (const side of [-1, 1]) {
