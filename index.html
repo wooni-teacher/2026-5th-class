@@ -4158,6 +4158,44 @@ function makeGhost(id, color) { // 짓기 전 반투명 실루엣
   return g;
 }
 
+// 같은 판석 재질을 공유하고 실제 바닥 길이에 맞게 UV를 반복한다.
+let villageStoneMaterial;
+function villagePaving(parent, x, z, width, depth, y, heading = 0, round = false) {
+  if (!villageStoneMaterial) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#948a87';
+    ctx.fillRect(0, 0, 256, 256);
+    const palette = ['#c9bfbc', '#c3b9b6', '#d2c8c1', '#cbc1bb', '#c5bcb9'];
+    for (let row = 0; row < 4; row++) for (let col = -1; col < 4; col++) {
+      const x0 = col * 64 + (row % 2) * 32, y0 = row * 64;
+      ctx.fillStyle = palette[((col + 4) % 4 + 3 * row) % palette.length];
+      ctx.fillRect(x0 + 1, y0 + 1, 62, 62);
+      ctx.fillStyle = 'rgba(255,249,224,.25)';
+      ctx.fillRect(x0 + 1, y0 + 1, 61, 1);
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    villageStoneMaterial = new THREE.MeshStandardMaterial({ map, roughness: 0.95 });
+  }
+  const geo = round ? new THREE.CircleGeometry(1, 48).scale(width / 2, depth / 2, 1) : new THREE.PlaneGeometry(width, depth);
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * width / 4.8, uv.getY(i) * depth / 4.8);
+  geo.rotateX(-Math.PI / 2);
+  const surface = new THREE.Mesh(geo, villageStoneMaterial);
+  surface.position.set(x, y, z); surface.rotation.y = heading;
+  surface.receiveShadow = SHADOWS; parent.add(surface);
+}
+function villageBollard(parent, x, z) {
+  const o = { solid: false };
+  box(parent, 0.55, 0.2, 0.55, 0x8C817D, x, 0.1, z, o);
+  box(parent, 0.30, 0.76, 0.30, 0x5B4942, x, 0.49, z, o);
+  box(parent, 0.39, 0.40, 0.39, 0xFFD492, x, 1, z, { ...o, emissive: 0.81 });
+  box(parent, 0.46, 0.09, 0.46, 0x604F4C, x, 1.24, z, o);
+}
+
 function buildSchool() {
   const g = frame(0, -42, 0, 1);
   g.name = 'School';
@@ -4176,7 +4214,7 @@ function buildSchool() {
     mesh(GABLE, wing, 9.64, 2.13, 9.82, blue, 0, 7, 0, { ...o, ry: Math.PI / 2 });
     box(wing, 9.64, 0.12, 0.2, 0x6084BF, 0, 7.1, -4.81, o);
     for (const dx of [-3, 0, 3]) for (const y of [2.15, 5.05]) {
-      villageWindow(wing, dx, y, -4.51, 1.71, 1.37, { facing: Math.PI, warm: dx !== 0 || y < 3 });
+      villageWindow(wing, dx, y, -4.51, 1.71, 1.37, { facing: Math.PI, warm: false });
     }
     for (const z of [-2.5, 0.3, 3.02]) for (const y of [2.15, 5.05]) {
       villageWindow(g, side * 11.61, y, z + 2, 1.64, 1.36, { facing: side * Math.PI / 2, warm: y < 3 });
@@ -4191,7 +4229,8 @@ function buildSchool() {
   box(g, 5.7, 0.5, 5.25, stone, 0, 0.26, -1.4, o);
   box(g, 5.5, 9.5, 5.05, 0xF4E4D2, 0, 4.9, -1.42, o);
   box(g, 5.83, 0.25, 5.39, 0x243F6A, 0, 9.7, -1.42, o);
-  mesh(PYR, g, 6, 2.4, 5.6, blue, 0, 9.8, -1.42, o);
+  mesh(GABLE, g, 6.12, 1.43, 5.66, blue, 0, 9.81, -1.42, o);
+  mesh(GABLE, g, 5.52, 1.06, 0.16, 0xF4E4D2, 0, 9.78, -4.22, o);
   for (const x of [-2.46, 2.46]) {
     box(g, 0.42, 8.88, 0.17, 0xD0B6A2, x, 4.75, -4.03, o);
     villageSconce(g, x * 0.83, 2.7, -4.28);
@@ -4208,8 +4247,8 @@ function buildSchool() {
   signPlane(g, ['반월초등학교'], 4.9, 0.58, 0, 4.1, -4.11, {
     font: 60, pad: 3, fg: '#394B69', bg: '#F2E4D3', stroke: false
   });
-  box(g, 0.13, 1.8, 0.13, 0xDCD1BC, 0, 12.85, -1.42, o);
-  box(g, 1.42, 0.65, 0.06, 0xFFD064, 0.74, 13.35, -1.43, o);
+  box(g, 0.13, 1.8, 0.13, 0xDCD1BC, 0, 11.98, -1.42, o);
+  box(g, 1.42, 0.65, 0.06, 0xFFD064, 0.74, 12.47, -1.43, o);
 }
 
 // ---------- 나무 모양 (57. 그래픽 다듬기): 울퉁불퉁한 잎 덩이 · 가지 · 뿌리 · 층층 소나무 ----------
@@ -4354,6 +4393,14 @@ function buildWorld() {
   { const rim = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.28, 8, 40), M(0xDCD6CC)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.98; rim.castShadow = rim.receiveShadow = SHADOWS; scene.add(rim); }
   cyl(scene, 3.1, 0.05, C.water, 0, 0.97, 0, { solid: false });
   mesh(TAPER, scene, 0.5, 2.4, 0.5, C.stone, 0, 1.9, 0);
+  // 위 물그릇에서 아래 수면으로 내려오는 여섯 물줄기
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, dx = Math.cos(a), dz = Math.sin(a);
+    const curve = new THREE.QuadraticBezierCurve3(new V3(dx * 1.35, 2.94, dz * 1.35),
+      new V3(dx * 1.96, 3.12, dz * 1.96), new V3(dx * 1.96, 0.99, dz * 1.96));
+    const flow = new THREE.Mesh(new THREE.TubeGeometry(curve, 9, 0.08, 5, false), MG(0x8ECFDF, 0.23));
+    scene.add(flow);
+  }
   { // 위쪽 물그릇 (보기 전용)
     const bowl = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.4, 0], [1.2, 0.25], [1.55, 0.55], [1.5, 0.6], [1.15, 0.35], [0, 0.35]].map(([x, y]) => new THREE.Vector2(x, y)), 24), M(0xDCD6CC));
     bowl.position.y = 2.55; bowl.castShadow = SHADOWS; scene.add(bowl);
@@ -4374,6 +4421,9 @@ function buildWorld() {
     }
   };
   path(0, -36);
+  villagePaving(world.pathGroup, 0, -24, 5.9, 26, 0.063);
+  villagePaving(world.pathGroup, 0, 0, 23.75, 23.75, 0.152, 0, true);
+  for (const x of [-3.65, 3.65]) for (const z of [-34, -19]) villageBollard(world.pathGroup, x, z);
   for (const s of CFG.SITES) path(s.pos[0], s.pos[1]);
 
   buildSchool();
@@ -9619,11 +9669,11 @@ function applyEnv(force = false) {
   const first = !env.key, snChanged = env.sn !== season + night; env.key = key; env.sn = season + night;
   scene.fog.near = 90; scene.fog.far = 240;
   const sky = pretty.sky?.material.uniforms;
-  if (sky) { sky.top.value.setHex(night ? 0x0B1640 : 0x5FB3F0); sky.bottom.value.setHex(night ? 0x2B3F73 : season === 'wi' ? 0xF2F6FA : 0xEAF7FF); }
-  scene.background.setHex(night ? 0x1A2650 : 0xEAF7FF);
-  scene.fog.color.setHex(night ? 0x1A2650 : 0xE3F4FF);
-  if (world.hemi) { world.hemi.intensity = night ? 0.61 : 0.78; world.hemi.color.setHex(night ? 0x8FA6E0 : 0xE8F4FF); }
-  if (world.sun) { world.sun.intensity = night ? 0.52 : 3.0; world.sun.color.setHex(night ? 0xAFC4FF : 0xFFF0D6); }
+  if (sky) { sky.top.value.setHex(night ? 0x233667 : 0x5FB3F0); sky.bottom.value.setHex(night ? 0x746E8D : season === 'wi' ? 0xF2F6FA : 0xEAF7FF); }
+  scene.background.setHex(night ? 0x474D72 : 0xEAF7FF);
+  scene.fog.color.setHex(night ? 0x474D72 : 0xE3F4FF);
+  if (world.hemi) { world.hemi.intensity = night ? 0.83 : 0.78; world.hemi.color.setHex(night ? 0xBBC6E1 : 0xE8F4FF); }
+  if (world.sun) { world.sun.intensity = night ? 0.87 : 3.0; world.sun.color.setHex(night ? 0xF9DFC6 : 0xFFF0D6); }
   renderer.toneMappingExposure = night ? 0.95 : 1.02;
   setEnvMap(night);
   env.stars.visible = night;
@@ -14091,6 +14141,8 @@ function buildHanok() {
   box(g, HV.x1 - HV.x0 + 6, 0.04, 5, C.path, (HV.x0 + HV.x1) / 2 - 3, 0.02, 0, o);
   box(g, 4, 0.04, 80, C.path, 520, 0.021, 0, o);
   for (const s of HV_SITES) box(g, 16, 0.03, 16, 0xE0CFA4, s.pos[0], 0.015, s.pos[1], o);
+  villagePaving(g, (HV.x0 + HV.x1) / 2, 0, HV.x1 - HV.x0, 4.8, 0.052);
+  villagePaving(g, 520, 0, 3.8, 80, 0.062);
   // 돌담 (서쪽은 나루터 입구만 비워요)
   stoneWall(g, HV.x0 - 0.5, HV.z0 - 0.5, 516.9, HV.z0 - 0.5); stoneWall(g, 523.1, HV.z0 - 0.5, HV.x1 + 0.5, HV.z0 - 0.5); stoneWall(g, HV.x0 - 0.5, HV.z1 + 0.5, HV.x1 + 0.5, HV.z1 + 0.5); // 북쪽 담 가운데는 역사의 길 문
   stoneWall(g, HV.x1 + 0.5, HV.z0 - 0.5, HV.x1 + 0.5, HV.z1 + 0.5);
@@ -17714,12 +17766,17 @@ function buildMathVillage() {
     box(mg, 5.86, 0.12, 0.18, 0xC19564, 0, 5.38, 1.78, o);
     villageSconce(mg, -2.42, 3.55, 0.91);
     villageSconce(mg, 2.42, 3.55, 0.91);
+    for (const side of [-1, 1]) {
+      box(mg, 0.37, 4.9, 0.37, 0x674936, side * 1.63, 8.22, -1.4, { ...o, rz: side * 0.18 });
+      box(mg, 0.3, 4.2, 0.32, 0x896449, side * 0.83, 8.16, -1.38, { ...o, rz: -side * 0.46 });
+    }
+    box(mg, 3.75, 0.37, 2.5, 0x685041, 0, 10.55, -1.5, o);
     const pair = signPlane(mg, [m.u + '  ' + m.icon], 1.7, 1.05, 3.4, 3.0, 1.35, {
       font: 65, pad: 2, fg: '#243453', bg: '#FAF4E6', stroke: false
     });
     pair.rotation.y = 0;
-    for (let stripe = -2; stripe <= 2; stripe++) {
-      box(g, 0.28, 0.025, 4.9, stripe % 2 ? 0xE7D6B8 : 0xFFF1D7, m.x + stripe * 0.48, 0.068, 4, o);
+    for (let stripe = -3; stripe <= 3; stripe++) {
+      box(g, 0.53, 0.025, 3.35, 0xFFF1D7, m.x + stripe * 0.96, 0.068, 4, o);
     }
     villagePathMark(g, m.x, 1.05, 0, 0xFFF1D7);
     villagePathMark(g, m.x, 7.2, Math.PI, 0xFFF1D7);
@@ -18481,7 +18538,7 @@ function buildStudyHall(g, m) {
   }
   villageDoubleDoor(q, 0, 1.42, -3.11, 2.05, 2.23, { facing: Math.PI, color: shade(trim, 0.62) });
   box(q, 2.8, 0.13, 1.3, 0xC6AF99, 0, 0.065, -3.49, o);
-  const mark = ['📏', '🍕', '🦋', '🔢', '🧊', '🎲'][m.u - 1] ?? '📘';
+  const mark = ['📏', '▦', '△'][m.u - 1] ?? m.icon;
   signPlane(q, [m.u + '  ' + mark], 3.5, 1.1, 0, 4.57, -3.59, {
     font: 91, pad: 4, fg: '#263657', bg: '#FFFAEA', stroke: false
   });
@@ -19840,6 +19897,7 @@ function buildTcap() { // 📦 광장 타임캡슐 (예전 🍀 클로버함 자
   cyl(g, 1.7, 0.18, 0x8A6A44, x, 0.09, z, o); cyl(g, 1.45, 0.12, 0x6FA84A, x, 0.22, z, o); /* 흙 둔덕 + 잔디 */
   box(g, 2.55, 0.24, 1.8, 0xBAB0AA, x, 0.32, z, o);
   box(g, 2.15, 0.26, 1.45, 0xD8C8B4, x, 0.55, z, o);
+  for (const dx of [-0.68, 0.68]) box(g, 0.28, 0.15, 0.06, 0xFFD48C, x + dx, 0.54, z + 0.74, { ...o, emissive: 0.85 });
   const cap = new THREE.Group();
   cap.position.set(x, 0.68, z); g.add(cap);
   box(cap, 1.88, 0.62, 1.22, 0x354D87, 0, 0.31, 0, o);
@@ -20198,6 +20256,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z36', d: '12월 6일', items: ['🏫 학교 앞 판석길과 분수 물줄기를 따라 보라색 포털로 가요', '🛠️ 공방은 파란 박공지붕과 목조 전시실로, 놀이동산 입구는 분홍 아치와 관람차로 꾸몄어요', '🏮 학습 마을의 등불길과 체육 마당의 조명, 협동 타워 정면을 만나 보세요'] },
   { id: '1108z35', d: '12월 5일', items: ['🏫 학교·학당·수학 달리기장의 지붕, 벽, 창문과 입구를 새 3D 모델로 바꿨어요', '🏮 전통 건물의 따뜻한 창과 영어 마을의 가게를 꾸몄어요', '🗼 협동 타워에 도착하면 새 로비 정면이 보여요'] },
   { id: '1108z34', d: '12월 5일', items: ['🏫 마을 ver2: 학교 현관, 광장, 포털과 각 마을의 건물과 길이 새로 꾸며졌어요', '🎒 입장 화면을 바꾸고 선생님 캐릭터에 남색 옷·별 배지·책을 더했어요', '🎡 놀이동산 관람차 포토존과 협동 타워 로비를 둘러보세요'] },
   { id: '1108z33', d: '12월 5일', items: ['🪧 마을마다 안내판이 생겼어요: 역사의 길 · 영어 마을 레슨 표지 · 한글 마을 · 메이커 공방 · 놀이동산 · 체육 마당 · 협동 타워 팀 모임 자리', '🎨 포털 창에 「마을 디자인 보기」: 새 마을 시안 그림을 볼 수 있어요', '🎒 일부 옷 색에 가방이 생겼어요 · 체육 마당과 메이커 공방에 색 지붕'] },
@@ -20687,10 +20746,18 @@ const PLAZA_BACK = [0, -9]; // 다른 마을에서 돌아오면 광장 분수 �
 const portals = []; // { g, disk, ring }
 function portalTex() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d');
-  const gr = c.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.35, 'rgba(150,200,255,0.75)'); gr.addColorStop(0.75, 'rgba(140,90,240,0.55)'); gr.addColorStop(1, 'rgba(90,60,200,0)');
+  const gr = c.createRadialGradient(128, 128, 2, 128, 128, 128);
+  gr.addColorStop(0, '#F4C6FF'); gr.addColorStop(0.35, '#AB40E3');
+  gr.addColorStop(0.78, '#702BAF'); gr.addColorStop(1, '#482C87');
   c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
-  c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 6;
-  for (let k = 0; k < 4; k++) { c.beginPath(); for (let t = 0; t < 1; t += 0.01) { const a = k * Math.PI / 2 + t * 5, r = 12 + t * 110; c.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } c.stroke(); }
+  c.lineCap = 'round'; c.shadowColor = '#FFB5FF'; c.shadowBlur = 12;
+  c.strokeStyle = '#F7ACFC'; c.lineWidth = 7;
+  c.beginPath();
+  for (let i = 0; i <= 192; i++) {
+    const t = i / 192, a = t * Math.PI * 3.9, r = 3 + t * 112;
+    c.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r);
+  }
+  c.stroke();
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx;
 }
 function makePortal(x, z, lines, col, prompt, run, here) { // 돌기둥 두 개 + 빙글빙글 고리 (앞·뒤 어디서나 E)
@@ -20722,7 +20789,7 @@ const inMainVillage = () => joined && Math.abs(player.pos.x) < 120 && player.pos
 function buildPortal() {
   // 🌀 학교 앞: 다른 마을로 (맵을 옮겨야 하는 곳만)
   makePortal(PORTAL.x, PORTAL.z, ['🌀 마을 포털', '역사·수학·영어·한글 마을 · 체험장 · E'], 0x7C5CE8, ['포털 타기 🌀', '역사·수학·영어 마을 · 역할 체험장'], openPortal, inMainVillage);
-  { const pg = new THREE.Group(); pg.name = 'PortalPath'; scene.add(pg); box(pg, 11.5, 0.03, 2.8, 0xDCD6CB, 6.6, 0.028, -27.9, { solid: false, ry: 0.22 }); box(pg, 3.6, 0.035, 3.6, 0xCFC3F5, PORTAL.x, 0.03, PORTAL.z + 2.4, { solid: false }); for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) box(pg, 0.9, 0.6, 0.9, 0x3F7A3A, PORTAL.x + sx * 4.6, 0.3, PORTAL.z - 0.6 + k * 1.0, { solid: false }); } /* 🌀 1108z32 갈라지는 길 · 바위 대신 회양목 */
+  { const pg = new THREE.Group(); pg.name = 'PortalPath'; scene.add(pg); villagePaving(pg, PORTAL.x / 2, (-23 + PORTAL.z) / 2, 2.8, Math.hypot(PORTAL.x, PORTAL.z + 23), 0.076, Math.atan2(PORTAL.x, PORTAL.z + 23)); box(pg, 3.6, 0.035, 3.6, 0xCFC3F5, PORTAL.x, 0.03, PORTAL.z + 2.4, { solid: false }); for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) box(pg, 0.9, 0.6, 0.9, 0x3F7A3A, PORTAL.x + sx * 4.6, 0.3, PORTAL.z - 0.6 + k * 1.0, { solid: false }); } /* 🌀 1108z32 갈라지는 길 · 바위 대신 회양목 */
   // 각 마을: 우리 마을 광장으로 돌아가는 포털
   const back = ['🌀 마을 포털', '다른 마을 · 우리 마을 광장 · E'], bp = ['포털 타기 🌀', '다른 마을로 바로 · 우리 마을 광장']; /* 🌀 1108x 모든 마을에서 다른 마을로 */
   makePortal(HV.x0 + 11, -8.5, back, 0x7C5CE8, bp, () => openPortal(() => travelTo('home', true)), () => hvRegion());
@@ -20763,11 +20830,11 @@ function villageWindow(parent, x, y, z, width, height, { facing = 0, warm = true
   const o = { solid: false }, frame = 0x39465F, sill = 0xD9BB94;
   box(group, width + 0.28, height + 0.25, 0.15, sill, 0, 0, 0, o);
   box(group, width + 0.06, height + 0.06, 0.18, frame, 0, 0, 0.063, o);
-  const glass = warm ? [0xFFE2A6, 0xF4BF78] : [0x95B8DA, 0x7497C3];
+  const glass = warm ? [0xFFE2A6, 0xF4BF78] : [0x516A91, 0x334969];
   for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
     box(group, width * 0.5 - 0.08, height * 0.5 - 0.08, 0.039,
       glass[dy > 0 ? 0 : 1], dx * width * 0.25, dy * height * 0.25, 0.17,
-      { solid: false, emissive: warm ? 0.48 : 0.14 });
+      { solid: false, emissive: warm ? 0.64 : 0.04 });
   }
   box(group, width + 0.36, 0.15, 0.31, sill, 0, -height * 0.5 - 0.12, 0.148, o);
 }
@@ -21726,7 +21793,22 @@ function buildEnglishVillage() {
   const g = new THREE.Group(); g.name = 'EnglishVillage'; scene.add(g); ev.group = g;
   const dyn = new THREE.Group(); scene.add(dyn); ev.dyn = dyn;
   const o = { solid: false }, W = EV.x1 - EV.x0, D = EV.z1 - EV.z0, road = 0xD8CDB8, side = 0xE9E2D4;
-  villageGuideSign(g, ['영어 마을 · Lesson 7–12', '길 양쪽의 레슨 표지를 따라가요'], EV.x0 + 15, 5, { heading: -Math.PI / 2, width: 5.4 });
+  const board = new THREE.Group(); board.position.set(EV.x0 + 16, 0, -4.45); board.rotation.y = -Math.PI / 2; g.add(board);
+  for (const dx of [-2.85, 2.85]) box(board, 0.28, 3, 0.28, 0x76513F, dx, 1.5, 0, o);
+  box(board, 6.6, 1.92, 0.25, 0x815C45, 0, 2.45, 0, o);
+  EV_Z.forEach((lesson, i) => {
+    const dx = (i - 2.5) * 1.02;
+    const chip = signPlane(board, [String(lesson.n), lesson.icon], 0.98, 1.52, dx, 2.45, 0.15,
+      { font: 57, pad: 2, fg: '#FFFFFF', bg: '#' + lesson.col.toString(16).padStart(6, '0'), stroke: true });
+    chip.rotation.y = 0;
+  });
+  villagePaving(g, EV.cx, 0, W, 5.9, 0.054);
+  for (let x = EV.x0 + 23; x < EV.x1 - 2; x += 11) for (const side of [-1, 1]) {
+    const z = side * 3.95;
+    cyl(g, 0.30, 0.22, 0x736D77, x, 0.11, z, o);
+    cyl(g, 0.13, 1.28, 0x514951, x, 0.8, z, o);
+    ball(g, 0.40, 0xFFE2A0, x, 1.64, z, { ...o, emissive: 0.81 });
+  }
   for (const lesson of EV_Z) {
     villageGuideSign(g, [lesson.icon + ' Lesson ' + lesson.n, lesson.ko], lesson.npc[0] - 2.5,
       Math.sign(lesson.z) * 6.8, { heading: lesson.z < 0 ? 0 : Math.PI });
@@ -24889,6 +24971,7 @@ function buildHistRoad() {
   { const gx = HIST.path, gz = HIST.z1 - 0.8; for (const s of [-1, 1]) cyl(g, 0.2, 5.2, 0xC0392B, gx + s * 3.1, 2.6, gz); box(g, 6.8, 0.3, 0.3, 0xC0392B, gx, 4.8, gz, o); box(g, 6.6, 0.22, 0.22, 0xC0392B, gx, 4.2, gz, o);
     for (let i = -6; i <= 6; i++) { box(g, 0.08, 1.0, 0.08, 0xC0392B, gx + i * 0.42, 5.4, gz, o); }
     makeLabel(g, ['🏛️ 역사의 길', '구석기부터 조선까지 · 시대 퀴즈로 함께 지어요'], 1.3, gx, 7.2, gz); }
+  villagePaving(g, HIST.path, (HIST.z0 + HIST.z1) / 2 - 1, 3.9, HIST.z1 - HIST.z0 + 2, 0.058);
   // 길가 연표 돌 (시대 이름·때)
   for (const E of HIST_ERAS) {
     const pad = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 9), new THREE.MeshStandardMaterial({ color: E.col, roughness: 1 })); pad.rotation.x = -Math.PI / 2; pad.position.set(E.x, 0.018, E.z); g.add(pad);
@@ -30104,7 +30187,7 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function buildRunHall() {
   const g = new THREE.Group(); g.name = 'RunHall'; scene.add(g);
   const { x, z } = MR_HALL, W = 13, D = 8, fz = z - D / 2, o = { solid: false };
-  const timber = 0x98684C, beams = 0x563E3A, gold = 0xF3BC51, roof = 0x273A59;
+  const timber = 0x775547, beams = 0x563E3A, gold = 0xF3BC51, roof = 0x273A59;
   box(g, W, 4.2, D, timber, x, 2.1, z).visible = false;
   box(g, W, 0.32, D + 0.25, 0xA59892, x, 0.16, z, o);
   const bay = 4.8, wing = (W - bay) / 2;
@@ -30135,8 +30218,8 @@ function buildRunHall() {
   const sign = { font: 118, pad: 2, fg: '#283951', bg: '#FBDC91', stroke: false };
   signPlane(signs, ['🏃'], 1.57, 1.31, 0, 0, -0.955, sign);
   signPlane(signs, ['🏃'], 1.57, 1.31, 0.955, 0, 0, sign).rotation.y = Math.PI / 2;
-  box(g, 5.75, 0.03, 9, 0xBC735F, x, 0.067, fz - 4.5, o);
-  for (const dx of [-1.44, 0, 1.44]) {
+  box(g, 5.75, 0.03, 9, 0x998993, x, 0.067, fz - 4.5, o);
+  for (const dx of [-1.36, 1.36]) {
     box(g, 0.115, 0.025, 9, 0xFFF1DF, x + dx, 0.098, fz - 4.5, o);
     box(g, 0.115, 0.026, 4, 0xFFF1DF, x + dx, 0.374, fz + 2, o);
   }
@@ -31362,9 +31445,25 @@ const mkSec = (ms) => (ms / 1000).toFixed(1) + '초';
 function mkBuildHub() {
   const g = new THREE.Group(); g.name = 'MakerHub'; scene.add(g); const o = { solid: false }, { x, z, w, d } = MKH;
 
-  villageCanopy(g, x - 9, z - 8.1, 7.2, 4.1, 0x4A78AB, 4.75);
-  villageCanopy(g, x + 9, z - 8.1, 7.2, 4.1, 0xCF8C53, 4.75);
-  const demoZ = z + 8.1;
+  for (const offset of [-9, 9]) {
+    const building = new THREE.Group(), workshop = offset > 0;
+    building.position.set(x + offset, 0, z - 11.8); g.add(building);
+    const siding = workshop ? 0x54739C : 0x966B50, fascia = workshop ? 0x354C73 : 0x5B4139;
+    box(building, 11, 4.75, 4.5, siding, 0, 2.38, 0, { solid: true });
+    box(building, 11.2, 0.35, 4.7, 0xA59A91, 0, 0.18, 0, o);
+    mesh(GABLE, building, 11.9, workshop ? 2.32 : 1.05, 5.4, fascia, 0, 4.76, 0, o);
+    if (workshop) mesh(GABLE, building, 10.6, 1.93, 0.19, siding, 0, 4.75, 2.64, o);
+    for (const side of [-1, 1]) {
+      villageWindow(building, side * 3.83, 2.36, 2.28, 1.57, 1.67);
+      villageSconce(building, side * 2.21, 3, 2.55);
+    }
+    villageDoubleDoor(building, 0, 1.65, 2.32, 2.55, 3, { color: 0x684D42 });
+    const face = signPlane(building, [workshop ? '⚒' : '▧'], 1.8, 1.02, 0, 4.44, 2.75,
+      { font: 85, pad: 3, fg: '#574035', bg: '#F6DEAB', stroke: false });
+    face.rotation.y = 0;
+    villagePaving(g, x + offset, z - 3.9, 6.9, 10.8, 0.092);
+  }
+  const demoZ = z + 1.4;
   box(g, 9.8, 0.06, 3.1, 0xD0BD9F, x - 3, 0.072, demoZ, o);
   [0.26, 0.54, 0.88].forEach((height, i) => {
     box(g, 1.25, height, 1.25, [0x729ACB, 0x918ABC, 0xCC9D53][i], x - 4 + 1.65 * i, 0.11 + height / 2, demoZ, o);
@@ -31388,10 +31487,10 @@ function mkBuildHub() {
   makeLabel(g, ['🛠️ 메이커 공방', '친구가 만든 맵에 도전하고 · 내 맵을 만들어요'], 1.5, x, 6.5, z - 13);
   for (const [offset, lines, color] of [[-9, ['📋 친구 맵', '골라서 도전'], '#325D8A'], [9, ['🧰 내 맵', '작업대에서 만들기'], '#875338']]) {
     villageGuideSign(g, lines, x + offset, z - 3.6, { color, width: 3.4 });
-    box(g, 6.6, 0.22, 4.2, offset < 0 ? 0x427EB2 : 0xB87642, x + offset, 4.45, z - 9, o);
+
   }
   for (const [lx, lz] of [[-18, -11], [18, -11], [-18, 11], [18, 11]]) { cyl(g, 0.12, 3.2, 0x5A4030, x + lx, 1.6, z + lz, o); ball(g, 0.4, 0xFFE9A8, x + lx, 3.4, z + lz, { solid: false, emissive: 0.6 }); }
-  g.updateMatrixWorld(true); registerSolids(g, 'mkhub'); mkW.hub = g;
+  g.updateMatrixWorld(true); registerSolids(g, 'mkhub'); batchStatic(g); mkW.hub = g;
 }
 
 /* ================= 🎡 1108i 반월 놀이동산 (🌀 포털 · 따로 있는 맵) =================
@@ -31427,7 +31526,7 @@ function apBuild() {
   for (const [px, pz, pw, pd] of [[X, Z - D / 2, W, 0.5], [X - W / 2, Z, 0.5, D], [X + W / 2, Z, 0.5, D], [X - W / 4 - 2.5, Z + D / 2, W / 2 - 5, 0.5], [X + W / 4 + 2.5, Z + D / 2, W / 2 - 5, 0.5]]) box(g, pw, 1.2, pd, 0xFFFFFF, px, 0.6, pz, S0); // 울타리
   // 🎪 입구 아치
 
-  { const wx = X - 25, wz = Z + 13, hub = 8.5, radius = 6.4, rotation = 0.0;
+  { const wx = X - 12.5, wz = Z + 11, hub = 8.5, radius = 6.4, rotation = 0.0;
     const wheel = new THREE.Group(); wheel.name = 'FerrisWheelLandmark'; wheel.position.set(wx, 0, wz); wheel.rotation.y = rotation; g.add(wheel);
     box(wheel, 14.5, 0.34, 4.1, 0xDBBCD8, 0, 0.17, 0, o);
     for (const side of [-1, 1]) box(wheel, 0.75, 9.1, 0.8, 0x756AA6, side * 1.6, 4.65, -0.35, { ...o, rz: side * 0.35 });
@@ -31440,15 +31539,34 @@ function apBuild() {
       box(wheel, 1.54, 1.08, 1.03, color, dx * radius, hub + dy * radius - 0.45, 0.44, o);
       box(wheel, 1.18, 0.46, 0.06, 0xFFF1C8, dx * radius, hub + dy * radius - 0.32, 0.98, { ...o, emissive: 0.26 });
     }
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8;
+      ball(wheel, 0.17, 0xFFE3AD, Math.cos(a) * radius, hub + Math.sin(a) * radius, 0.26, { ...o, emissive: 0.9 });
+    }
+    batchStatic(wheel);
     cyl(wheel, 0.74, 0.45, 0xE7AB65, 0, hub, 0.22, { ...o, rx: Math.PI / 2 });
     villageGuideSign(g, ['🎡 관람차 포토존'], wx + 7.8, wz + 2.5, { width: 3.7, color: '#7A456B' });
   }
-  { const az = Z + D / 2; for (const s of [-1, 1]) { cyl(g, 0.45, 6, [0xE2584A, 0x4A9AE8][(s + 1) / 2], X + s * 4.2, 3, az, S0); ball(g, 0.6, 0xFFD23C, X + s * 4.2, 6.3, az, { solid: false, emissive: 0.5 }); }
-    box(g, 9.2, 1.4, 0.4, 0xFFF1D6, X, 6.0, az, o); signPlane(g, ['🎡 반월 놀이동산'], 8.6, 1.3, X, 6.0, az + 0.22, { font: 56, fg: '#C0392B', bg: '#FFF1D6', stroke: false }); }
+  { const gate = new THREE.Group(); gate.position.set(X, 0, Z + 24.5); g.add(gate);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.73, 4, 12, Math.PI), M(0xE897BD));
+    arc.position.y = 3.1; gate.add(arc);
+    for (const side of [-1, 1]) {
+      box(gate, 1.26, 3.2, 1.38, 0xF2CFBC, side * 4.35, 1.6, 0, S0);
+      box(gate, 1.65, 0.64, 1.72, 0xD993B5, side * 4.35, 0.32, 0, o);
+      box(gate, 1.59, 0.48, 1.68, 0xFFD99A, side * 4.35, 3.15, 0, { ...o, emissive: 0.58 });
+    }
+    for (let i = 1; i < 8; i++) {
+      const angle = i * Math.PI / 8;
+      ball(gate, 0.17, 0xFFDE9C, 4.35 * Math.cos(angle), 3.1 + 4.35 * Math.sin(angle), 0.65, { ...o, emissive: 0.85 });
+    }
+    const name = signPlane(gate, ['반월 놀이동산'], 3.7, 0.67, 0, 7.38, 0.77,
+      { font: 58, pad: 3, fg: '#714559', bg: '#F8D4D8', stroke: false });
+    name.rotation.y = 0; batchStatic(gate);
+  }
+  villagePaving(g, X, Z + 20, 6.4, 32, 0.065);
   // 🌀 광장으로
   { const bx = X + 10, bz = Z + D / 2 - 5; const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); ring.rotation.y = Math.PI / 2; g.add(ring);
     makeLabel(g, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => apRegion() ? ['🌀 포털 타기', '다른 마을로 바로 · 우리 마을 광장'] : null, run: () => openPortal(() => travelTo('home', true)) }); /* 🌀 1108x */ }
-  makeLabel(g, ['🎡 반월 놀이동산', '바이킹 · 드롭타워 · 🍿 영어 매점 · 🎨 꾸미기 자리'], 1.4, X, 7.5, Z + D / 2 - 8);
   villageGuideSign(g, ['🎡 놀이기구 안내', '🛶 바이킹 · 드롭타워 · 🍿 영어 매점'], X - 6.7, Z + D / 2 - 6, { color: '#80416B', width: 6.2 });
   // 가로등 · 나무
   for (const [lx, lz] of [[-8, 20], [8, 26], [-8, -20], [8, -26], [-20, -8], [20, 8], [-36, 8], [36, -8]]) { cyl(g, 0.12, 3.4, 0x5A4030, X + lx, 1.7, Z + lz, o); ball(g, 0.42, 0xFFE9A8, X + lx, 3.6, Z + lz, { solid: false, emissive: 0.6 }); }
@@ -31680,7 +31798,7 @@ function ctBuild() {
   if (ct.built) return; ct.built = true; const g = new THREE.Group(); g.name = 'CoopTower'; scene.add(g); ct.g = g; const o = { solid: false }, S0 = { solid: true };
   const FL = [[0xB9C3D6, 0x9FD49A, 0x9ACBEF, 0xF2D38C, 0xE9A7C9, 0xC3A7EF, 0xFFE58A], [0x8A93A6, 0xE8957A, 0x7FB0E0, 0xE0B860, 0xD9789F, 0xB0603A, 0x4A4E6A, 0xFFE58A, 0xFFE58A]];
 
-  { const x = ctX(0) + 10.1, z = CT.rows[0].z - 3.9;
+  { const x = ctX(0) + 13;
 
     for (const row of CT.rows) {
       const wall = new THREE.Group(); wall.position.set(ctX(0) + 12.51, 0, row.z); wall.rotation.y = -Math.PI / 2; g.add(wall);
@@ -31696,16 +31814,19 @@ function ctBuild() {
         font: 69, pad: 4, fg: '#FCE5B6', bg: '#494665', stroke: false
       });
       label.rotation.y = 0;
-    }
-    for (let i = 0; i < 4; i++) {
-      const width = 9.4 - i * 1.65, y = 6.7 + i * 2.55;
-      box(g, width, 2.65, width * 0.84, [0x687AA5, 0x7D8BB4, 0x9D96C3, 0xB8A8CD][i], x, y, z, o);
-      box(g, width + 0.35, 0.24, width * 0.84 + 0.36, 0xB5AACA, x, y + 1.38, z, o);
-      box(g, 1.6, 0.95, 0.11, 0xFFDB95, x, y, z + width * 0.42 + 0.06, { ...o, emissive: 0.56 });
-    }
-    for (const [dx, y, color] of [[-4.2, 9.7, 0xE9BD61], [4, 9.7, 0x8BCAF0], [0, 17.6, 0xCF9DDB]]) {
-      box(g, 0.13, 2.0, 0.13, 0xD9CDDD, x + dx, y, z, o);
-      box(g, 1.32, 0.72, 0.08, color, x + dx + (dx < 0 ? -0.66 : 0.66), y + 0.58, z, o);
+      villagePaving(g, ctX(0), row.z, 23, 12.6, 0.017);
+      for (const dz of [-6, 6]) for (const dx of [-7, 6.5]) villageBollard(g, ctX(0) + dx, row.z + dz);
+      const z = row.z;
+      for (let i = 0; i < 4; i++) {
+        const width = 12.6 - i * 2.55, y = 6.7 + i * 2.55;
+        box(g, width, 2.65, width * 0.84, [0x687AA5, 0x7D8BB4, 0x9D96C3, 0xB8A8CD][i], x, y, z, o);
+        box(g, width + 0.35, 0.24, width * 0.84 + 0.36, 0xB5AACA, x, y + 1.38, z, o);
+        box(g, 0.12, 0.95, 2.6, 0xFFDB95, x - width / 2 - 0.03, y, z, { ...o, emissive: 0.66 });
+      }
+      for (const [dz, y, color] of [[-4.2, 9.7, 0xE9BD61], [4, 9.7, 0x8BCAF0], [0, 16.55, 0xCF9DDB]]) {
+        box(g, 0.13, 2.0, 0.13, 0xD9CDDD, x, y, z + dz, o);
+        box(g, 0.08, 0.72, 1.32, color, x, y + 0.58, z + dz + 0.66, o);
+      }
     }
   }
   for (const row of CT.rows) {
@@ -32019,7 +32140,8 @@ function spgBuild() {
   }
   villageGuideSign(g, ['↖ 📹 동작 인식 운동', '🤝 스포츠맨십 카드 ↗'], X - 4.5, Z + D / 2 - 4, { width: 4.9 });
   for (const [offset, color] of [[-22, 0x357EC7], [22, 0xD5A429]]) {
-    box(g, 6.6, 0.25, 4.4, color, X + offset, 4.35, Z + 6, o);
+    mesh(GABLE, g, 7.6, 1.5, 5.4, color, X + offset, 4.26, Z + 6, o);
+    for (const sx of [-3, 3]) box(g, 0.14, 4.3, 0.14, color, X + offset + sx, 2.15, Z + 3.9, o);
     for (const side of [-1, 1]) box(g, 0.14, 4.3, 0.14, color, X + offset + side * 3, 2.15, Z + 7.8, o);
   }
   { const kx = X - 22, kz = Z + 6; box(g, 3.2, 2.2, 0.3, 0x2A3346, kx, 2.0, kz, S0); box(g, 2.8, 1.8, 0.05, 0x7FFFD4, kx, 2.0, kz + 0.18, { solid: false, emissive: 0.4 }); cyl(g, 0.15, 1.0, 0x3B3B46, kx, 0.5, kz, o);
@@ -32029,13 +32151,20 @@ function spgBuild() {
   { const kx = X + 22, kz = Z + 6; box(g, 3.2, 2.2, 0.2, 0xB07A48, kx, 2.0, kz, S0); for (let k = 0; k < 6; k++) box(g, 0.8, 0.6, 0.04, [0xFFE9A8, 0xCDEFC2, 0xFFD6E4, 0xCFE6FF][k % 4], kx - 1 + (k % 3), 2.4 - Math.floor(k / 3) * 0.8, kz + 0.12, o);
     signPlane(g, ['🤝 스포츠맨십 카드'], 2.8, 0.6, kx, 3.5, kz + 0.12, { font: 46, fg: '#3B2F2A', bg: '#FFF1D6', stroke: false }); for (const s of [-1, 1]) cyl(g, 0.1, 1.2, 0x6E4528, kx + s * 1.4, 0.5, kz, o);
     addInteract({ pos: new V3(kx, 1, kz + 2), r: 2.8, text: () => spgRegion() ? ['🤝 스포츠맨십 카드', `오늘 ${spcToday().done.length}/${SPC_DAY}장`] : null, run: openSpCards }); }
+  for (const side of [-1, 1]) {
+    const x = X + side * 18, z = Z - 16;
+    cyl(g, 0.18, 8.0, 0x666976, x, 4, z, o);
+    box(g, 2.45, 1.18, 0.36, 0x51586B, x, 8.05, z, o);
+    for (const dx of [-0.76, 0, 0.76]) for (const dy of [-0.25, 0.25])
+      box(g, 0.58, 0.36, 0.06, 0xFFE0A0, x + dx, 8.05 + dy, z + 0.2, { ...o, emissive: 0.83 });
+  }
   // 🏆 이번 주 체육력 순위판
   { const bx = X, bz = Z + D / 2 - 12; box(g, 4.4, 2.6, 0.2, 0x2E5AAC, bx, 2.2, bz, S0); for (const s of [-1, 1]) cyl(g, 0.1, 1.0, 0x2E5AAC, bx + s * 2, 0.5, bz, o); spW.board = makeLabel(g, [''], 0.75, bx, 2.4, bz + 0.3); }
   // 🌀 광장으로
   { const bx = X + 10, bz = Z + D / 2 - 4; const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); ring.rotation.y = Math.PI / 2; g.add(ring);
     makeLabel(g, ['🌀 마을 포털', '다른 마을 · 우리 마을 광장'], 0.9, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => spgRegion() ? ['🌀 포털 타기', '다른 마을로 바로 · 우리 마을 광장'] : null, run: () => openPortal(() => travelTo('home', true)) }); /* 🌀 1108x */ }
   for (const [tx, tz] of [[-29, -23], [29, -23], [-29, 20], [29, 20]]) { cyl(g, 0.3, 2.2, 0x7A5436, X + tx, 1.1, Z + tz, S0); ball(g, 1.6, 0x3E9A4C, X + tx, 3.2, Z + tz, o); }
-  g.updateMatrixWorld(true); registerSolids(g, 'spg');
+  g.updateMatrixWorld(true); registerSolids(g, 'spg'); batchStatic(g);
 }
 function spgTick() { if (!spW.board || !spgRegion()) return; const w = weekNum(), L = rankList(w, 'pe').slice(0, 5).map(r => ({ n: cleanNick(nickOf(r[0], r[2]) || '') || '친구', v: r[1] })), key = JSON.stringify(L.map(r => [r.n, r.v])); if (key === spW.bkey) return; spW.bkey = key;
   spW.board.userData.set(['🏆 이번 주 체육력', ...(L.length ? L.map((r, i) => `${['🥇', '🥈', '🥉', '4', '5'][i]} ${r.n} ${r.v}`) : ['아직 기록이 없어요'])]); }
@@ -34037,6 +34166,13 @@ function kvBuild() {
   box(g, 10, 0.06, z1 - z0, 0xEBD6AA, cx, 0.03, cz, { solid: false, surf: 'soil' }); box(g, x1 - x0, 0.06, 8, 0xEBD6AA, cx, 0.035, cz, { solid: false, surf: 'soil' }); cyl(g, 14, 0.07, 0xE8D8B8, cx, 0.04, cz, o); // 길 · 광장
   for (const [ax0, az0, ax1, az1] of [[x0, z0, x1, z0], [x0, z1, x1, z1], [x0, z0, x0, z1], [x1, z0, x1, z1]]) { const len = Math.hypot(ax1 - ax0, az1 - az0); for (let t = 0; t <= len; t += 3) mesh(SPH_LO, g, 1.3, 1.1, 1.3, 0x5A9A48, ax0 + (ax1 - ax0) * t / len, 0.9, az0 + (az1 - az0) * t / len, o); } // 울타리 나무
   for (let q = 0; q < 30; q++) { const a = q * 0.21 * Math.PI, r = 95 + (q % 4) * 8; mesh(CONE, g, 14, 20 + (q % 5) * 4, 14, [0x4E8E44, 0x5A9A48, 0x6A9E50][q % 3], cx + Math.cos(a) * r, 10, cz + Math.sin(a) * r * 0.9, o); } // 둘레 산
+  villagePaving(g, cx, cz, 9.65, z1 - z0 - 2, 0.081);
+  villagePaving(g, cx, cz, x1 - x0 - 2, 7.7, 0.09);
+  for (const dx of [-5.65, 5.65]) for (const dz of [17, 32, 47]) villageBollard(g, cx + dx, cz + dz);
+  for (const [ch, dx] of [['ㄱ', -7.3], ['ㄴ', 7.3]]) {
+    box(g, 2.8, 0.38, 2.3, 0xB5A89D, cx + dx, 0.19, z1 - 17, o);
+    kvLetter(g, ch, cx + dx, z1 - 17, 0xE7DACB);
+  }
   // 📖 가운데 훈민정음 책 · 비석
   { const b = new THREE.Group(); b.position.set(cx, 0, cz); g.add(b); box(b, 5, 0.8, 3.6, 0xB8B0A2, 0, 0.4, 0); for (const s of [-1, 1]) { const p = box(b, 2.3, 0.18, 3.0, 0xF4EEDC, s * 1.15, 1.1, 0, { solid: false, rz: -s * 0.18 }); void p; } box(b, 0.15, 0.3, 3.1, 0x7A4A2A, 0, 1.0, 0, o);
     signPlane(b, ['훈민정음', '1446년 반포'], 2.0, 1.0, -1.15, 1.25, 0, { font: 46, pad: 6, fg: '#3B2F2A', bg: '#F4EEDC', stroke: false }).rotation.set(-Math.PI / 2 + 0.18, 0, 0); makeLabel(b, ['🔤 한글 마을', '세종 대왕이 만든 우리 글자'], 1.0, 0, 4.6, 0); }
