@@ -4161,38 +4161,55 @@ function makeGhost(id, color) { // 짓기 전 반투명 실루엣
 function buildSchool() {
   const g = frame(0, -42, 0, 1);
   g.name = 'School';
-  box(g, 23, 7, 9, C.cream, 0, 3.5, 2);
-  wallDetail(g, 23, 7, 9, 2);
-  roof(g, 23, 9, 7, 2, 0x3A5BC7); /* 🏫 1108z32 파란 지붕 */
-  box(g, 5, 12, 5, C.cream2, 0, 6, -1.5);
-  wallDetail(g, 5, 12, 5, -1.5);
-  roof(g, 5, 5, 12, -1.5, 0x3A5BC7);
-  cyl(g, 1.5, 0.2, C.white, 0, 9, -4.1, { rx: Math.PI / 2, solid: false });
-  box(g, 0.2, 1.2, 0.1, C.dark, 0, 9.45, -4.25, { solid: false });
-  box(g, 0.9, 0.2, 0.1, C.dark, 0.4, 9, -4.25, { solid: false });
-  box(g, 3, 4, 0.2, C.dark, 0, 2, -4.05, { solid: false });
-  doorDetail(g, 3, 4, 0, 2, -4.05);
-  box(g, 5.2, 0.2, 1.4, C.stone, 0, 0.1, -4.9); box(g, 4.2, 0.2, 0.7, C.stone, 0, 0.3, -4.5); // 계단 (올라설 수 있어요)
-  roofTrim(g, 23, 9, 7, 2); roofTrim(g, 5, 5, 12, -1.5);
+  const o = { solid: false }, stone = 0xA69C9F, wall = 0xE6D4C6, blue = 0x305B9A;
 
-  const trim = { solid: false };
-  box(g, 23.15, 0.65, 0.14, 0xA4ACC2, 0, 0.42, -2.58, trim);
-  box(g, 23.15, 0.16, 0.18, 0xA8B6CD, 0, 3.62, -2.59, trim);
-  box(g, 6.3, 0.38, 2.95, 0x344A78, 0, 4.55, -4.95, trim);
-  box(g, 6.44, 0.16, 3.0, 0xDBC38D, 0, 4.33, -4.95, trim);
-  for (const x of [-2.68, 2.68]) {
-    box(g, 0.46, 4.25, 0.46, 0xE3C9A4, x, 2.15, -5.9, trim);
-    box(g, 0.68, 0.25, 0.68, 0xB9A893, x, 0.15, -5.9, trim);
-    villageSconce(g, x, 2.75, -6.18);
+  // Keep the original school footprint and interact position as construction geometry.
+  box(g, 23, 7, 9, wall, 0, 3.5, 2).visible = false;
+  box(g, 5, 12, 5, wall, 0, 6, -1.5).visible = false;
+  for (const side of [-1, 1]) {
+    const x = side * 6.9, wing = new THREE.Group();
+    wing.position.set(x, 0, 2); g.add(wing);
+    box(wing, 9.35, 6.85, 9, wall, 0, 3.46, 0, o);
+    box(wing, 9.5, 0.6, 9.15, stone, 0, 0.31, 0, o);
+    box(wing, 9.45, 0.15, 9.17, 0xB8AAB1, 0, 3.63, 0, o);
+    box(wing, 9.95, 0.28, 9.6, 0x243F6A, 0, 6.92, 0, o);
+    mesh(GABLE, wing, 9.64, 2.13, 9.82, blue, 0, 7, 0, { ...o, ry: Math.PI / 2 });
+    box(wing, 9.64, 0.12, 0.2, 0x6084BF, 0, 7.1, -4.81, o);
+    for (const dx of [-3, 0, 3]) for (const y of [2.15, 5.05]) {
+      villageWindow(wing, dx, y, -4.51, 1.71, 1.37, { facing: Math.PI, warm: dx !== 0 || y < 3 });
+    }
+    for (const z of [-2.5, 0.3, 3.02]) for (const y of [2.15, 5.05]) {
+      villageWindow(g, side * 11.61, y, z + 2, 1.64, 1.36, { facing: side * Math.PI / 2, warm: y < 3 });
+    }
+    for (let i = 0; i < 3; i++) {
+      const px = side * (4.7 + i * 2.1);
+      box(g, 1.77, 0.38, 0.92, 0xB1A19A, px, 0.19, -3.36, o);
+      box(g, 1.68, 0.73, 0.82, i % 2 ? 0x4A8150 : 0x568E56, px, 0.67, -3.36, o);
+    }
   }
-  for (const z of [-6.8, -7.35, -7.9]) box(g, 6, 0.035, 0.48, 0xD7C8AE, 0, 0.029, z, trim);
-  box(g, 1, 2.2, 1, 0xB5564A, -7, 9.2, 4, { solid: false }); box(g, 1.2, 0.25, 1.2, 0x8E3F35, -7, 10.4, 4, { solid: false });
-  signPlane(g, ['🏫 우리 학교'], 4.5, 1.3, 0, 5.5, -4.12, { bg: '#FFFFFF', fg: '#3B2F2A', font: 70, pad: 8 });
-  for (const x of [-9.5, -6.5, 6.5, 9.5]) for (const y of [2.3, 5]) { box(g, 2, 1.7, 0.15, C.glass, x, y, -2.55, { solid: false }); frameWindow(g, 2, 1.7, x, y, -2.55, y < 3); }
-  box(g, 0.2, 3, 0.2, C.white, 0, 15.75, -1.5, { solid: false });
-  box(g, 1.5, 1, 0.1, C.gold, 0.85, 16.7, -1.5, { solid: false });
-  for (const sx of [-1, 1]) { box(g, 0.32, 0.5, 0.32, 0x2B2B36, sx * 2.05, 3.1, -4.3, { solid: false }); box(g, 0.24, 0.36, 0.24, 0xFFE9A8, sx * 2.05, 3.1, -4.3, { solid: false, emissive: 0.9 }); } // 🏮 1108z32 문 옆 등
-  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) box(g, 1.3, 0.75, 0.9, 0x3F7A3A, sx * (4.6 + k * 1.45), 0.38, -3.4, { solid: false }); // 회양목
+
+  box(g, 5.7, 0.5, 5.25, stone, 0, 0.26, -1.4, o);
+  box(g, 5.5, 9.5, 5.05, 0xF4E4D2, 0, 4.9, -1.42, o);
+  box(g, 5.83, 0.25, 5.39, 0x243F6A, 0, 9.7, -1.42, o);
+  mesh(PYR, g, 6, 2.4, 5.6, blue, 0, 9.8, -1.42, o);
+  for (const x of [-2.46, 2.46]) {
+    box(g, 0.42, 8.88, 0.17, 0xD0B6A2, x, 4.75, -4.03, o);
+    villageSconce(g, x * 0.83, 2.7, -4.28);
+  }
+  villageDoubleDoor(g, 0, 1.8, -4.11, 2.81, 2.88, { facing: Math.PI, color: 0x344761 });
+  villageWindow(g, 0, 5.13, -4.04, 1.72, 1.53, { facing: Math.PI, warm: false });
+  cyl(g, 1.06, 0.19, 0x3C5479, 0, 7.93, -4.02, { ...o, rx: Math.PI / 2 });
+  cyl(g, 0.9, 0.19, 0xF9EDDA, 0, 7.93, -4.13, { ...o, rx: Math.PI / 2, emissive: 0.2 });
+  box(g, 0.095, 0.57, 0.055, 0x32405C, 0, 8.18, -4.25, o);
+  box(g, 0.41, 0.082, 0.055, 0x32405C, 0.17, 7.93, -4.26, o);
+  for (const [w, z, y] of [[5.25, -5.18, 0.08], [4.75, -4.8, 0.18], [4.25, -4.51, 0.28]]) box(g, w, 0.18, 0.78, 0xCBB9A6, 0, y, z);
+  box(g, 6.22, 0.35, 1.55, 0x345582, 0, 3.63, -4.61, o);
+  box(g, 6.24, 0.1, 1.6, 0xD8C097, 0, 3.45, -4.64, o);
+  signPlane(g, ['반월초등학교'], 4.9, 0.58, 0, 4.1, -4.11, {
+    font: 60, pad: 3, fg: '#394B69', bg: '#F2E4D3', stroke: false
+  });
+  box(g, 0.13, 1.8, 0.13, 0xDCD1BC, 0, 12.85, -1.42, o);
+  box(g, 1.42, 0.65, 0.06, 0xFFD064, 0.74, 13.35, -1.43, o);
 }
 
 // ---------- 나무 모양 (57. 그래픽 다듬기): 울퉁불퉁한 잎 덩이 · 가지 · 뿌리 · 층층 소나무 ----------
@@ -13953,6 +13970,15 @@ function giwaHouse(parent, x, z, ry, w = 9, d = 6, sign = null) { // 기와집 (
   for (const sx of [-w / 2, w / 2]) box(g, 0.32, 0.3, d + 0.3, HANOK.wood, sx, 3.2, 0, o);
   box(g, w + 0.4, 0.14, 1.0, 0xB07C50, 0, 0.47, d / 2 + 0.55, o);                                     // 마루
   for (let i = 0; i < 3; i++) hanokDoor(g, w / 3 - 0.55, 2.0, posts[i] + w / 6, 1.55, d / 2 + 0.02);
+
+  for (let i = 0; i < 3; i++) {
+    const px = posts[i] + w / 6;
+    box(g, w / 3 - 0.58, 1.95, 0.05, 0xF2CE9C, px, 1.55, d / 2 + 0.018, { solid: false, emissive: 0.36 });
+    villageSconce(g, posts[i + 1], 2.76, d / 2 + 0.23);
+  }
+  for (const [stepW, stepZ, stepY] of [[w * 0.68, 1.31, 0.075], [w * 0.58, 1.06, 0.17]]) {
+    box(g, stepW, 0.17, 0.55, 0xC3AA96, 0, stepY, d / 2 + stepZ, o);
+  }
   for (const sx of [-w / 2 - 0.02, w / 2 + 0.02]) { const win = hanokDoor(g, 1.2, 1.0, 0, 2.0, 0); win.position.x = sx; win.rotation.y = Math.PI / 2; }
   giwaRoof(g, w, d, 3.4);
   if (sign) { const s = signPlane(g, [sign], 2.2, 0.75, 0, 3.0, d / 2 + 0.4, { font: 56, pad: 4, fg: '#FFF4D6', bg: '#5A3A22' }); s.rotation.y = 0; }
@@ -18436,24 +18462,38 @@ const STUDY = {
     ['가능성을 수로', '불가능하다 = <b>0</b> · 반반이다 = <b>1/2</b> · 확실하다 = <b>1</b><br>예) 동전의 그림 면 1/2 · 주사위 7의 눈 0 · 주사위 6 이하의 눈 1']],
 };
 const HALL_BOARD = { m1: ['이상·이하 ●', '초과·미만 ○', '올림 · 버림 · 반올림'], m2: ['분자 × 분자', '분모 × 분모', '대분수는 가분수로!'], m3: ['합동 · 대응', '선대칭 = 접기', '점대칭 = 180° 돌리기'], m4: ['자연수처럼 곱하고', '소수점 아래 자리 수를', '더한 만큼 소수점!'], m5: ['면 6 · 모서리 12', '꼭짓점 8', '보이는 모서리 9개'], m6: ['평균 = 합 ÷ 수', '불가능 0 · 반반 1/2', '확실 1'] };
-function buildStudyHall(g, m) { // 📘 학당 건물 (문은 북쪽 큰길을 봐요)
-  const o = { solid: false }, x = m.x, z = MS.hz, q = new THREE.Group(); q.position.set(x, 0, z); g.add(q);
-
-  box(q, 8.05, 0.44, 0.1, 0xC2B6A6, 0, 0.46, -3.05, o);
-  for (const sx of [-1, 1]) {
-    box(q, 0.24, 3.65, 0.13, shade(m.color, 0.74), sx * 3.86, 2.03, -3.08, o);
-    frameWindow(q, 1.4, 1.0, sx * 2.6, 1.9, -3.02, false);
-    villageSconce(q, sx * 1.28, 2.57, -3.26);
+function buildStudyHall(g, m) {
+  const o = { solid: false }, x = m.x, z = MS.hz, q = new THREE.Group();
+  q.position.set(x, 0, z); g.add(q);
+  const colors = [0xBB5660, 0x3C6FB0, 0x4D895E, 0xA16BA8, 0x427994, 0xB77C3F];
+  const trim = colors[m.u - 1] ?? 0x3C6FB0;
+  box(q, 9, 0.3, 7, 0xBFB2A6, 0, 0.15, 0, o);
+  box(q, 8, 3.8, 6, 0xF1DFC9, 0, 2.1, 0);
+  box(q, 8.09, 0.54, 6.07, 0xA89894, 0, 0.43, 0, o);
+  mesh(GABLE, q, 9.14, 2.11, 7, trim, 0, 3.91, 0, o);
+  mesh(GABLE, q, 7.55, 1.69, 6.04, 0xF7E8D5, 0, 4.0, -0.47, o);
+  box(q, 9.16, 0.23, 0.45, shade(trim, 0.74), 0, 3.89, -3.57, o);
+  for (const side of [-1, 1]) {
+    box(q, 0.3, 3.58, 0.19, trim, side * 3.72, 2.0, -3.065, o);
+    villageWindow(q, side * 2.47, 1.89, -3.1, 1.36, 1.29, { facing: Math.PI });
+    villageWindow(q, side * 4.06, 1.95, -0.55, 1.41, 1.37, { facing: side * Math.PI / 2 });
+    villageSconce(q, side * 1.34, 2.3, -3.23);
   }
-  box(q, 9, 0.3, 7, 0xC9C2B4, 0, 0.15, 0, o); box(q, 8, 3.8, 6, 0xFFF6E4, 0, 2.1, 0);
-  mesh(GABLE, q, 9, 2.0, 7, m.color, 0, 4.0, 0, { solid: false, ry: Math.PI / 2 });
-  box(q, 1.6, 2.3, 0.12, 0x5C3A22, 0, 1.35, -3.02, o); for (const sx of [-2.6, 2.6]) box(q, 1.4, 1.0, 0.1, C.glass, sx, 1.9, -3.02, o);
-  box(q, 6.0, 1.0, 0.14, 0x2F5A44, 0, 3.25, -3.1, o); box(q, 6.2, 0.12, 0.2, 0x7A4A2A, 0, 3.8, -3.12, o); // 문 위 현판 (지붕에 가리지 않게)
-  signPlane(q, [`📘 ${m.u}단원 학당`], 5.8, 0.9, 0, 3.25, -3.19, { font: 50, pad: 4, fg: '#FFFFFF', bg: '#2F5A44', stroke: false });
-  const bx = 3.6, bz = -4.8; for (const sx of [-1.5, 1.5]) box(q, 0.14, 2.8, 0.14, 0x7A4A2A, bx + sx, 1.4, bz, o); box(q, 3.4, 2.2, 0.1, 0x7A4A2A, bx, 1.75, bz + 0.02, o); // 길가 칠판 (핵심 한 줄)
-  signPlane(q, [m.uname, ...HALL_BOARD[m.id]], 3.2, 2.0, bx, 1.75, bz - 0.05, { font: 34, pad: 10, fg: '#FFFFFF', bg: '#2F5A44', stroke: false });
-  { const ic = ['📏', '🍕', '🦋', '🔢', '🧊', '🎲'][m.u - 1] || '📘', hx = '#' + new THREE.Color(m.color).getHexString(); box(q, 3.9, 1.7, 0.16, m.color, 0, 4.85, -3.56, o); signPlane(q, [`${m.u} ${ic}`], 3.6, 1.45, 0, 4.85, -3.66, { font: 120, pad: 4, fg: '#2B2B36', bg: '#FFFFFF', stroke: false }); void hx; /* 🔢 1108z32 큰 단원 숫자 + 아이콘 (멀리서도 구분) */
-    box(q, 1.4, 2.1, 0.06, 0xFFD98A, 0, 1.3, -3.06, { solid: false, emissive: 0.45 }); for (const sx of [-1.15, 1.15]) box(q, 0.22, 0.3, 0.22, 0xFFE9A8, sx, 2.6, -3.15, { solid: false, emissive: 0.8 }); for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) box(q, 1.0, 0.7, 0.9, 0x3F7A3A, sx * (1.9 + k * 1.05) + (sx > 0 ? 0.7 : -0.7), 0.35, -3.6, o); } // 불 켜진 문 · 등 · 회양목
+  villageDoubleDoor(q, 0, 1.42, -3.11, 2.05, 2.23, { facing: Math.PI, color: shade(trim, 0.62) });
+  box(q, 2.8, 0.13, 1.3, 0xC6AF99, 0, 0.065, -3.49, o);
+  const mark = ['📏', '🍕', '🦋', '🔢', '🧊', '🎲'][m.u - 1] ?? '📘';
+  signPlane(q, [m.u + '  ' + mark], 3.5, 1.1, 0, 4.57, -3.59, {
+    font: 91, pad: 4, fg: '#263657', bg: '#FFFAEA', stroke: false
+  });
+  signPlane(q, [m.u + '단원 학당'], 5.6, 0.51, 0, 3.26, -3.11, {
+    font: 49, pad: 3, fg: '#FDF1D6', bg: '#35425B', stroke: false
+  });
+  const bx = 3.6, bz = -4.8;
+  for (const side of [-1, 1]) box(q, 0.14, 2.8, 0.14, 0x7A4A2A, bx + side * 1.5, 1.4, bz, o);
+  box(q, 3.4, 2.2, 0.1, 0x7A4A2A, bx, 1.75, bz + 0.02, o);
+  signPlane(q, [m.uname, ...HALL_BOARD[m.id]], 3.2, 2.0, bx, 1.75, bz - 0.05, {
+    font: 34, pad: 10, fg: '#FFFFFF', bg: '#2F5A44', stroke: false
+  });
   makeLabel(q, [`📘 ${m.u}단원 학당`, m.uname], 1.0, 0, 7.0, 0);
   addInteract({ pos: new V3(x, 1, z - 4.4), r: 3.4, text: () => mathRegion() ? [`📘 ${m.u}단원 개념 공부`, `${m.uname} · 기초 문제`] : null, run: () => openUnitStudy(m.id) });
 }
@@ -20158,6 +20198,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z35', d: '12월 5일', items: ['🏫 학교·학당·수학 달리기장의 지붕, 벽, 창문과 입구를 새 3D 모델로 바꿨어요', '🏮 전통 건물의 따뜻한 창과 영어 마을의 가게를 꾸몄어요', '🗼 협동 타워에 도착하면 새 로비 정면이 보여요'] },
   { id: '1108z34', d: '12월 5일', items: ['🏫 마을 ver2: 학교 현관, 광장, 포털과 각 마을의 건물과 길이 새로 꾸며졌어요', '🎒 입장 화면을 바꾸고 선생님 캐릭터에 남색 옷·별 배지·책을 더했어요', '🎡 놀이동산 관람차 포토존과 협동 타워 로비를 둘러보세요'] },
   { id: '1108z33', d: '12월 5일', items: ['🪧 마을마다 안내판이 생겼어요: 역사의 길 · 영어 마을 레슨 표지 · 한글 마을 · 메이커 공방 · 놀이동산 · 체육 마당 · 협동 타워 팀 모임 자리', '🎨 포털 창에 「마을 디자인 보기」: 새 마을 시안 그림을 볼 수 있어요', '🎒 일부 옷 색에 가방이 생겼어요 · 체육 마당과 메이커 공방에 색 지붕'] },
   { id: '1108z32', d: '12월 5일', items: ['🏃 수학 마을의 예전 의자 달리기장을 없애고, 새 🏃 수학 달리기장 건물로 바꿨어요 · 들어가면 바로 경기장이에요 (동쪽 체크 문은 없어졌어요)', '🧠 생각 시간(8·12·16·20초)을 골라요: 문제 하나를 볼 시간만큼 문 사이가 멀어져요 · 답을 고르면 문까지 ⚡ 빨리 달려가요', '🏫 학교 지붕이 파래지고 문 옆에 등 · 🌀 포털은 정문 오른쪽으로 · 📘 학당마다 큰 단원 숫자와 아이콘 · 광장 ❤️ 감사 게시판 · 💊 타임캡슐 말풍선과 E 안내'] },
@@ -20715,6 +20756,34 @@ function openPortal(home) { // 🌀 1108x home: 다른 마을에서 열 때 '우
     gallery.onclick = openDesignGallery;
     box.append(list, gallery);
   });
+}
+function villageWindow(parent, x, y, z, width, height, { facing = 0, warm = true } = {}) {
+  const group = new THREE.Group();
+  group.position.set(x, y, z); group.rotation.y = facing; parent.add(group);
+  const o = { solid: false }, frame = 0x39465F, sill = 0xD9BB94;
+  box(group, width + 0.28, height + 0.25, 0.15, sill, 0, 0, 0, o);
+  box(group, width + 0.06, height + 0.06, 0.18, frame, 0, 0, 0.063, o);
+  const glass = warm ? [0xFFE2A6, 0xF4BF78] : [0x95B8DA, 0x7497C3];
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+    box(group, width * 0.5 - 0.08, height * 0.5 - 0.08, 0.039,
+      glass[dy > 0 ? 0 : 1], dx * width * 0.25, dy * height * 0.25, 0.17,
+      { solid: false, emissive: warm ? 0.48 : 0.14 });
+  }
+  box(group, width + 0.36, 0.15, 0.31, sill, 0, -height * 0.5 - 0.12, 0.148, o);
+}
+function villageDoubleDoor(parent, x, y, z, width, height, { facing = 0, color = 0x536383 } = {}) {
+  const group = new THREE.Group();
+  group.position.set(x, y, z); group.rotation.y = facing; parent.add(group);
+  const o = { solid: false };
+  box(group, width + 0.32, height + 0.2, 0.24, 0xC6AA89, 0, 0.03, 0, o);
+  box(group, width, height, 0.21, color, 0, 0, 0.095, o);
+  for (const side of [-1, 1]) {
+    const dx = side * width * 0.25;
+    box(group, width * 0.42, height * 0.47, 0.05, 0xFFDA8E, dx, height * 0.185, 0.22, { ...o, emissive: 0.54 });
+    box(group, width * 0.39, height * 0.25, 0.05, shade(color, 1.45), dx, -height * 0.32, 0.23, o);
+    box(group, 0.075, 0.17, 0.08, 0xEDC061, side * 0.13, -0.08, 0.25, o);
+  }
+  box(group, 0.06, height, 0.05, 0x252E41, 0, 0, 0.22, o);
 }
 function villageSconce(group, x, y, z) {
   const o = { solid: false };
@@ -21667,10 +21736,20 @@ function buildEnglishVillage() {
     porch.position.set(wayX + 3.8, 0, direction * 11.5);
     porch.rotation.y = direction < 0 ? 0 : Math.PI;
     g.add(porch);
-    villageCanopy(porch, 0, 0, 3.5, 2.6, lesson.col, 3.1);
-    box(porch, 3.35, 0.10, 2.5, 0xDBBE9A, 0, 0.05, 0, o);
-    for (let stripe = -2; stripe <= 2; stripe++) box(porch, 0.65, 0.12, 0.65, stripe % 2 ? 0xFFF2D7 : lesson.col,
-      stripe * 0.68, 2.78, 1.45, { ...o, rx: 0.34 });
+    const stall = lesson.n === 7 ? 0x41678B : lesson.col;
+    box(porch, 3.93, 0.18, 2.86, 0xCFB68F, 0, 0.09, 0, o);
+    box(porch, 3.82, 2.63, 0.20, shade(stall, 0.62), 0, 1.45, -1.28, o);
+    for (const side of [-1, 1]) box(porch, 0.16, 2.71, 2.49, shade(stall, 0.74), side * 1.83, 1.42, 0, o);
+    villageCanopy(porch, 0, 0, 3.67, 2.68, stall, 3.22);
+    box(porch, 3.51, 0.83, 0.25, 0x9C7055, 0, 0.61, 1.14, o);
+    box(porch, 3.64, 0.15, 0.53, 0xDDB582, 0, 1.08, 1.18, o);
+    villageWindow(porch, 0, 1.86, -1.14, 1.96, 1.03);
+    for (let stripe = -3; stripe <= 3; stripe++) {
+      box(porch, 0.57, 0.115, 1.07, stripe % 2 ? 0xF7ECD6 : stall,
+        stripe * 0.58, 2.79, 1.68, { ...o, rx: 0.27 });
+    }
+    villageSconce(porch, -1.54, 2.09, 1.37);
+    villageSconce(porch, 1.54, 2.09, 1.37);
     villagePathMark(g, wayX, direction * 4.45, direction > 0 ? Math.PI : 0, 0xFAE9B4);
   }
   lawnPlane(g, W + 60, D + 60, EV.cx, 0, 0x8ACB64, 0);
@@ -30023,29 +30102,49 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 /* ---------- 🏃 1108z32 수학 마을 달리기장 건물 (예전 의자 달리기장 자리) → 들어가면 🏃 수학 달리기장 경기장으로 ----------
    그림처럼: 갈색 나무 벽 · 노란 띠 · 남색 평지붕 · 넓은 입구(안쪽 불빛) · 모서리 🏃 간판(두 면) · 큰길에서 입구까지 흰 트랙 줄 */
 function buildRunHall() {
-  const g = new THREE.Group(); g.name = 'RunHall'; scene.add(g); const o = { solid: false }, { x, z } = MR_HALL, W = 13, D = 8, fz = z - D / 2;
-
-  box(g, 6.2, 0.26, 2.5, 0x2B3046, x, 3.42, fz - 1.28, o);
-  box(g, 6.3, 0.14, 0.17, 0xF2B636, x, 3.33, fz - 2.56, o);
-  for (const dx of [-2.9, 2.9]) {
-    box(g, 0.2, 3.3, 0.2, 0x674832, x + dx, 1.65, fz - 2.45, o);
-    villageSconce(g, x + dx, 2.63, fz - 2.58);
+  const g = new THREE.Group(); g.name = 'RunHall'; scene.add(g);
+  const { x, z } = MR_HALL, W = 13, D = 8, fz = z - D / 2, o = { solid: false };
+  const timber = 0x98684C, beams = 0x563E3A, gold = 0xF3BC51, roof = 0x273A59;
+  box(g, W, 4.2, D, timber, x, 2.1, z).visible = false;
+  box(g, W, 0.32, D + 0.25, 0xA59892, x, 0.16, z, o);
+  const bay = 4.8, wing = (W - bay) / 2;
+  for (const side of [-1, 1]) {
+    const wx = x + side * (W + bay) / 4;
+    box(g, wing, 4.15, 0.38, timber, wx, 2.22, fz + 0.15, o);
+    box(g, 0.33, 4.15, D, timber, x + side * (W / 2 - 0.125), 2.21, z, o);
+    for (const sx of [x + side * (W / 2 - 0.17), x + side * (bay / 2 + 0.05)]) box(g, 0.3, 4.1, 0.32, beams, sx, 2.18, fz - 0.05, o);
+    villageWindow(g, wx, 2.1, fz - 0.11, 2.42, 1.73, { facing: Math.PI });
+    for (const wz of [z - 1.2, z + 1.9]) villageWindow(g, x + side * 6.61, 2.13, wz, 1.87, 1.57, { facing: side * Math.PI / 2 });
+    villageSconce(g, x + side * (bay / 2 + 0.16), 2.67, fz - 0.26);
   }
-  box(g, W, 4.2, D, 0x6B4530, x, 2.1, z, { surf: 'wood' });
-  for (let k = -6; k <= 6; k++) box(g, 0.08, 4.0, 0.06, 0x553423, x + k, 2.1, fz - 0.03, o); // 세로 판자 줄
-  box(g, W + 0.8, 0.5, D + 0.8, 0x2B3046, x, 4.45, z, o); box(g, W + 0.9, 0.36, 0.12, 0xF2B636, x, 4.05, fz - 0.42, o); for (const sx of [-1, 1]) box(g, 0.12, 0.36, D + 0.9, 0xF2B636, x + sx * (W / 2 + 0.43), 4.05, z, o); // 지붕 · 노란 띠
-  box(g, 5.2, 3.0, 0.1, 0x3A2416, x, 1.5, fz - 0.06, o); box(g, 4.8, 2.8, 0.06, 0xF7D68A, x, 1.45, fz - 0.1, { solid: false, emissive: 0.45 }); for (const sx of [-1, 1]) box(g, 1.3, 0.12, 0.08, 0xFFF6D8, x + sx * 1.2, 2.6, fz - 0.15, { solid: false, emissive: 0.9 }); for (const dx of [-1.2, 1.2]) box(g, 0.1, 0.05, 0.02, 0xFFFFFF, x + dx, 0.06, fz - 0.14, o); // 입구 · 안쪽 불빛
-  box(g, 5.6, 0.25, 0.3, 0xF2B636, x, 3.1, fz - 0.15, o); for (const sx of [-1, 1]) box(g, 0.25, 3.0, 0.3, 0xF2B636, x + sx * 2.7, 1.5, fz - 0.15, o); // 노란 문틀
-  for (const sx of [-1, 1]) { box(g, 2.4, 1.4, 0.1, 0x3A2416, x + sx * 4.6, 2.2, fz - 0.05, o); box(g, 2.2, 1.2, 0.06, 0xFFD98A, x + sx * 4.6, 2.2, fz - 0.09, { solid: false, emissive: 0.5 }); box(g, 0.06, 1.2, 0.08, 0x3A2416, x + sx * 4.6, 2.2, fz - 0.14, o); } // 불 켜진 창
-  { const c = new THREE.Group(); c.position.set(x + W / 2 - 0.2, 4.9, fz + 0.2); g.add(c); box(c, 1.9, 1.5, 1.9, 0xFFF4D6, 0, 0, 0, { solid: false, emissive: 0.35 }); box(c, 2.0, 0.12, 2.0, 0xF2B636, 0, 0.8, 0, o); box(c, 2.0, 0.12, 2.0, 0xF2B636, 0, -0.8, 0, o); // 모서리 간판 (앞 · 옆 두 면)
-    signPlane(c, ['🏃'], 1.6, 1.3, 0, 0, -0.97, { font: 120, pad: 2, fg: '#2B2B36', bg: '#FFF4D6', stroke: false }); const sd = signPlane(c, ['🏃'], 1.6, 1.3, 0.97, 0, 0, { font: 120, pad: 2, fg: '#2B2B36', bg: '#FFF4D6', stroke: false }); sd.rotation.y = -Math.PI / 2; }
-  signPlane(g, ['🏃 수학 달리기장'], 5.2, 0.8, x, 3.55, fz - 0.33, { font: 54, pad: 4, fg: '#2B2B36', bg: '#F2C230', stroke: false });
-  box(g, 6, 0.04, 9, 0x8E8E96, x, 0.022, fz - 4.5, o); for (const dx of [-2.4, -0.8, 0.8, 2.4]) box(g, 0.14, 0.05, 9, 0xFFFFFF, x + dx, 0.03, fz - 4.5, o); // 큰길 → 입구 흰 트랙
-  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) box(g, 1.1, 0.8, 1.0, 0x3F7A3A, x + sx * (4.2 + k * 1.15), 0.4, fz - 0.8, o); // 회양목
-  makeLabel(g, ['🏃 수학 달리기장', '개인 달리기 · 🏃‍♂️ 이어달리기'], 1.0, x, 6.9, fz);
+  box(g, W, 4.15, 0.35, timber, x, 2.22, z + D / 2, o);
+  box(g, bay, 0.36, D - 0.15, 0xB87559, x, 0.18, z, o);
+  box(g, bay - 0.3, 2.66, 0.10, 0x74503F, x, 1.58, z + 1.2, o);
+  box(g, bay - 0.35, 0.24, 0.38, 0xFFDC97, x, 2.76, z + 0.97, { ...o, emissive: 0.64 });
+  box(g, W + 0.92, 0.32, D + 0.65, roof, x, 4.42, z, o);
+  box(g, W + 0.38, 0.5, D + 0.24, 0x405477, x, 4.75, z, o);
+  box(g, W + 1.0, 0.32, 0.19, gold, x, 4.11, fz - 0.4, o);
+  for (const side of [-1, 1]) box(g, 0.181, 0.32, D + 0.74, gold, x + side * (W / 2 + 0.416), 4.11, z, o);
+  box(g, bay + 0.53, 0.25, 1.92, roof, x, 3.45, fz - 0.81, o);
+  box(g, bay + 0.62, 0.14, 0.22, gold, x, 3.37, fz - 1.79, o);
+  signPlane(g, ['수학 달리기장'], 4.6, 0.55, x, 3.93, fz - 0.525, {
+    font: 61, pad: 4, fg: '#26334D', bg: '#F8D476', stroke: false
+  });
+  const signs = new THREE.Group(); signs.position.set(x + W / 2 - 0.16, 4.97, fz + 0.16); g.add(signs);
+  box(signs, 1.87, 1.52, 1.87, 0xFBDC91, 0, 0, 0, { ...o, emissive: 0.24 });
+  const sign = { font: 118, pad: 2, fg: '#283951', bg: '#FBDC91', stroke: false };
+  signPlane(signs, ['🏃'], 1.57, 1.31, 0, 0, -0.955, sign);
+  signPlane(signs, ['🏃'], 1.57, 1.31, 0.955, 0, 0, sign).rotation.y = Math.PI / 2;
+  box(g, 5.75, 0.03, 9, 0xBC735F, x, 0.067, fz - 4.5, o);
+  for (const dx of [-1.44, 0, 1.44]) {
+    box(g, 0.115, 0.025, 9, 0xFFF1DF, x + dx, 0.098, fz - 4.5, o);
+    box(g, 0.115, 0.026, 4, 0xFFF1DF, x + dx, 0.374, fz + 2, o);
+  }
+  makeLabel(g, ['🏃 수학 달리기장', '개인 달리기 · 이어달리기'], 1.0, x, 6.9, fz);
   registerSolids(g, 'runhall');
   addInteract({ pos: new V3(x, 1, fz - 1.6), r: 3.0, text: () => mathRegion() ? ['🏃 수학 달리기장 들어가기', mrcCountText()] : null, run: () => mrcTravel(true) });
 }
+
 /* 🫧 1108z32 아이콘 말풍선 (멀리서도 무엇인지 알아요) · 살짝 둥실 */
 const iconBub = [];
 function iconBubble(parent, emo, x, y, z, ring = '#F2B636', s = 1.3) {
@@ -31582,6 +31681,22 @@ function ctBuild() {
   const FL = [[0xB9C3D6, 0x9FD49A, 0x9ACBEF, 0xF2D38C, 0xE9A7C9, 0xC3A7EF, 0xFFE58A], [0x8A93A6, 0xE8957A, 0x7FB0E0, 0xE0B860, 0xD9789F, 0xB0603A, 0x4A4E6A, 0xFFE58A, 0xFFE58A]];
 
   { const x = ctX(0) + 10.1, z = CT.rows[0].z - 3.9;
+
+    for (const row of CT.rows) {
+      const wall = new THREE.Group(); wall.position.set(ctX(0) + 12.51, 0, row.z); wall.rotation.y = -Math.PI / 2; g.add(wall);
+      box(wall, 18, 0.53, 0.18, 0xA99EB7, 0, 0.35, 0, o);
+      box(wall, 18, 0.35, 0.2, 0x9C92AE, 0, 5.65, 0, o);
+      for (const dx of [-7.15, -3.28, 3.28, 7.15]) {
+        box(wall, 0.68, 5.1, 0.43, 0x6F7295, dx, 2.63, 0.12, o);
+        box(wall, 1.04, 0.25, 0.57, 0xB0A4BE, dx, 0.25, 0.19, o);
+        villageSconce(wall, dx, 3.15, 0.43);
+      }
+      villageDoubleDoor(wall, 0, 1.84, 0.21, 3.7, 3.48, { color: 0x625480 });
+      const label = signPlane(wall, ['협동 타워 · 로비'], 4.8, 0.79, 0, 4.76, 0.29, {
+        font: 69, pad: 4, fg: '#FCE5B6', bg: '#494665', stroke: false
+      });
+      label.rotation.y = 0;
+    }
     for (let i = 0; i < 4; i++) {
       const width = 9.4 - i * 1.65, y = 6.7 + i * 2.55;
       box(g, width, 2.65, width * 0.84, [0x687AA5, 0x7D8BB4, 0x9D96C3, 0xB8A8CD][i], x, y, z, o);
@@ -31731,7 +31846,7 @@ function ctBothTick(r) { const P = ctPeople(r, 5), A = P.filter(p => Math.hypot(
 async function ctGo() {
   if (hv.travel || !joined) return; if (isFrozen()) { toast('✋ 지금은 잠깐 멈춤이에요', 'info'); return; }
   if (sail.on || sea.on) boatQuiet(); hv.travel = true; closeModals(); const fx = document.querySelector('#travelFx .tv-boat'); if (fx) fx.textContent = '🗼'; $('travelText').textContent = '🌀 포털을 지나 협동 타워로 가는 중…'; $('travelFx').classList.remove('hidden'); playSfx('plop');
-  ctBuild(); await sleep(1000); try { mkEnd(true); } catch (e) { } player.pos.set(ctX(0) - 4, 0.2, CT.rows[0].z); player.vy = 0; player.heading = -Math.PI / 2; camYaw = Math.PI / 2; camPitch = 0.35;
+  ctBuild(); await sleep(1000); try { mkEnd(true); } catch (e) { } player.pos.set(ctX(0) - 4, 0.2, CT.rows[0].z); player.vy = 0; player.heading = Math.PI / 2; camYaw = -Math.PI / 2; camPitch = 0.28;
   await sleep(600); $('travelFx').classList.add('hidden'); playSfx('plop'); if (fx) setTimeout(() => { fx.textContent = '⛵'; }, 300); hv.travel = false;
   showBanner('🗼 협동 타워', '👫 팀 게시판에서 팀을 만들고 난이도를 골라 출발해요! (2명 이상)', 6000);
 }
@@ -33853,7 +33968,13 @@ function kvHanok(g, x, z, w, d, wall, roof, ry = 0) { const h = new THREE.Group(
     villageSconce(h, side * 1.25, 2.35, d / 2 + 0.15);
   }
   box(h, w + 0.1, 0.18, 0.12, 0x7A4A2A, 0, 3.05, d / 2, o); box(h, 1.4, 2.0, 0.08, 0x8A5A34, 0, 1.5, d / 2 + 0.02, o); for (const sx of [-1, 1]) box(h, 1.2, 1.0, 0.06, 0xF2E6C8, sx * (w / 4 + 0.4), 2.0, d / 2 + 0.03, { solid: false, emissive: 0.15 });
-  mesh(GABLE, h, w + 2.4, 1.9, d + 1.8, roof, 0, 3.1, 0, { solid: false, ry: Math.PI / 2 }); box(h, w + 2.6, 0.18, 0.3, roof, 0, 3.15, d / 2 + 0.9, o); return h; }
+  giwaRoof(h, w, d, 3.16, roof);
+  box(h, w + 0.4, 0.16, 0.9, 0xA87554, 0, 0.53, d / 2 + 0.42, o);
+  for (const side of [-1, 1]) {
+    box(h, 0.24, 2.58, 0.28, 0x8B563D, side * w * 0.35, 1.85, d / 2 + 0.07, o);
+    box(h, w + 0.22, 0.18, 0.15, 0x8B563D, 0, side < 0 ? 0.64 : 3.07, d / 2 + 0.09, o);
+  }
+  return h; }
 function kvLetter(g, ch, x, z, col) { // 🔤 자음·모음 조형물 (네모 막대로)
   const o = {}, h = new THREE.Group(); h.position.set(x, 0, z); g.add(h); const B = (w, hh, cx, cy) => box(h, w, hh, 0.6, col, cx, cy, 0, o);
   cyl(h, 1.3, 0.3, 0xD8D2C8, 0, 0.15, 0);
