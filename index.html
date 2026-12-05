@@ -5110,6 +5110,7 @@ function updateInteract() {
 async function triggerPrompt() {
   if (isFrozen()) { toast(isTeacherFrozen() ? '✋ 지금은 잠깐 멈춤이에요. 선생님 이야기를 들어요' : '🔒 먼저 내 비밀 숫자를 만들어요', 'info'); return; }
   if (!current || busy) return;
+  try { if (dqGate(current.text?.())) { dqGateMsg(); return; } } catch (e) { } /* 🔒 1108z28 */
   busy = true;
   try { await current.run(); } finally { setTimeout(() => { busy = false; }, 250); }
 }
@@ -10307,6 +10308,7 @@ function pondAction() {
 }
 function startFishing() {
   const p = player.pos, spot = fishSpot(p); if (!spot) return;
+  try { if (dqLocked() && !dqStudyHere()) { dqGateMsg(); return; } } catch (e) { } /* 🔒 1108z28 */
   const list = availNow([...FISH, ...HANOK_ITEMS.filter(c => c.w)].filter(f => f.w === spot.w || (spot.w === 'ice' && f.id === 'f9')));
   if (!list.length) { toast('🎣 지금은 물고기가 보이지 않아요', 'info'); return; }
   if (critCount() >= CAP_CRIT) { toast('🎒 가방이 가득 찼어요. 가게에 팔거나 도감관에 기증해요', 'warn'); return; }
@@ -11483,6 +11485,7 @@ function playZoneHere(p = player.pos) { /* 🎮 1107l·1107r 놀이 구역: 공�
 function rideBlockMe() { // 지금 내가 탈 수 없는 까닭 (없으면 '')
   const p = player.pos;
   if (sgInSG(p) || trRegion()) return '⚔️ 공성전·체험장에서는 탈 수 없어요 (👑 왕만 말을 타요)';
+  try { if (dqLocked()) return '🔒 오늘의 할 일(📖 독서 + 공부)을 먼저 끝내면 탈 수 있어요'; } catch (e) { } /* 🔒 1108z28 */
   if (rideIndoor(p.x, p.z)) return '🏫 건물 안·경기장에서는 내려서 걸어요';
   if (inMk(p.x, p.z)) return '🛠️ 메이커 공방에서는 내려서 걸어요 (맵은 내 발로 깨요!)'; /* 1107k */
   if (inCt(p.x, p.z)) return '🗼 협동 타워에서는 내려서 걸어요 (함께 발로 올라가요!)'; /* 1108z25 */
@@ -19952,6 +19955,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z28', d: '12월 5일', items: ['🔒 오늘의 할 일 먼저! 꼭 할 일 3개(📖 독서 + 공부 2개)를 끝내야 탈것 · 낚시 · 놀이동산 · 점프맵 · 메이커 · 협동 타워 · 방탈출 · 가게 같은 놀이가 열려요 (공부 마을 · 교실 · 체육 마당은 언제나 열려 있어요)', '🏃 체육 마당 동작 인식 운동에 새 동작 6개: 🦿 런지 · 🙆 옆구리 늘리기 · 🌳 나무 자세 · 🏃 제자리 달리기 · 👏 머리 위 박수 · 🪞 동작 따라 하기'] },
   { id: '1108z27', d: '12월 5일', items: ['📗 부기 독서함! 부기에서 📖 책을 다 읽거나 ✍️ 독후 활동을 하면 학교 앞 📗 독서함(또는 📋 오늘의 할 일 📖 카드)에서 탭으로 골라 보내요 · 선생님이 ✅ 하면 📚 국어력 · 🐚', '📋 오늘의 할 일: 📖 독서는 날마다 꼭! 놀이 미션은 🎈 선택이 됐어요', '🔥 연속 독서 (월~금 · 토·일은 쉬어도 안 끊겨요): 3일 칭호 📖책새싹 · 5일 📖 펼친 동화책 · 10일 칭호 📚책벌레 + 🎓 책박사 학사모 · 15일 📚 책탑 가방 · 20일 칭호 👑독서왕', '🌳 반 전체가 읽은 책이 쌓일수록 우리 학교가 「독서 나무 학교」로 자라요 (목표: 한 사람 15권씩 · 8단계)'] },
   { id: '1108z26', d: '12월 4일', items: ['🗑️ 물약을 없앴어요 (간식·물약 가게 · 가방 물약) · 가방에 있던 물약은 🐚 조개로 돌려줘요', '🏁 점프맵 보통·어려움 코스의 🧪 구간은 코스 안 무료 부스터로 그대로 써요 (횟수만 정해져 있어요)'] },
   { id: '1108z25', d: '12월 4일', items: ['🗼 협동 타워 벽 넘기를 막았어요 (탈것 · 물약 효과 없음 · 벽 위에 올라가면 방 입구로)'] },
@@ -20480,8 +20484,8 @@ function openPortal(home) { // 🌀 1108x home: 다른 마을에서 열 때 '우
     /* 🗑️ 1108n 반월몬스터즈 경기장 포털 삭제 */
     if (S.siege?.on) dests.unshift(['⚔️', '전쟁터', '성 공방전 중! 우리 성으로 가요', 'sg']);
     for (const [ic, name, sub, d] of dests) {
-      const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'), isHere = d === here; t.append(el2('b', '', name), el2('span', 'sg-role-tag', isHere ? '📍 지금 여기예요' : sub)); if (isHere) { b.disabled = true; b.style.opacity = '0.5'; }
-      b.append(el2('span', 'sg-role-ic', ic), t); b.onclick = () => { closeLife(); try { if (here === 'ev' && d !== 'ev') stopEvGame(); } catch (e) { } setTimeout(() => d === 'mk' ? mkGo() : d === 'ap' ? apGo() : d === 'spg' ? spgGo() : d === 'ct' ? ctGo() : d === 'sg' ? sgSpawn() : d === 'pml' ? enterRoom('pml') : travelTo(d, true), 150); }; list.append(b);
+      const lk = ['mk', 'ap', 'ct'].includes(d) && dqLocked(); /* 🔒 1108z28 */ const b = el2('button', 'sg-role'), t = el2('span', 'sg-role-txt'), isHere = d === here; t.append(el2('b', '', name), el2('span', 'sg-role-tag', isHere ? '📍 지금 여기예요' : lk ? '🔒 오늘의 할 일을 먼저 끝내요' : sub)); if (isHere) { b.disabled = true; b.style.opacity = '0.5'; } if (lk) { b.style.opacity = '0.55'; }
+      b.append(el2('span', 'sg-role-ic', ic), t); b.onclick = () => { if (lk) { dqGateMsg(); return; } closeLife(); try { if (here === 'ev' && d !== 'ev') stopEvGame(); } catch (e) { } setTimeout(() => d === 'mk' ? mkGo() : d === 'ap' ? apGo() : d === 'spg' ? spgGo() : d === 'ct' ? ctGo() : d === 'sg' ? sgSpawn() : d === 'pml' ? enterRoom('pml') : travelTo(d, true), 150); }; list.append(b);
     }
     box.append(list);
   });
@@ -29215,6 +29219,13 @@ function dqWeak() { /* 💪 1106i 하루를 시작할 때 가장 덜 키운 능�
   const u = String(backend?.uid || 'me'); let h = dayNum() * 17; for (const c of u) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const ks = ['eng', 'math', 'soc', 'read'], lo = Math.min(...ks.map(statExp)), c = ks.filter(k => statExp(k) - lo < 5); return c[h % c.length]; }
 const dqDone = (m) => Math.min(m.goal, m.cur() | 0) >= m.goal;
+/* 🔒 1108z28 할 일 먼저: 꼭 할 일(📖 독서 + 공부 2개)을 끝내야 놀이가 열려요 · 공부 마을 · 교실 · 체육 마당 · 공성전 안에서는 막지 않아요 · 선생님 🎛️ 스위치(evoff.dqg)로 끌 수 있어요 */
+const DQ_PLAY = /점프맵|놀이동산|바이킹|드롭|회전목마|관람차|배드민턴|수영|아쿠아|방탈출|보드게임|오목|끝말잇기|협동 타워|메이커|펫|캡슐|가게|구매소|교환소|페인트|조선소|⛵|나무 줍기|낚시|눈싸움|눈덩이|썰매|보물|망원경|야호|경치|짓기|탈것|레이스|얼음|살펴보기|스케이트|기부함/;
+const DQ_STUDYW = /영어|수학|역사|사회|국어|한글|독서|부기|클로버|퀴즈|광산|학당|서당|계산|박물관|과거시험|연표|훈련소|교실|Lesson/;
+const dqStudyHere = () => hvRegion() || mathRegion() || evRegion() || kvRegion() || classRegion() || siegeRegion() || trRegion() || spgRegion();
+function dqLocked() { if (!joined || isTeacher || !stateLoaded || evOff('dqg') || bag.dq?.d !== dayNum()) return false; return !dqList().filter(m => !m.bonus && !m.opt).every(m => bag.dq.done?.[m.id] || dqDone(m)); }
+function dqGate(t) { if (!dqLocked() || dqStudyHere()) return false; const s = (t || []).join(' '); return DQ_PLAY.test(s) && !DQ_STUDYW.test(s); }
+function dqGateMsg() { const n = dqList().filter(m => !m.bonus && !m.opt && !(bag.dq?.done?.[m.id] || dqDone(m))).length; toast(`🔒 오늘의 할 일 ${n}개를 먼저 끝내면 놀이가 열려요! (📖 독서 + 공부)`, 'warn'); playSfx('pick'); }
 function dqTick() {
   if (!joined || isTeacher || !stateLoaded) { dqBtn(false); return; }
   const today = dayNum(); if (bag.dq?.d !== today) { bag.dq = { d: today, done: {}, all: 0, wk: dqWeak() }; saveBag(); }
@@ -29223,10 +29234,10 @@ function dqTick() {
   if (dqW.told !== today) { dqW.told = today; setTimeout(() => toast('📋 오늘의 할 일 3개 (📖 독서 꼭!) + 🎈 선택 놀이가 생겼어요! 왼쪽 📋 버튼을 눌러 봐요', 'info'), 4000); }
   const L = dqList(), base = L.filter(m => !m.bonus && !m.opt);
   for (const m of L) if (!bag.dq.done[m.id] && dqDone(m)) { bag.dq.done[m.id] = 1; bag.dqw.s = (bag.dqw.s | 0) + 1; earnShell(5, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('coin'); toast(`📋 ${m.icon} ${m.t} 완료! 🐚 +5 · ⭐ 이번 주 ${bag.dqw.s}개`, 'success'); }
-  if (!bag.dq.all && base.every(m => bag.dq.done[m.id])) { bag.dq.all = 1; earnShell(15, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), RAINBOW, 50, 5, 3); showBanner('📋 오늘의 할 일 모두 완료!', `🐚 +15 더 · 이번 주 ⭐ ${bag.dqw.s}개`, 5000); }
+  if (!bag.dq.all && base.every(m => bag.dq.done[m.id])) { bag.dq.all = 1; earnShell(15, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), RAINBOW, 50, 5, 3); showBanner('📋 오늘의 할 일 모두 완료!', `${evOff('dqg') ? '' : '🔓 놀이가 열렸어요! · '}🐚 +15 더 · 이번 주 ⭐ ${bag.dqw.s}개`, 5000); }
   for (const [n, sh] of [[10, 30], [15, 60]]) if ((bag.dqw.s | 0) >= n && !bag.dqw.got[n]) { bag.dqw.got[n] = 1; earnShell(sh, 'm'); saveBag(); renderCoinChip(); setTimeout(() => showBanner(`⭐ 이번 주 별 ${n}개!`, `주간 보상 🐚 +${sh} · 월요일에 새로 모아요`, 5000), 1500); }
   { const c = dqCode() + '|' + (bag.dqw.s | 0); if (c !== dqW.sent) { dqW.sent = c; elogW.dirty = true; } } // 바뀌면 15초 안에 선생님 현황판으로
-  const n = base.filter(m => bag.dq.done[m.id]).length, bon = L.find(m => m.bonus), lab = `📋 오늘의 할 일 ${n}/${base.length}${bon && !bag.dq.done.wrap ? ' +📝' : ''}`;
+  const n = base.filter(m => bag.dq.done[m.id]).length, bon = L.find(m => m.bonus), lab = `📋 오늘의 할 일 ${n}/${base.length}${bon && !bag.dq.done.wrap ? ' +📝' : ''}${n < base.length && !evOff('dqg') ? ' · 🔒놀이' : ''}`;
   dqBtn(!(pb3.on || cart.on || sled.on || mrail.on), lab, n >= base.length && (!bon || bag.dq.done.wrap));
   if (!$('lifePanel').classList.contains('hidden') && $('lpTitle').textContent === '📋 오늘의 할 일') { const k = JSON.stringify([bag.dq, L.map(m => m.cur())]); if (k !== dqW.key) { dqW.key = k; refillLife(); } }
 }
@@ -31234,7 +31245,17 @@ const spW = { built: false, g: null, board: null, bkey: '' };
 const EX = {
   jack: { icon: '🙆', name: '팔 벌려 뛰기', how: '두 팔을 머리 위로 올렸다가 내려요', pts: 1, tgt: [10, 20, 30] },
   squat: { icon: '🏋️', name: '스쿼트', how: '무릎을 굽혀 앉았다가 일어나요 (다리까지 화면에 보이게)', pts: 1.5, tgt: [5, 10, 15] },
-  knee: { icon: '🦵', name: '무릎 올리기', how: '왼쪽·오른쪽 무릎을 번갈아 허리 높이까지 올려요', pts: 0.5, tgt: [20, 30, 40] } };
+  knee: { icon: '🦵', name: '무릎 올리기', how: '왼쪽·오른쪽 무릎을 번갈아 허리 높이까지 올려요', pts: 0.5, tgt: [20, 30, 40] },
+  /* 🏃 1108z28 새 동작 (서서 하는 것만) */
+  lunge: { icon: '🦿', name: '런지', how: '한 발을 앞으로 크게 내딛고 무릎을 굽혔다가 돌아와요 (다리까지 보이게)', pts: 1.5, tgt: [6, 10, 16] },
+  side: { icon: '🙆', name: '옆구리 늘리기', how: '두 팔을 머리 위로 올리고 몸을 왼쪽 · 오른쪽으로 번갈아 기울여요', pts: 1, tgt: [10, 16, 24] },
+  tree: { icon: '🌳', name: '나무 자세 (균형)', how: '한 발을 들고 균형을 잡아 버텨요 · 1초 = 1개', pts: 0.5, tgt: [15, 30, 45] },
+  run: { icon: '🏃', name: '제자리 달리기', how: '무릎을 번갈아 들며 제자리에서 빠르게 뛰어요 · 한 걸음 = 1개', pts: 0.25, tgt: [40, 60, 100] },
+  clap: { icon: '👏', name: '머리 위 박수', how: '두 손을 머리 위로 올려 짝! 하고 어깨 아래로 내려요', pts: 0.7, tgt: [15, 25, 35] },
+  copy: { icon: '🪞', name: '동작 따라 하기', how: '화면에 나온 동작을 4초 안에 따라 해요', pts: 1.5, tgt: [8, 12, 20] } };
+const EX_COPY = [['🙌 두 팔 만세', (L, o) => L[15].y < L[0].y && L[16].y < L[0].y], ['✈️ 두 팔을 옆으로 쭉', (L, o) => Math.abs(L[15].y - o.sh) < o.torso * 0.28 && Math.abs(L[16].y - o.sh) < o.torso * 0.28 && Math.abs(L[15].x - L[16].x) > o.sw * 2.2],
+  ['🙋 왼팔만 위로', (L, o) => L[15].y < L[0].y && L[16].y > o.sh + o.torso * 0.2], ['🙋 오른팔만 위로', (L, o) => L[16].y < L[0].y && L[15].y > o.sh + o.torso * 0.2],
+  ['🦵 한쪽 무릎 높이 들기', (L, o) => L[25].y < o.hp + o.torso * 0.22 || L[26].y < o.hp + o.torso * 0.22], ['🤲 두 손 허리에', (L, o) => Math.abs(L[15].y - o.hp) < o.torso * 0.3 && Math.abs(L[16].y - o.hp) < o.torso * 0.3 && L[15].y > o.sh + o.torso * 0.5]];
 const EX_DAY_PE = 60, EX_DAY_SH = 30, POSE_V = '0.5.1675469404', POSE_CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/pose@${POSE_V}/`;
 const exW = { k: 'jack', tgt: 20, n: 0, st: '', on: false, stream: null, pose: null, raf: 0, busy: false, t0: 0, last: null, msg: '', side: '' };
 let poseLoad = null;
@@ -31253,6 +31274,31 @@ function exStep(k, L, S0) { // 자세 한 장 → { st 지금 자세, n 늘어�
     const lu = L[25].y < hp + torso * 0.22, ru = L[26].y < hp + torso * 0.22, ld = L[25].y > hp + torso * 0.45, rd = L[26].y > hp + torso * 0.45;
     if (lu && !ru && S0 !== 'L') return { st: 'L', n: S0 === 'R' || S0 === 'dn' ? 1 : 0, msg: '' }; if (ru && !lu && S0 !== 'R') return { st: 'R', n: S0 === 'L' || S0 === 'dn' ? 1 : 0, msg: '' };
     if (ld && rd && S0 === '') return { st: 'dn', n: 0, msg: '' }; return { st: S0, n: 0, msg: '' }; }
+  const sw = Math.max(0.03, Math.abs(L[11].x - L[12].x)), now = performance.now(); /* 🏃 1108z28 새 동작 */
+  if (k === 'lunge') { if (![25, 26, 27, 28].every(vis)) return { st: S0, n: 0, msg: '🦵 무릎과 발까지 보이게 뒤로 가요' };
+    const a1 = exAng(L[23], L[25], L[27]), a2 = exAng(L[24], L[26], L[28]);
+    if (Math.min(a1, a2) < 112) return { st: 'down', n: 0, msg: '' }; if (a1 > 155 && a2 > 155 && S0 === 'down') return { st: 'up', n: 1, msg: '' }; return { st: S0 || 'up', n: 0, msg: '' }; }
+  if (k === 'side') { if (!vis(15) || !vis(16)) return { st: S0, n: 0, msg: '🙌 두 손이 보이게 해요' };
+    if (!(L[15].y < sh - torso * 0.25 && L[16].y < sh - torso * 0.25)) return { st: S0, n: 0, msg: '🙌 두 팔을 머리 위로 올려요' };
+    const d = ((L[15].x + L[16].x) / 2 - (L[11].x + L[12].x) / 2) / sw; const t = d > 0.55 ? 'A' : d < -0.55 ? 'B' : '';
+    if (t && t !== S0) return { st: t, n: S0 === 'A' || S0 === 'B' ? 1 : 0, msg: '' }; return { st: S0, n: 0, msg: '' }; }
+  if (k === 'tree') { if (![27, 28].every(vis)) return { st: '', n: 0, msg: '🦶 발까지 보이게 뒤로 가요' };
+    const up = L[27].y < L[28].y - torso * 0.2 || L[28].y < L[27].y - torso * 0.2; if (!up) return { st: '', n: 0, msg: '🦶 한 발을 들어 버텨요' };
+    const m = /^T(\d+):(\d+)$/.exec(S0 || ''); if (!m) return { st: `T${Math.round(now)}:0`, n: 0, msg: '🌳 좋아요! 그대로 버텨요' };
+    const sec = Math.floor((now - +m[1]) / 1000), c = +m[2]; return { st: `T${m[1]}:${Math.max(c, sec)}`, n: Math.max(0, sec - c), msg: `🌳 ${sec}초 버티는 중!` }; }
+  if (k === 'run') { if (![25, 26].every(vis)) return { st: S0, n: 0, msg: '🦵 무릎이 보이게 뒤로 가요' };
+    const lu = L[25].y < L[26].y - torso * 0.12, ru = L[26].y < L[25].y - torso * 0.12;
+    if (lu && S0 !== 'L') return { st: 'L', n: S0 === 'R' ? 1 : 0, msg: '' }; if (ru && S0 !== 'R') return { st: 'R', n: S0 === 'L' ? 1 : 0, msg: '' }; return { st: S0, n: 0, msg: '' }; }
+  if (k === 'clap') { if (!vis(15) || !vis(16)) return { st: S0, n: 0, msg: '🙌 두 손이 보이게 해요' };
+    const top = L[15].y < L[0].y && L[16].y < L[0].y && Math.abs(L[15].x - L[16].x) < sw * 0.7, low = L[15].y > sh + torso * 0.25 && L[16].y > sh + torso * 0.25;
+    if (top && S0 === 'down') return { st: 'up', n: 1, msg: '' }; if (low) return { st: 'down', n: 0, msg: '' }; return { st: S0, n: 0, msg: '' }; }
+  if (k === 'copy') { if (![15, 16, 25, 26].every(vis)) return { st: S0, n: 0, msg: '🙂 손과 무릎까지 보이게 뒤로 가요' };
+    let m = /^C(\d+):(\d+)$/.exec(S0 || ''); const pick = (no) => { let i; do { i = Math.floor(Math.random() * EX_COPY.length); } while (i === no && EX_COPY.length > 1); return i; };
+    if (!m) { const i = pick(-1); return { st: `C${i}:${Math.round(now + 5000)}`, n: 0, msg: `👉 ${EX_COPY[i][0]}` }; }
+    const i = +m[1], dl = +m[2], left = Math.ceil((dl - now) / 1000);
+    if (EX_COPY[i][1](L, { sh, hp, torso, sw })) { const j = pick(i); return { st: `C${j}:${Math.round(now + 4500)}`, n: 1, msg: `⭕ 잘했어요! 다음 👉 ${EX_COPY[j][0]}` }; }
+    if (left <= 0) { const j = pick(i); return { st: `C${j}:${Math.round(now + 4500)}`, n: 0, msg: `⏰ 다음 동작 👉 ${EX_COPY[j][0]}` }; }
+    return { st: S0, n: 0, msg: `👉 ${EX_COPY[i][0]} (${left}초)` }; }
   return { st: S0, n: 0, msg: '' };
 }
 const EX_BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
@@ -32088,7 +32134,7 @@ function snwTick(dt) {
 }
 // ================= 🎛️ 1106j 이벤트 켜고 끄기 (state/evoff/{키} = true · 선생님만) =================
 const evOff = (k) => !!S.evoff?.[k];
-const EV_SW = [['snow', '❄️ 눈 쌓인 마을', '겨울(시즌 2)에 지붕·길에 쌓이는 눈'], ['snw', '⛄ 눈사람 만들기', '광장 남쪽 눈 더미 · 눈사람 자리'], ['ice', '⛸️ 얼음 호수', '겨울 스케이트 · 🧊 얼음낚시'], ['mrc', '🏁 수학 레이싱', '레이싱 출발 문을 잠가요'], ['mysky', '🔒 조립 공방 하늘 부품 잠금', '켜짐: 땅 부품 10개를 열어야 날개·프로펠러·풍선을 열어요 · 꺼짐: 반 전체가 하늘 부품을 바로 써요']]; /* 🪽 1108z6 */
+const EV_SW = [['dqg', '🔒 할 일 먼저 (놀이 잠금)', '켜짐: 학생이 꼭 할 일(📖 독서 + 공부 2개)을 끝내야 탈것 · 낚시 · 놀이동산 · 점프맵 같은 놀이가 열려요'], ['snow', '❄️ 눈 쌓인 마을', '겨울(시즌 2)에 지붕·길에 쌓이는 눈'], ['snw', '⛄ 눈사람 만들기', '광장 남쪽 눈 더미 · 눈사람 자리'], ['ice', '⛸️ 얼음 호수', '겨울 스케이트 · 🧊 얼음낚시'], ['mrc', '🏁 수학 레이싱', '레이싱 출발 문을 잠가요'], ['mysky', '🔒 조립 공방 하늘 부품 잠금', '켜짐: 땅 부품 10개를 열어야 날개·프로펠러·풍선을 열어요 · 꺼짐: 반 전체가 하늘 부품을 바로 써요']]; /* 🪽 1108z6 */
 const evW = { sig: '' };
 setInterval(() => { try { const box = $('tpEvOff'); if (!box || !isTeacher || $('teacherPanel').classList.contains('hidden')) return; const sig = JSON.stringify(S.evoff || {}); if (sig === evW.sig && box.childElementCount) return; evW.sig = sig; box.textContent = '';
   for (const [k, n, d] of EV_SW) { const off = evOff(k), b = el2('button', 'btn', `${off ? '⛔' : '✅'} ${n} · ${off ? '꺼짐' : '켜짐'}`); b.title = d; b.style.cssText = `font-size:15px;background:${off ? '#F3D6D6' : '#DDF3D2'}`;
