@@ -20355,6 +20355,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z45', d: '12월 6일', items: ['📋 오늘의 할 일에서 놀이 미션(💎 뒷산 보물 상자 찾기 · 🎰 캡슐뽑기 · 🐾 펫 돌보기 · 🚴 레일바이크 · 🔐 방탈출 · 🏊 수영)을 아예 뺐어요 · 이제 📖 독서 + 공부 2개만 해요 (선생님 반 전체 현황에서도 빠져요)'] },
   { id: '1108z43', d: '12월 6일', items: ['🧪 선생님이 질문 장터를 학생처럼 직접 해 볼 수 있어요 (테스터)', '🚀 선생님 관리 화면에서 포털 없이 마을로 바로 가요', '🔒 질문 장터 가판대는 선생님이 열 때만 보여요'] },
   { id: '1108z42', d: '12월 6일', items: ['🛒 한글 마을에 「질문 장터」 가판대가 생겼어요! 🟨 사실 확인 질문 · 🟥 열린 질문 쪽지를 붙이고, 친구 질문에 답한 뒤 질문 만든 친구 캐릭터를 찾아가 ✍️ 서명을 받아요 (서명 3개 기본 미션 · 5개 도전 미션)'] },
   { id: '1108z41', d: '12월 6일', items: ['🪑 벤치 · 통나무 의자 · 평상 · 그루터기 · 집 소파 · 책상 의자에 가까이 가서 E를 누르면 앉아요 (움직이면 일어나요)', '🥁 큰북 · 🎹 피아노 · 📺 텔레비전 · 🥤 자판기 · ☎️ 전화 부스 · 🪣 우물 · 📮 우체통(감사 글)도 E로 만질 수 있어요'] },
@@ -29857,7 +29858,7 @@ function wrapTick() { // 0.5초마다
 }
 setInterval(() => { try { wrapTick(); } catch (e) { console.warn('wrap', e); } }, 250);
 // ================= 📋 1028l 오늘의 할 일판 =================
-// 학생마다 날마다 미션 3개 (공부 2 + 놀이 1, 학생마다 조금씩 달라요) + 📝 수업 마무리 퀴즈가 열린 날은 보너스 미션
+// 학생마다 날마다 미션 3개 (📖 독서 + 공부 2, 학생마다 조금씩 달라요 · 1108z45 놀이 미션 없음) + 📝 수업 마무리 퀴즈가 열린 날은 보너스 미션
 // 미션 하나 🐚5 · ⭐1 · 3개 모두 🐚15 더 · 이번 주 ⭐10 → 🐚30 · ⭐15 → 🐚60 (월요일에 새로)
 // · 저장: 이 기기 bag.dq {d, done{id:1}, all} · bag.dqw {w, s 별, got{10,15}} · bag.wrapDone = 수업 마무리 퀴즈를 낸 날
 const DQ_STUDY = [
@@ -29885,7 +29886,7 @@ const dqW = { btn: null, key: '', t: 0, told: -1 };
 function dqList() { // 오늘 미션: 날짜 + 기기 번호로 정해요 (하루 동안 그대로)
   const u = String(backend?.uid || 'me'); let h = dayNum() * 31; for (const c of u) h = (h * 33 + c.charCodeAt(0)) >>> 0;
   const st = [...DQ_STUDY], wk = bag.dq?.d === dayNum() ? st.findIndex(m => m.id === bag.dq.wk) : -1, a = st.splice(wk >= 0 ? wk : h % st.length, 1)[0], b = dqScrMust() ? DQ_SCR3 : st[(h >>> 3) % st.length], FUN = DQ_FUN.filter(m => !m.from || dayNum() >= m.from), f = FUN[(h >>> 6) % FUN.length];
-  const L = [DQ_BK, a, b, { ...f, opt: true }]; /* 📗 1108z27 독서는 꼭 · 놀이는 🎈 선택 */ const W = S.wrap; if (W?.n && Math.floor(((W.at || W.n * 1000) + 9 * 3600000) / 86400000) === dayNum()) L.push(DQ_WRAP); if (S.scr?.x && !dqScrMust() && !DQ_SCR_OFF) L.push(DQ_SCR); return L;
+  const L = [DQ_BK, a, b]; /* 📗 1108z27 독서는 꼭 · 🗑️ 1108z45 놀이(뒷산 보물 상자 · 캡슐 · 펫 · 방탈출 · 수영 …)는 오늘의 할 일에서 아예 빼요 */ void f; const W = S.wrap; if (W?.n && Math.floor(((W.at || W.n * 1000) + 9 * 3600000) / 86400000) === dayNum()) L.push(DQ_WRAP); if (S.scr?.x && !dqScrMust() && !DQ_SCR_OFF) L.push(DQ_SCR); return L;
 }
 function dqCode() { if (bag.dq?.d !== dayNum()) return ''; return dqList().map(m => { const g = Math.max(1, Math.min(999, m.goal | 0)), c = bag.dq.done?.[m.id] ? g : Math.max(0, Math.min(g, m.cur() | 0)); return `${m.id}:${c}/${g}`; }).join(',').slice(0, 120); } // 📋 1102e 진행 정도까지 (id:지금/목표) // 📋 1028m 선생님 현황판으로 (earn/{uid}/q)
 function dqWeak() { /* 💪 1106i 하루를 시작할 때 가장 덜 키운 능력치(영어·수학·사회·국어) 미션을 꼭 하나 (같으면 기기마다 달라요) */
@@ -29904,7 +29905,7 @@ function dqTick() {
   const today = dayNum(); if (bag.dq?.d !== today) { bag.dq = { d: today, done: {}, all: 0, wk: dqWeak() }; saveBag(); }
   if (bag.dqw?.w !== weekNum()) { bag.dqw = { w: weekNum(), s: 0, got: {} }; saveBag(); }
   if (today >= KKF_DAY && !bag.kkfTold && !isTeacher) { bag.kkfTold = 1; saveBag(); setTimeout(() => { showBanner('🎭 꿈끼 발표회 수고했어요!', '칭호 🎭꿈끼출연을 받았어요 · 📊 → 🏷️ 내 칭호에서 달 수 있어요', 6000); playSfx('fanfare'); }, 6500); } /* 🎭 1106j */
-  if (dqW.told !== today) { dqW.told = today; setTimeout(() => toast('📋 오늘의 할 일 3개 (📖 독서 꼭!) + 🎈 선택 놀이가 생겼어요! 왼쪽 📋 버튼을 눌러 봐요', 'info'), 4000); }
+  if (dqW.told !== today) { dqW.told = today; setTimeout(() => toast('📋 오늘의 할 일 3개 (📖 독서 꼭! + 공부 2개)가 생겼어요! 왼쪽 📋 버튼을 눌러 봐요', 'info'), 4000); }
   const L = dqList(), base = L.filter(m => !m.bonus && !m.opt);
   for (const m of L) if (!bag.dq.done[m.id] && dqDone(m)) { bag.dq.done[m.id] = 1; bag.dqw.s = (bag.dqw.s | 0) + 1; earnShell(5, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('coin'); toast(`📋 ${m.icon} ${m.t} 완료! 🐚 +5 · ⭐ 이번 주 ${bag.dqw.s}개`, 'success'); }
   if (!bag.dq.all && base.every(m => bag.dq.done[m.id])) { bag.dq.all = 1; bag.repDa = (bag.repDa | 0) + 1; /* 📊 1108z39 */ earnShell(15, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), RAINBOW, 50, 5, 3); showBanner('📋 오늘의 할 일 모두 완료!', `${evOff('dqg') || !bkWk(dayNum()) ? '' : '🔓 놀이가 열렸어요! · '}🐚 +15 더 · 이번 주 ⭐ ${bag.dqw.s}개`, 5000); }
@@ -29921,7 +29922,7 @@ function dqBtn(show, lab, done) {
 function openDailyQ() {
   openLife('📋 오늘의 할 일', (box) => {
     box.textContent = ''; const L = dqList();
-    box.append(el2('p', 'hint', '날마다 할 일 3개 (📖 독서는 꼭!) + 🎈 선택 놀이 1개. 하나 끝낼 때마다 🐚5와 ⭐1 · 꼭 할 일 3개를 모두 하면 🐚15 더. 이번 주 ⭐10개면 🐚30, ⭐15개면 🐚60 (월요일에 새로 모아요)'));
+    box.append(el2('p', 'hint', '날마다 할 일 3개 (📖 독서는 꼭! + 공부 2개). 하나 끝낼 때마다 🐚5와 ⭐1 · 꼭 할 일 3개를 모두 하면 🐚15 더. 이번 주 ⭐10개면 🐚30, ⭐15개면 🐚60 (월요일에 새로 모아요)'));
     { const Z = ssnNow(); if (ssnPass(Z)) { const b = el2('button', 'btn', `${Z.icon} ${Z.n} · 시즌 패스 보기 (⭐ 같이 모여요)`); b.style.cssText = `background:${Z.bg};border:2px solid ${Z.col}`; b.onclick = openSeason; const r = el2('div', 'row-center'); r.append(b); box.append(r); } }
     for (const m of L) { const cur = Math.min(m.goal, m.cur() | 0), ok = !!bag.dq?.done?.[m.id] || cur >= m.goal, card = el2('div', '');
       card.style.cssText = `display:flex;gap:10px;align-items:center;background:${ok ? '#E5F7DF' : '#fff'};border-radius:12px;padding:10px 12px;margin:7px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)${m.bonus ? ';border:2px dashed #F2C230' : m.opt ? ';border:2px dashed #9AD0F5;opacity:.92' : m.id === 'bk' ? ';border:2px solid #5FBE5A' : ''}`;
@@ -29939,7 +29940,7 @@ function openDailyQ() {
 }
 setInterval(() => { try { dqTick(); } catch (e) { console.warn('dq', e); } }, 1000);
 /* 🧑‍🏫 1028m 반 전체 오늘의 할 일 현황: 학생 기기가 15초 안에 earn/{uid} {q "eng:1,soc:0,chest:1,wrap:0", w 이번 주 별, r 명단 이름}로 알려 줘요 → 선생님은 15초마다 다시 불러요 */
-const DQ_ALL = Object.fromEntries([DQ_BK, ...DQ_STUDY, ...DQ_FUN, DQ_WRAP].map(m => [m.id, m])); /* 1106h 🎭 대본 미션은 현황판에서 빼요 */ /* 1101e 🎭 대본 보너스 미션도 현황판에 */
+const DQ_ALL = Object.fromEntries([DQ_BK, ...DQ_STUDY, DQ_WRAP] /* 🗑️ 1108z45 놀이 미션은 반 전체 현황에서도 빼요 (예전 기기가 보낸 것도) */.map(m => [m.id, m])); /* 1106h 🎭 대본 미션은 현황판에서 빼요 */ /* 1101e 🎭 대본 보너스 미션도 현황판에 */
 const dqAdm = { data: null, at: 0, busy: false, timer: 0 };
 async function dqAdmLoad() { if (dqAdm.busy) return; dqAdm.busy = true; try { const d = await backend.earnGet?.(); if (d) { dqAdm.data = d; dqAdm.at = Date.now(); } } finally { dqAdm.busy = false; } if ($('lpTitle').textContent === '📋 반 전체 오늘의 할 일' && !$('lifePanel').classList.contains('hidden')) refillLife(); }
 function openDqAdmin() {
@@ -29966,7 +29967,7 @@ function openDqAdmin() {
     if (!rows.length) list.append(el2('p', 'vempty', '오늘 기록이 아직 없어요. 학생들이 들어오면 15초 안에 나와요 (학생도 새 버전으로 새로고침해야 해요)'));
     box.append(list);
     if (absent.length) box.append(el2('p', 'hint', `👀 오늘 아직 기록이 없는 학생 (명단 기준): ${absent.join(', ')}`));
-    box.append(el2('p', 'hint', `아이콘: ${Object.values(DQ_ALL).map(m => `${m.icon} ${m.t}`).join(' · ')} (📝는 수업 마무리 보너스 · 놀이 미션은 🎈 선택이라 진행률에 넣지 않아요)`));
+    box.append(el2('p', 'hint', `아이콘: ${Object.values(DQ_ALL).map(m => `${m.icon} ${m.t}`).join(' · ')} (📝는 수업 마무리 보너스 · 놀이 미션은 없어요)`));
   });
 }
 // ================= 🎭 1029c 꿈끼 발표회 대본 연습실 =================
