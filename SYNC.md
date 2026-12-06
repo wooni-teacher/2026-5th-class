@@ -3403,3 +3403,9 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 
 ## §446 1108z40 🎈 주말 놀이 자유
 - dqLocked: bkWk(dayNum())가 아니면(토·일) false · 📋 버튼 「🔒놀이」와 「🔓 놀이가 열렸어요」 문구도 평일만 · 🎛️ dqg 설명 바꿈. 규칙 변경 없음.
+
+## §447 1108z41 🪑 앉기 · 만지기
+- SEATW.L 등록 → seatTick(0.25초) 가장 가까운 곳(1.7m) 하나 → 인터랙트 하나(SEATW.it, 위치 SEATW.ip)로 안내 · seatRun: seat = 자리로 옮기고 playAct('sit')(y = 자리 높이 − 0.33) · drum/piano(tone)/tv/phone/vend/well(대사 · 소리 · 반짝)/post(openThx).
+- 등록: 광장 꾸미기 벤치(t 2) · u2 광장 쉼터 · 다른 벤치(bb) · 우리 집 마을 땅 · 마을 땅(vt) 벤치 · logSeat(통나무, 길면 2자리) · 폭포 쉼터 · 전망대 그루터기 · lights 정자 · bigtree 평상 · 학교 앞마당(bGarden) · 마을 꾸밈(buildVilDecor: PROPS t 2 벤치 · drum · vend · phone · well · post) · 집 가구(소파 3 · 책상 2 · 고양이 쿠션 19 · 피아노 8 · TV 7) · 역사 박물관 벤치 · 수영장 안전요원 의자.
+- SEATW는 groundAt 바로 위에 선언(일찍 만드는 건물도 등록 가능). 앉으면 SEATW.sit에 자리 높이를 적어 두고 updatePlayer에서 그 자리(±5cm)에 있는 동안 y를 고정해요(단단한 벤치 판 위로 밀려 뜨던 것).
+- 놓기 미리보기(placing.ghost)는 userData.noSeat. 사라진 물체는 obj.parent 없으면 빼요. 규칙 변경 없음.
