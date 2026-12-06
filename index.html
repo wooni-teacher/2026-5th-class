@@ -1488,6 +1488,8 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
   <h2>🔐 선생님 관리 화면</h2>
   <p class="admin-note" id="tpNote">학생 화면에는 보이지 않아요.</p>
   <div class="row-center" style="margin-top:8px"><button class="btn" id="tpBigScreen" style="background:#fff">🖥️ 큰 화면 모드 (교실 TV·프로젝터)</button></div>
+  <div id="tpGo" style="margin-top:10px;background:#F3EEFF;border-radius:14px;padding:8px 10px"><b>🚀 마을 바로 가기</b> <span class="hint">포털을 타지 않고 바로 옮겨 가요</span>
+    <div class="row-center wrap" style="gap:6px;margin-top:6px"><button class="btn" type="button" data-tpgo="home" style="background:#fff;font-size:16px;padding:6px 12px">🏠 광장</button><button class="btn" type="button" data-tpgo="kv" style="background:#fff;font-size:16px;padding:6px 12px">🔤 한글 마을</button><button class="btn" type="button" data-tpgo="qm" style="background:#FFD23C;font-size:16px;padding:6px 12px">🛒 질문 장터</button><button class="btn" type="button" data-tpgo="ev" style="background:#fff;font-size:16px;padding:6px 12px">🗽 영어 마을</button><button class="btn" type="button" data-tpgo="math" style="background:#fff;font-size:16px;padding:6px 12px">⛏️ 수학 마을</button><button class="btn" type="button" data-tpgo="hv" style="background:#fff;font-size:16px;padding:6px 12px">🏯 역사 마을</button><button class="btn" type="button" data-tpgo="spg" style="background:#fff;font-size:16px;padding:6px 12px">🏃 체육 마당</button><button class="btn" type="button" data-tpgo="mk" style="background:#fff;font-size:16px;padding:6px 12px">🛠️ 메이커 공방</button><button class="btn" type="button" data-tpgo="ap" style="background:#fff;font-size:16px;padding:6px 12px">🎡 놀이동산</button><button class="btn" type="button" data-tpgo="ct" style="background:#fff;font-size:16px;padding:6px 12px">🗼 협동 타워</button></div></div>
   <div class="row-center" style="margin-top:8px"><button class="btn" id="tpRuleCheck" style="background:#fff">🔎 Firebase 규칙 점검</button></div>
   <p class="hint" id="tpRuleResult" style="white-space:pre-line"></p>
   <div id="tpForm">
@@ -20353,6 +20355,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z43', d: '12월 6일', items: ['🧪 선생님이 질문 장터를 학생처럼 직접 해 볼 수 있어요 (테스터)', '🚀 선생님 관리 화면에서 포털 없이 마을로 바로 가요'] },
   { id: '1108z42', d: '12월 6일', items: ['🛒 한글 마을에 「질문 장터」 가판대가 생겼어요! 🟨 사실 확인 질문 · 🟥 열린 질문 쪽지를 붙이고, 친구 질문에 답한 뒤 질문 만든 친구 캐릭터를 찾아가 ✍️ 서명을 받아요 (서명 3개 기본 미션 · 5개 도전 미션)'] },
   { id: '1108z41', d: '12월 6일', items: ['🪑 벤치 · 통나무 의자 · 평상 · 그루터기 · 집 소파 · 책상 의자에 가까이 가서 E를 누르면 앉아요 (움직이면 일어나요)', '🥁 큰북 · 🎹 피아노 · 📺 텔레비전 · 🥤 자판기 · ☎️ 전화 부스 · 🪣 우물 · 📮 우체통(감사 글)도 E로 만질 수 있어요'] },
   { id: '1108z40', d: '12월 6일', items: ['🎈 토·일요일에는 오늘의 할 일을 안 끝내도 놀이가 모두 열려요 (평일에는 할 일 먼저!)'] },
@@ -34347,25 +34350,26 @@ const QM_PH = { off: '⏸ 준비 중', make: '✏️ 질문 쪽지 만들기', m
 const qm = { ph: 'off', tt: '', all: {}, no: 0, d: null, pollT: 0, hudT: 0, busy: false, saving: false, tab: 'note', sel: null, flt: '', dismiss: {}, seen: null, stall: null, stallKey: '', hud: null, req: null, big: null, bigSel: null, loaded: false };
 const qmNick = () => (cleanNick(myNick) || '친구').slice(0, 12);
 const qmEmpty = () => ({ q: {}, a: {}, s: {} });
-function qmParse(v) { if (!v || typeof v !== 'object') return null; let d = null; try { d = JSON.parse(v.d || 'null'); } catch (e) { } if (!d || typeof d !== 'object') d = {}; d.q ||= {}; d.a ||= {}; d.s ||= {}; return { u: v.u, n: cleanNick(v.n || '') || '친구', d, at: v.at | 0 }; }
-const qmWho = (no) => { const R = qm.all[no]; return `${no}번 ${R?.n || ''}`.trim(); };
+function qmParse(v) { if (!v || typeof v !== 'object') return null; let d = null; try { d = JSON.parse(v.d || 'null'); } catch (e) { } if (!d || typeof d !== 'object') d = {}; d.q ||= {}; d.a ||= {}; d.s ||= {}; return { u: v.u, n: cleanNick(v.n || '') || '친구', d, at: (+v.at || 0) }; }
+const QM_TESTER = 99, qmStu = () => !isTeacher || qm.tester; /* 🧪 1108z43 선생님 테스터: 학생 화면으로 직접 해 보기 (99번 칸) */
+const qmWho = (no) => { if (+no === QM_TESTER) return '🧪 테스터(선생님)'; const R = qm.all[no]; return `${no}번 ${R?.n || ''}`.trim(); };
 const qmKeyOf = (no, k) => `${no}${k}`;
 const qmSplit = (key) => ({ no: parseInt(key, 10), k: key.slice(-1) });
 function qmNotes() { const L = []; for (const [no, R] of Object.entries(qm.all)) for (const k of ['y', 'r']) { const t = R.d.q?.[k]; if (t) L.push({ no: +no, k, t, n: R.n, u: R.u }); } return L.sort((a, b) => a.no - b.no || (a.k === 'y' ? -1 : 1)); }
-function qmAnswersTo(no, k) { const key = qmKeyOf(no, k), L = []; for (const [ano, R] of Object.entries(qm.all)) { const A = R.d.a?.[key]; if (A?.t) L.push({ ano: +ano, t: A.t, rq: A.rq | 0, n: R.n }); } return L; }
+function qmAnswersTo(no, k) { const key = qmKeyOf(no, k), L = []; for (const [ano, R] of Object.entries(qm.all)) { const A = R.d.a?.[key]; if (A?.t) L.push({ ano: +ano, t: A.t, rq: (+A.rq || 0), n: R.n }); } return L; }
 function qmSignOf(owner, ano, k) { return qm.all[owner]?.d.s?.[qmKeyOf(ano, k)] || null; }
 function qmStatus(owner, k, A) { // 내 답 하나의 상태
-  const s = qmSignOf(owner, qm.no, k), t = s ? s.at | 0 : 0;
-  if (s && t >= (A.rq | 0) && t >= (A.at | 0)) return s.v === 1 ? 'ok' : 'redo';
-  return (A.rq | 0) >= (A.at | 0) && A.rq ? 'wait' : 'none';
+  const s = qmSignOf(owner, qm.no, k), t = s ? (+s.at || 0) : 0;
+  if (s && t >= ((+A.rq || 0)) && t >= ((+A.at || 0))) return s.v === 1 ? 'ok' : 'redo';
+  return ((+A.rq || 0)) >= ((+A.at || 0)) && A.rq ? 'wait' : 'none';
 }
 const QM_ST = { ok: ['✅ 서명 받음', '#2E8B57'], redo: ['🤔 다시 생각해 보기', '#D8483A'], wait: ['⏳ 확인 기다리는 중', '#B8930A'], none: ['🚶 친구를 찾아가요', '#5A6A8A'] };
 function qmMyAnswers() { if (!qm.d) return []; return Object.entries(qm.d.a || {}).filter(([, A]) => A?.t).map(([key, A]) => { const { no, k } = qmSplit(key); return { key, owner: no, k, A, st: qmStatus(no, k, A) }; }).sort((a, b) => a.owner - b.owner); }
 function qmScore() { const L = qmMyAnswers().filter(x => x.st === 'ok'); return { n: L.length, red: L.filter(x => x.k === 'r').length }; }
 function qmPending() { // 내 질문에 답한 친구가 확인을 기다리는 것
   if (!qm.no || !qm.d) return []; const out = [];
-  for (const [ano, R] of Object.entries(qm.all)) { if (+ano === qm.no) continue; for (const k of ['y', 'r']) { const A = R.d.a?.[qmKeyOf(qm.no, k)]; if (!A?.t || !A.rq) continue; const s = qm.d.s?.[qmKeyOf(ano, k)]; if (s && (s.at | 0) >= (A.rq | 0)) continue; out.push({ ano: +ano, k, A, n: R.n }); } }
-  return out.sort((a, b) => (a.A.rq | 0) - (b.A.rq | 0));
+  for (const [ano, R] of Object.entries(qm.all)) { if (+ano === qm.no) continue; for (const k of ['y', 'r']) { const A = R.d.a?.[qmKeyOf(qm.no, k)]; if (!A?.t || !A.rq) continue; const s = qm.d.s?.[qmKeyOf(ano, k)]; if (s && ((+s.at || 0)) >= ((+A.rq || 0))) continue; out.push({ ano: +ano, k, A, n: R.n }); } }
+  return out.sort((a, b) => ((+a.A.rq || 0)) - ((+b.A.rq || 0)));
 }
 function qmDist(no) { const R = qm.all[no]; if (!R?.u) return null; const r = remotes.get(R.u); if (!r?.pos) return null; return Math.hypot(r.pos.x - player.pos.x, r.pos.z - player.pos.z); }
 async function qmSave() {
@@ -34384,8 +34388,8 @@ async function qmPoll() {
     const ph = ['make', 'market', 'end'].includes(cfg?.ph) ? cfg.ph : 'off', was = qm.ph; qm.tt = String(cfg?.tt || '').slice(0, 40);
     if (qm.no && qm.all[qm.no] && !qm.saving) all[qm.no] = qm.all[qm.no]; // 내 칸은 이 기기가 쓴 것이 맞아요
     qm.all = all; qm.ph = ph;
-    if (!qm.no) { try { const n = +localStorage.getItem(kwsNoKey()) | 0; if (n >= 1 && n <= QM_MAXNO && (!all[n] || all[n].u === backend.uid)) qm.no = n; } catch (e) { } }
-    if (qm.no && !qm.d) { const R = all[qm.no]; qm.d = R ? R.d : qmEmpty(); all[qm.no] = { u: backend.uid, n: qmNick(), d: qm.d, at: R?.at | 0 }; }
+    if (!qm.no && !isTeacher) { try { const n = +localStorage.getItem(kwsNoKey()) | 0; if (n >= 1 && n <= QM_MAXNO && (!all[n] || all[n].u === backend.uid)) qm.no = n; } catch (e) { } }
+    if (qm.no && !qm.d) { const R = all[qm.no]; qm.d = R ? R.d : qmEmpty(); all[qm.no] = { u: backend.uid, n: qmNick(), d: qm.d, at: (+R?.at || 0) }; }
     if (qm.loaded && was !== ph && !isTeacher) {
       if (ph === 'make') showBanner('✏️ 질문 장터: 질문 쪽지를 만들어요', '🔤 한글 마을 🛒 질문 장터 가판대에서 노란 쪽지 · 빨간 쪽지를 써요', 6000);
       if (ph === 'market') showBanner('🛒 질문 장터가 열렸어요!', '친구 질문에 답하고, 질문 만든 친구 캐릭터를 찾아가 ✍️ 서명을 받아요', 6000);
@@ -34396,7 +34400,7 @@ async function qmPoll() {
   } catch (e) { console.warn('qm', e); } finally { qm.busy = false; }
 }
 function qmNotice() { // 내 답의 서명 소식
-  if (isTeacher || !qm.no) return; const now = {}; for (const x of qmMyAnswers()) now[x.key] = x.st;
+  if (!qmStu() || !qm.no) return; const now = {}; for (const x of qmMyAnswers()) now[x.key] = x.st;
   if (qm.seen) for (const [key, st] of Object.entries(now)) { if (st === qm.seen[key]) continue; const { no, k } = qmSplit(key);
     if (st === 'ok') { toast(`✍️ ${qmWho(no)} 친구가 ${QM_KIND[k].n} 답에 서명해 줬어요!`, 'success'); playSfx('right'); }
     if (st === 'redo') { toast(`🤔 ${qmWho(no)} 친구가 "다시 생각해 볼래?" 했어요. 답을 고쳐서 다시 확인받아요`, 'warn'); playSfx('wrong'); } }
@@ -34416,7 +34420,7 @@ function qmBtn(txt, bg, fn) { const b = el2('button', 'btn', txt); b.style.cssTe
 function qmNoteEl(N, o = {}) { // 쪽지 모양
   const K = QM_KIND[N.k], c = el2('div', ''); c.style.cssText = `background:${K.c};border-radius:4px 4px 14px 4px;padding:10px 10px 8px;box-shadow:0 3px 0 rgba(0,0,0,.18);text-align:left;position:relative;min-height:${o.min || 96}px;display:flex;flex-direction:column;gap:6px;color:#3B2F2A;${o.click ? 'cursor:pointer' : ''}`;
   const t = el2('div', '', N.t); t.style.cssText = `font-size:${o.fs || 16}px;font-weight:700;line-height:1.45;flex:1;word-break:keep-all;overflow-wrap:anywhere`; c.append(t);
-  const f = el2('div', '', o.foot ?? `${N.no}번 ${N.n || ''}`); f.style.cssText = 'font-size:12px;opacity:.75;text-align:right'; c.append(f);
+  const f = el2('div', '', o.foot ?? qmWho(N.no)); f.style.cssText = 'font-size:12px;opacity:.75;text-align:right'; c.append(f);
   if (o.tag) { const g = el2('span', '', o.tag); g.style.cssText = `position:absolute;top:-8px;left:8px;font-size:12px;background:${o.tagBg || '#fff'};color:${o.tagFg || '#3B2F2A'};border-radius:999px;padding:1px 8px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2)`; c.append(g); }
   if (o.click) c.onclick = o.click; return c;
 }
@@ -34430,11 +34434,12 @@ function qmMission(box) {
 }
 function qmFill(box) {
   box.textContent = '';
-  if (isTeacher) { qmTeacherFill(box); return; }
+  if (isTeacher && !qm.tester) { qmTeacherFill(box); return; }
   if (!backend) { box.append(el2('p', 'lp-big', '🔌 반 코드로 접속하면 열려요')); return; }
   if (!qm.loaded) { box.append(el2('p', 'lp-big', '🛒 장터를 불러오는 중…')); qmPoll(); return; }
   if (!qm.no) { qmPickNo(box); return; }
   const head = el2('div', ''); head.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:6px';
+  if (qm.tester) box.append(Object.assign(el2('div', ''), { style: 'display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;background:#E8F4FF;border-radius:12px;padding:6px;margin-bottom:6px' }), ); if (qm.tester) box.lastChild.append(el2('span', 'hint', '🧪 테스터로 학생 화면을 해 보는 중 (보상은 없어요)'), qmBtn('🧑‍🏫 선생님 화면으로', '#fff', () => { qm.tester = false; qm.no = 0; qm.d = null; refillLife(); }));
   head.append(Object.assign(el2('b', '', `${qmWho(qm.no)}`), { style: 'font-size:16px' }), Object.assign(el2('span', '', QM_PH[qm.ph]), { style: 'background:#3B2F2A;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px' })); box.append(head);
   if (qm.tt) box.append(Object.assign(el2('p', 'hint', `📖 읽은 글: 「${qm.tt}」 · 교과서를 옆에 펴 두어요`), { style: 'text-align:left' }));
   if (qm.ph === 'off') { qmIntro(box); box.append(el2('p', 'lp-big', '⏳ 선생님이 장터를 열면 시작해요')); return; }
@@ -34539,7 +34544,7 @@ function qmCheckTab(box) {
 }
 function qmCheckCard(x, compact) {
   const K = QM_KIND[x.k], c = el2('div', ''); c.style.cssText = `background:#fff;border:3px solid ${K.c};border-radius:16px;padding:12px;margin:8px 0;text-align:left;color:#3B2F2A`;
-  c.append(Object.assign(el2('div', '', `✍️ ${x.ano}번 ${x.n} 친구가 내 ${K.n}에 답했어요`), { style: 'font-weight:700;font-size:16px' }), Object.assign(el2('p', '', `❓ ${qm.d.q?.[x.k] || ''}`), { style: 'margin:6px 0 2px;line-height:1.5' }), Object.assign(el2('p', '', `✏️ ${x.A.t}`), { style: `margin:4px 0 8px;line-height:1.55;font-size:${compact ? 18 : 17}px;font-weight:700;background:${K.c}44;border-radius:10px;padding:8px` }));
+  c.append(Object.assign(el2('div', '', `✍️ ${qmWho(x.ano)} 친구가 내 ${K.n}에 답했어요`), { style: 'font-weight:700;font-size:16px' }), Object.assign(el2('p', '', `❓ ${qm.d.q?.[x.k] || ''}`), { style: 'margin:6px 0 2px;line-height:1.5' }), Object.assign(el2('p', '', `✏️ ${x.A.t}`), { style: `margin:4px 0 8px;line-height:1.55;font-size:${compact ? 18 : 17}px;font-weight:700;background:${K.c}44;border-radius:10px;padding:8px` }));
   const row = el2('div', ''); row.style.cssText = 'display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap';
   row.append(qmBtn('🤔 다시 생각해 볼래?', '#fff', () => qmSign(x, 2)), qmBtn('✍️ 서명해 주기', '#BDE8B0', () => qmSign(x, 1)));
   if (compact) row.prepend(qmBtn('나중에', '#fff', () => { qm.dismiss[qmKeyOf(x.ano, x.k)] = x.A.rq; qmReqTick(); }));
@@ -34547,11 +34552,11 @@ function qmCheckCard(x, compact) {
 }
 async function qmSign(x, v) {
   qm.d.s[qmKeyOf(x.ano, x.k)] = { v, at: backend.now() };
-  if (await qmSave()) { toast(v === 1 ? `✍️ ${x.ano}번 ${x.n}에게 서명해 줬어요` : `🤔 ${x.ano}번 ${x.n}에게 다시 생각해 보자고 했어요`, v === 1 ? 'success' : 'info'); playSfx(v === 1 ? 'right' : 'wrong'); }
+  if (await qmSave()) { toast(v === 1 ? `✍️ ${qmWho(x.ano)}에게 서명해 줬어요` : `🤔 ${qmWho(x.ano)}에게 다시 생각해 보자고 했어요`, v === 1 ? 'success' : 'info'); playSfx(v === 1 ? 'right' : 'wrong'); }
   qmReqTick(); refillLifeSoft();
 }
 function qmReqTick() { // 친구가 확인을 부탁하면 어디에 있든 화면에 떠요
-  if (isTeacher || !qm.no || qm.ph !== 'market') { if (qm.req) qm.req.classList.add('hidden'); return; }
+  if (!qmStu() || !qm.no || qm.ph !== 'market') { if (qm.req) qm.req.classList.add('hidden'); return; }
   const P = qmPending().filter(x => qm.dismiss[qmKeyOf(x.ano, x.k)] !== x.A.rq), el = qm.req || (qm.req = Object.assign(document.createElement('div'), { id: 'qmReq' }));
   if (!el.parentNode) { el.style.cssText = 'position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;width:min(440px,92vw);background:#FFF8E7;border:2px solid #3B2F2A;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:10px 12px;max-height:70vh;overflow:auto'; document.body.append(el); }
   if (!P.length || qmLifeOn()) { el.classList.add('hidden'); el.dataset.k = ''; return; }
@@ -34572,17 +34577,19 @@ function qmTeacherFill(box) {
   for (const [k, n] of Object.entries(QM_PH)) r.append(qmBtn(n, qm.ph === k ? '#FFD23C' : '#fff', () => qmSetCfg({ ph: k }))); box.append(r);
   const tr = el2('div', ''); tr.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center'; const ti = el2('input', ''); ti.placeholder = '읽은 글 제목 (예: 녹색 화폐)'; ti.value = qm.tt; ti.maxLength = 40; ti.style.cssText = 'font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #D8CFC0;flex:1;min-width:160px';
   tr.append(ti, qmBtn('저장', '#fff', () => qmSetCfg({ tt: ti.value.trim() })), qmBtn('📺 장터 크게 보기', '#FFD23C', () => qmBigOpen())); box.append(tr);
+  { const r2 = el2('div', ''); r2.style.cssText = 'display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px;background:#E8F4FF;border-radius:12px;padding:8px'; r2.append(el2('span', 'hint', '🧪 학생 기기와 함께 서명 주고받기를 시험해 봐요 (99번 칸 · 끝나면 지워요)'), qmBtn('🧪 학생처럼 해 보기', '#fff', () => { qm.tester = true; qm.no = QM_TESTER; qm.d = qm.all[QM_TESTER]?.d || qmEmpty(); qm.all[QM_TESTER] ||= { u: backend.uid, n: qmNick(), d: qm.d, at: 0 }; qm.seen = null; qm.tab = 'note'; refillLife(); }));
+    if (qm.all[QM_TESTER]) r2.append(qmBtn('🗑️ 테스터 기록 지우기', '#fff', async () => { await backend.kwsSet(QM_SID, String(QM_TESTER), null); delete qm.all[QM_TESTER]; for (const R of Object.values(qm.all)) void R; toast('🧪 테스터 칸을 지웠어요 (학생들이 테스터에게 쓴 답은 학생 칸에 남아요)', 'info'); refillLife(); })); box.append(r2); }
   const rows = Object.entries(qm.all).sort((a, b) => a[0] - b[0]);
   box.append(el2('h3', 'lp-sec', `👥 학생별 (${rows.length}명)`));
   const wrap = el2('div', ''); wrap.style.cssText = 'overflow-x:auto'; const t = el2('table', ''); t.style.cssText = 'width:100%;border-collapse:collapse;font-size:14px';
   t.innerHTML = '<tr style="background:#3B2F2A;color:#fff"><th style="padding:5px">번호</th><th>🟨</th><th>🟥</th><th>쓴 답</th><th>✍️ 받은 서명</th><th>📬 확인 대기</th></tr>';
-  for (const [no, R] of rows) { const ans = Object.entries(R.d.a || {}).filter(([, A]) => A?.t), ok = ans.filter(([key, A]) => { const { no: o, k } = qmSplit(key), s = qm.all[o]?.d.s?.[qmKeyOf(no, k)]; return s?.v === 1 && (s.at | 0) >= (A.rq | 0) && (s.at | 0) >= (A.at | 0); }).length;
-    let wait = 0; for (const [ano, R2] of Object.entries(qm.all)) for (const k of ['y', 'r']) { const A = R2.d.a?.[qmKeyOf(no, k)]; if (A?.rq) { const s = R.d.s?.[qmKeyOf(ano, k)]; if (!s || (s.at | 0) < A.rq) wait++; } }
-    const tr2 = document.createElement('tr'); tr2.style.borderBottom = '1px solid #E5DCC8'; for (const v of [`${no} ${R.n}`, R.d.q?.y ? '✅' : '–', R.d.q?.r ? '✅' : '–', ans.length, `${ok}${ok >= QM_GOAL ? ' 🏆' : ok >= QM_BASE ? ' 🎉' : ''}`, wait || '']) { const td = document.createElement('td'); td.textContent = v; td.style.cssText = 'padding:5px;text-align:center'; tr2.append(td); } t.append(tr2); }
+  for (const [no, R] of rows) { const ans = Object.entries(R.d.a || {}).filter(([, A]) => A?.t), ok = ans.filter(([key, A]) => { const { no: o, k } = qmSplit(key), s = qm.all[o]?.d.s?.[qmKeyOf(no, k)]; return s?.v === 1 && ((+s.at || 0)) >= ((+A.rq || 0)) && ((+s.at || 0)) >= ((+A.at || 0)); }).length;
+    let wait = 0; for (const [ano, R2] of Object.entries(qm.all)) for (const k of ['y', 'r']) { const A = R2.d.a?.[qmKeyOf(no, k)]; if (A?.rq) { const s = R.d.s?.[qmKeyOf(ano, k)]; if (!s || ((+s.at || 0)) < A.rq) wait++; } }
+    const tr2 = document.createElement('tr'); tr2.style.borderBottom = '1px solid #E5DCC8'; for (const v of [+no === QM_TESTER ? '🧪 테스터' : `${no} ${R.n}`, R.d.q?.y ? '✅' : '–', R.d.q?.r ? '✅' : '–', ans.length, `${ok}${ok >= QM_GOAL ? ' 🏆' : ok >= QM_BASE ? ' 🎉' : ''}`, wait || '']) { const td = document.createElement('td'); td.textContent = v; td.style.cssText = 'padding:5px;text-align:center'; tr2.append(td); } t.append(tr2); }
   wrap.append(t); box.append(wrap);
   box.append(el2('h3', 'lp-sec', '🗂️ 쪽지와 답'));
   for (const N of qmNotes()) { const L = qmAnswersTo(N.no, N.k), d = el2('details', ''); d.style.cssText = `background:${QM_KIND[N.k].c}55;border-radius:10px;padding:6px 10px;margin:5px 0;text-align:left`;
-    const s = el2('summary', '', `${N.k === 'y' ? '🟨' : '🟥'} ${N.no}번 ${N.n}: ${N.t} (답 ${L.length})`); s.style.cssText = 'cursor:pointer;line-height:1.5'; d.append(s);
+    const s = el2('summary', '', `${N.k === 'y' ? '🟨' : '🟥'} ${qmWho(N.no)}: ${N.t} (답 ${L.length})`); s.style.cssText = 'cursor:pointer;line-height:1.5'; d.append(s);
     for (const a of L) { const sg = qmSignOf(N.no, a.ano, N.k); d.append(Object.assign(el2('p', '', `${sg?.v === 1 ? '✍️' : sg?.v === 2 ? '🤔' : a.rq ? '⏳' : '·'} ${a.ano}번 ${a.n}: ${a.t}`), { style: 'margin:4px 0 4px 12px;line-height:1.5' })); }
     box.append(d); }
   const del = qmBtn('🗑️ 질문 장터 기록 모두 지우기', '#fff', async () => { if (!del.dataset.ok) { del.dataset.ok = '1'; del.textContent = '⚠️ 정말 지울까요? 한 번 더 누르면 지워져요'; del.style.background = '#F6C9C0'; return; }
@@ -34622,7 +34629,7 @@ function qmStallPaint() {
   qm.stall.notes.forEach((m, i) => { const N = L[i]; m.visible = !!N; if (N) { m.material.color.set(QM_KIND[N.k].c); m.material.emissive?.set(QM_KIND[N.k].c); m.updateMatrix(); m.updateMatrixWorld(true); } });
 }
 function qmHudTick() { // 서명 받으러 갈 친구 안내 (장터가 열렸을 때)
-  let el = qm.hud; const want = !isTeacher && qm.ph === 'market' && qm.no && qm.d && !qmLifeOn() && !(qm.req && !qm.req.classList.contains('hidden'));
+  let el = qm.hud; const want = qmStu() && qm.ph === 'market' && qm.no && qm.d && !qmLifeOn() && !(qm.req && !qm.req.classList.contains('hidden'));
   const L = want ? qmMyAnswers().filter(x => x.st === 'none' || x.st === 'wait') : [];
   if (!L.length) { if (el) el.classList.add('hidden'); return; }
   if (!el) { el = qm.hud = document.createElement('div'); el.id = 'qmHud'; el.style.cssText = 'position:fixed;left:50%;top:calc(112px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;background:rgba(255,248,231,.96);border:2px solid #3B2F2A;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 4px 12px rgba(0,0,0,.25);font-size:15px;font-weight:700;color:#3B2F2A;max-width:94vw'; document.body.append(el); }
@@ -34632,6 +34639,12 @@ function qmHudTick() { // 서명 받으러 갈 친구 안내 (장터가 열렸�
   if (!best) { el.append(el2('span', '', `⏳ 친구 서명을 기다리는 답 ${waitN}개`)); return; }
   el.append(el2('span', '', best.d <= QM_NEAR ? `👋 ${qmWho(best.owner)} 옆이에요!` : `✍️ 서명 받으러 가기: ${qmWho(best.owner)} · ${Math.round(best.d)}m`));
   if (best.d <= QM_NEAR) { const b = qmBtn('🙋 확인 요청', '#FFD23C', () => qmRequest(best.key)); b.style.fontSize = '15px'; b.style.padding = '5px 12px'; el.append(b); }
+}
+async function tpGoTo(d) { // 🚀 1108z43 선생님: 포털 없이 마을로 바로
+  if (!joined || hv.travel) return; closeModals(); try { if (portalHere() === 'ev' && d !== 'ev') stopEvGame(); } catch (e) { }
+  if (d === 'mk') return mkGo(); if (d === 'ap') return apGo(); if (d === 'spg') return spgGo(); if (d === 'ct') return ctGo();
+  if (d === 'qm') { if (!kvRegion()) await travelTo('kv', true); player.pos.x = KV_ST.qm.x; player.pos.z = KV_ST.qm.z + 5; player.vy = 0; setTimeout(() => qmOpen(), 400); return; }
+  if (d === 'home') return travelTo('home', true); return travelTo(d, true);
 }
 function qmTick() {
   if (!joined || !backend) return; const t = performance.now(), active = qm.ph === 'make' || qm.ph === 'market', big = qm.big && !qm.big.classList.contains('hidden');
@@ -35997,7 +36010,7 @@ function openSecSetup() { /* 🔒 1105k 내 비밀 숫자 만들기: 닉네임�
     go.onclick = async () => { const x = a.value.replace(/\D/g, ''), y = b2.value.replace(/\D/g, ''); if (x.length !== 4) { msg.textContent = '숫자 4자리로 적어요'; return; } if (x !== y) { msg.textContent = '두 번 적은 숫자가 달라요'; return; } if (/^(\d)\1{3}$|^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)$/.test(x)) { msg.textContent = '너무 쉬운 숫자예요 (1111, 1234 같은 건 안 돼요)'; return; }
       go.disabled = true; msg.textContent = '만드는 중…'; const r = await backend.secSet(x); go.disabled = false; if (!r.ok) { secNag.fail++; if (secNag.fail >= 2) secNag.on = false; msg.textContent = `⚠️ 만들지 못했어요 (${r.err || '다시 해 봐요'})${secNag.fail >= 2 ? ' · 선생님께 말씀드려요. 오늘은 그냥 놀아도 돼요' : ''}`; return; }
       secNag.on = false; playSfx('fanfare'); toast('🔒 비밀 숫자를 만들었어요! 다른 기기에서 들어올 때 필요해요. 잊어버리면 선생님께 물어봐요', 'success'); closeLife(); };
-    const r = el2('div', 'row-center'); r.append(go); box.append(a, b2, msg, r, el2('p', 'hint', '💡 친구에게 알려 주지 않아요. 잊어버리면 선생님이 찾아 줄 수 있어요.')); setTimeout(() => a.focus(), 60); }); } $('tpAtlOut')?.addEventListener('click', async () => { if (await confirmAction({ title: '🚪 모두 나오게 할까요?', body: '아틀란티스 탐사 중인 학생들이 모두 입구로 돌아가요. 관문 기록은 저장돼 있어요.', okText: '모두 나오기' })) adminDo({ atlx: Date.now() }, '🚪 모두 입구로 돌아가요'); }); $('tpKvPoem')?.addEventListener('click', () => { closeModals(); kvPoem(); }); $('tpKvGo')?.addEventListener('click', () => { closeModals(); travelTo('kv', true); }); $('tpQm')?.addEventListener('click', () => { closeModals(); qmOpen(); }); $('tpQmBig')?.addEventListener('click', () => qmBigOpen()); /* 🛒 1108z42 */ $('tpKvDet')?.addEventListener('click', () => { closeModals(); kvDetOpen(); }); // 🔤 1101i
+    const r = el2('div', 'row-center'); r.append(go); box.append(a, b2, msg, r, el2('p', 'hint', '💡 친구에게 알려 주지 않아요. 잊어버리면 선생님이 찾아 줄 수 있어요.')); setTimeout(() => a.focus(), 60); }); } $('tpAtlOut')?.addEventListener('click', async () => { if (await confirmAction({ title: '🚪 모두 나오게 할까요?', body: '아틀란티스 탐사 중인 학생들이 모두 입구로 돌아가요. 관문 기록은 저장돼 있어요.', okText: '모두 나오기' })) adminDo({ atlx: Date.now() }, '🚪 모두 입구로 돌아가요'); }); $('tpKvPoem')?.addEventListener('click', () => { closeModals(); kvPoem(); }); $('tpKvGo')?.addEventListener('click', () => { closeModals(); travelTo('kv', true); }); $('tpQm')?.addEventListener('click', () => { closeModals(); qmOpen(); }); $('tpGo')?.addEventListener('click', (e) => { const d = e.target.closest('[data-tpgo]')?.dataset.tpgo; if (d) tpGoTo(d); }); /* 🚀 1108z43 */ $('tpQmBig')?.addEventListener('click', () => qmBigOpen()); /* 🛒 1108z42 */ $('tpKvDet')?.addEventListener('click', () => { closeModals(); kvDetOpen(); }); // 🔤 1101i
 makeBugThumbs(); buildLife(); buildHanok(); initLifeUI(); initEmotes(); initControlUI(); initMapUI(); initGuide(); initSound(); initQuizUI(); initRoleUI(); initPin(); initUidCopy(); initKiteUI(); initHvAdmin(); initMuralUI(); buildMuralGallery(); buildMathVillage(); initMineUI(); initThxUI(); buildInteriors(); buildGreenhouse(); registerSolids(gh.group, 'rooms'); setupDoors(); initGarden2(); initArtUI(); initGymUI(); initRoomAdmin(); initHideUI(); initBBUI(); initBmUI(); initTpTabs(); buildEnglishVillage(); initEvUI(); buildPortal(); buildPetGyms(); buildHistMuseum(); renderTeachLookUI(); buildClassroom(); initMeetUI(); buildArena(); initCtfUI(); buildHistRoad(); initHistAdmin(); buildSiegeField(); initSiegeUI(); /* 🗑️ 1106n 역할 체험장 지움 */ initTrainUI(); buildFundWorld(); initEconUI(); initHomeUI();
 buildEnv(); applyEnv(true);
 $('tpSeason').onchange = (e) => { envView.season = e.target.value; applyEnv(true); };
