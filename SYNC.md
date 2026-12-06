@@ -3400,3 +3400,6 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - state/alb {on, i 0~6, at} 선생님만 → albShow가 모든 기기에 큰 장(albSlide 7장: 표지 · 독서(bkt · 독서 나무 단계) · 우리 반 키운 힘(rep 레벨 합 · 완료한 날) · 감사 게시판(thx ok 수 · 3개 무작위) · 함께 만든 것(xmt · tcap) · 친구들(명단) · 마무리). 개인 순위 없음. 선생님 화면에 ◀ ▶ · 닫기.
 - 📊 openRepT · repRows(이름으로 기기 합침) · repCsv(BOM UTF-8 CSV): 과목 Lv · 점수 · 부기 책/독후/최고 연속 · 접속한 날 · 할 일 완료 · 감사 글 수/내용 · 트리 조각 · 타임캡슐 5칸 · 요약 갱신일. 관리화면 🎓 칸(tpAlb · tpRep).
 - 규칙 변경 있음: state/rep · state/alb.
+
+## §446 1108z40 🎈 주말 놀이 자유
+- dqLocked: bkWk(dayNum())가 아니면(토·일) false · 📋 버튼 「🔒놀이」와 「🔓 놀이가 열렸어요」 문구도 평일만 · 🎛️ dqg 설명 바꿈. 규칙 변경 없음.

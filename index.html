@@ -20350,6 +20350,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z40', d: '12월 6일', items: ['🎈 토·일요일에는 오늘의 할 일을 안 끝내도 놀이가 모두 열려요 (평일에는 할 일 먼저!)'] },
   { id: '1108z39', d: '12월 6일', items: ['🎓 우리 반 1년 앨범: 방학식에 선생님이 띄우면 모두의 화면에 우리 반 독서 · 키운 힘 · 감사 게시판 · 함께 만든 것 · 친구들이 크게 나와요'] },
   { id: '1108z38', d: '12월 6일', items: ['🔁 이어달리기 구간에 「두 바퀴」가 생기고 제한 시간을 15분까지 늘렸어요 (기본: 한 바퀴 · 10분) · 개인 달리기도 10분까지', '🚪 우리 마을 북쪽(뒷산) · 동쪽(바닷가) · 남쪽(우리 집 마을) 생울타리를 걷었어요! 이제 어디로든 걸어서 오가요', '🗑️ 위브리북 클로버가 없어졌어요 · 📚 국어력은 📗 부기 독서함에서 가장 많이 올라요 (📊 → ❓ 점수 얻는 방법)'] },
   { id: '1108z37', d: '12월 6일', items: ['🗑️ 광장 ⛄ 눈사람 만들기와 ⛄ 눈싸움(공방전 · AI 연습)이 없어졌어요', '🩹 바닥이 겹쳐 깜빡이던 곳(광장 판석 · 바닷가 모래 옆 잔디)을 고쳤어요', '🪧 영어 마을 레슨 번호판과 역사 마을 안내판이 포털에 겹치지 않게 옮겼어요', '⚡ 처음 화면 그림을 가볍게 바꿔 더 빨리 떠요'] },
@@ -29886,7 +29887,7 @@ const dqDone = (m) => Math.min(m.goal, m.cur() | 0) >= m.goal;
 const DQ_PLAY = /점프맵|놀이동산|바이킹|드롭|회전목마|관람차|배드민턴|수영|아쿠아|방탈출|보드게임|오목|끝말잇기|협동 타워|메이커|펫|캡슐|가게|구매소|교환소|페인트|조선소|⛵|나무 줍기|낚시|눈싸움|눈덩이|썰매|보물|망원경|야호|경치|짓기|탈것|레이스|얼음|살펴보기|스케이트|기부함/;
 const DQ_STUDYW = /영어|수학|역사|사회|국어|한글|독서|부기|클로버|퀴즈|광산|학당|서당|계산|박물관|과거시험|연표|훈련소|교실|Lesson/;
 const dqStudyHere = () => hvRegion() || mathRegion() || evRegion() || kvRegion() || classRegion() || siegeRegion() || trRegion() || spgRegion();
-function dqLocked() { if (!joined || isTeacher || !stateLoaded || evOff('dqg') || bag.dq?.d !== dayNum()) return false; return !dqList().filter(m => !m.bonus && !m.opt).every(m => bag.dq.done?.[m.id] || dqDone(m)); }
+function dqLocked() { if (!joined || isTeacher || !stateLoaded || evOff('dqg') || bag.dq?.d !== dayNum() || !bkWk(dayNum())) return false; /* 🎈 1108z40 토·일은 놀이 자유 */ return !dqList().filter(m => !m.bonus && !m.opt).every(m => bag.dq.done?.[m.id] || dqDone(m)); }
 function dqGate(t) { if (!dqLocked() || dqStudyHere()) return false; const s = (t || []).join(' '); return DQ_PLAY.test(s) && !DQ_STUDYW.test(s); }
 function dqGateMsg() { const n = dqList().filter(m => !m.bonus && !m.opt && !(bag.dq?.done?.[m.id] || dqDone(m))).length; toast(`🔒 오늘의 할 일 ${n}개를 먼저 끝내면 놀이가 열려요! (📖 독서 + 공부)`, 'warn'); playSfx('pick'); }
 function dqTick() {
@@ -29897,10 +29898,10 @@ function dqTick() {
   if (dqW.told !== today) { dqW.told = today; setTimeout(() => toast('📋 오늘의 할 일 3개 (📖 독서 꼭!) + 🎈 선택 놀이가 생겼어요! 왼쪽 📋 버튼을 눌러 봐요', 'info'), 4000); }
   const L = dqList(), base = L.filter(m => !m.bonus && !m.opt);
   for (const m of L) if (!bag.dq.done[m.id] && dqDone(m)) { bag.dq.done[m.id] = 1; bag.dqw.s = (bag.dqw.s | 0) + 1; earnShell(5, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('coin'); toast(`📋 ${m.icon} ${m.t} 완료! 🐚 +5 · ⭐ 이번 주 ${bag.dqw.s}개`, 'success'); }
-  if (!bag.dq.all && base.every(m => bag.dq.done[m.id])) { bag.dq.all = 1; bag.repDa = (bag.repDa | 0) + 1; /* 📊 1108z39 */ earnShell(15, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), RAINBOW, 50, 5, 3); showBanner('📋 오늘의 할 일 모두 완료!', `${evOff('dqg') ? '' : '🔓 놀이가 열렸어요! · '}🐚 +15 더 · 이번 주 ⭐ ${bag.dqw.s}개`, 5000); }
+  if (!bag.dq.all && base.every(m => bag.dq.done[m.id])) { bag.dq.all = 1; bag.repDa = (bag.repDa | 0) + 1; /* 📊 1108z39 */ earnShell(15, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), RAINBOW, 50, 5, 3); showBanner('📋 오늘의 할 일 모두 완료!', `${evOff('dqg') || !bkWk(dayNum()) ? '' : '🔓 놀이가 열렸어요! · '}🐚 +15 더 · 이번 주 ⭐ ${bag.dqw.s}개`, 5000); }
   for (const [n, sh] of [[10, 30], [15, 60]]) if ((bag.dqw.s | 0) >= n && !bag.dqw.got[n]) { bag.dqw.got[n] = 1; earnShell(sh, 'm'); saveBag(); renderCoinChip(); setTimeout(() => showBanner(`⭐ 이번 주 별 ${n}개!`, `주간 보상 🐚 +${sh} · 월요일에 새로 모아요`, 5000), 1500); }
   { const c = dqCode() + '|' + (bag.dqw.s | 0); if (c !== dqW.sent) { dqW.sent = c; elogW.dirty = true; } } // 바뀌면 15초 안에 선생님 현황판으로
-  const n = base.filter(m => bag.dq.done[m.id]).length, bon = L.find(m => m.bonus), lab = `📋 오늘의 할 일 ${n}/${base.length}${bon && !bag.dq.done.wrap ? ' +📝' : ''}${n < base.length && !evOff('dqg') ? ' · 🔒놀이' : ''}`;
+  const n = base.filter(m => bag.dq.done[m.id]).length, bon = L.find(m => m.bonus), lab = `📋 오늘의 할 일 ${n}/${base.length}${bon && !bag.dq.done.wrap ? ' +📝' : ''}${n < base.length && !evOff('dqg') && bkWk(dayNum()) ? ' · 🔒놀이' : ''}`;
   dqBtn(!(pb3.on || cart.on || sled.on || mrail.on), lab, n >= base.length && (!bon || bag.dq.done.wrap));
   if (!$('lifePanel').classList.contains('hidden') && $('lpTitle').textContent === '📋 오늘의 할 일') { const k = JSON.stringify([bag.dq, L.map(m => m.cur())]); if (k !== dqW.key) { dqW.key = k; refillLife(); } }
 }
@@ -32996,7 +32997,7 @@ function snwTick(dt) {
 }
 // ================= 🎛️ 1106j 이벤트 켜고 끄기 (state/evoff/{키} = true · 선생님만) =================
 const evOff = (k) => !!S.evoff?.[k];
-const EV_SW = [['dqg', '🔒 할 일 먼저 (놀이 잠금)', '켜짐: 학생이 꼭 할 일(📖 독서 + 공부 2개)을 끝내야 탈것 · 낚시 · 놀이동산 · 점프맵 같은 놀이가 열려요'], ['snow', '❄️ 눈 쌓인 마을', '겨울(시즌 2)에 지붕·길에 쌓이는 눈'], ['snw', '⛄ 눈사람 만들기', '광장 남쪽 눈 더미 · 눈사람 자리'], ['ice', '⛸️ 얼음 호수', '겨울 스케이트 · 🧊 얼음낚시'], ['mrc', '🏁 수학 레이싱', '레이싱 출발 문을 잠가요'], ['mysky', '🔒 조립 공방 하늘 부품 잠금', '켜짐: 땅 부품 10개를 열어야 날개·프로펠러·풍선을 열어요 · 꺼짐: 반 전체가 하늘 부품을 바로 써요']]; /* 🪽 1108z6 */
+const EV_SW = [['dqg', '🔒 할 일 먼저 (놀이 잠금)', '켜짐: 평일(월~금)에는 학생이 꼭 할 일(📖 독서 + 공부 2개)을 끝내야 탈것 · 낚시 · 놀이동산 · 점프맵 같은 놀이가 열려요 · 토·일은 언제나 열려요'], ['snow', '❄️ 눈 쌓인 마을', '겨울(시즌 2)에 지붕·길에 쌓이는 눈'], ['snw', '⛄ 눈사람 만들기', '광장 남쪽 눈 더미 · 눈사람 자리'], ['ice', '⛸️ 얼음 호수', '겨울 스케이트 · 🧊 얼음낚시'], ['mrc', '🏁 수학 레이싱', '레이싱 출발 문을 잠가요'], ['mysky', '🔒 조립 공방 하늘 부품 잠금', '켜짐: 땅 부품 10개를 열어야 날개·프로펠러·풍선을 열어요 · 꺼짐: 반 전체가 하늘 부품을 바로 써요']]; /* 🪽 1108z6 */
 const evW = { sig: '' };
 setInterval(() => { try { const box = $('tpEvOff'); if (!box || !isTeacher || $('teacherPanel').classList.contains('hidden')) return; const sig = JSON.stringify(S.evoff || {}); if (sig === evW.sig && box.childElementCount) return; evW.sig = sig; box.textContent = '';
   for (const [k, n, d] of EV_SW) { const off = evOff(k), b = el2('button', 'btn', `${off ? '⛔' : '✅'} ${n} · ${off ? '꺼짐' : '켜짐'}`); b.title = d; b.style.cssText = `font-size:15px;background:${off ? '#F3D6D6' : '#DDF3D2'}`;
