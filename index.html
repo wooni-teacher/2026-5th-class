@@ -4648,18 +4648,20 @@ const MOTS = [null,
   { k: 'vict', icon: '🕺', name: '승리 댄스', price: 400, d: 3, g: '🏆 승리·응원' }, { k: 'toss', icon: '🙌', name: '헹가래 점프', price: 300, d: 1.6, g: '🏆 승리·응원' }, { k: 'flag', icon: '🚩', name: '응원 깃발', price: 300, d: 2.6, g: '🏆 승리·응원' },
   { k: 'cart', icon: '🤸', name: '옆돌기', price: 500, d: 1.3, g: '😂 재미' }, { k: 'hand', icon: '🙃', name: '물구나무', price: 600, d: 2.6, g: '😂 재미' }, { k: 'peng', icon: '🐧', name: '펭귄 흉내', price: 200, d: 2.6, g: '😂 재미' }, { k: 'doze', icon: '😴', name: '꾸벅꾸벅 졸기', price: 150, d: 3.5, g: '😂 재미' }, { k: 'robo', icon: '🤖', name: '로봇 춤', price: 350, d: 3, g: '😂 재미' },
   { k: 'snow', icon: '⛄', name: '눈 굴리기', price: 300, d: 3, g: '❄️ 겨울', win: 1 }, { k: 'blow', icon: '🧤', name: '손 호호 불기', price: 200, d: 2.5, g: '❄️ 겨울', win: 1 }, { k: 'board', icon: '🏂', name: '스노보드 흉내', price: 400, d: 2.6, g: '❄️ 겨울', win: 1 },
+  { k: 'tbst', icon: '🏏', name: '타격 자세', d: 600, g: '⚾ 티볼', hide: 1 }, { k: 'tbsw', icon: '🏏', name: '배트 스윙', d: 0.9, g: '⚾ 티볼', hide: 1 }, /* ⚾ 1108z50 티볼 타석 몸짓 (가게에는 안 나와요) */
   { k: 'hi5', icon: '🙏', name: '하이파이브', price: 150, d: 1.6, g: '👫 둘이 함께', duo: 1 }, { k: 'spin', icon: '💞', name: '손잡고 빙글빙글', price: 300, d: 3, g: '👫 둘이 함께', duo: 1 },
 ];
 const MOT_I = Object.fromEntries(MOTS.map((m, i) => [m?.k, i]).filter(([k]) => k));
 let myMot = 0, motSeq = 0;
 const motWinOpen = () => isTeacher || (typeof SSNS !== 'undefined' && (dayNum() >= SSNS[1].from || ['s2', 'fin'].includes(S.ssnc)));
 const motOwn = (i) => isTeacher || !!bag.own?.['m' + i];
-function motEnd(a) { if (!a?.mot) return; for (const o of a.mot.objs) o.parent?.remove(o); a.mot = null; a.rig.position.x = 0; }
+function motEnd(a) { if (!a?.mot) return; for (const o of a.mot.objs) o.parent?.remove(o); a.mot = null; a.rig.position.x = 0; if (a.head) a.head.rotation.y = 0; }
 function playMot(a, k) {
   if (!a) return; motEnd(a); const i = MOT_I[k], M = MOTS[i]; if (!M) return; if (a.act) playAct(a, null);
   const m = a.mot = { k, t: 0, d: M.d, objs: [], fx: 0, orb: null }, o = { solid: false }, P = (par, fn) => { const g = new THREE.Group(); par.add(g); fn(g); m.objs.push(g); return g; };
   if (k === 'sing') P(a.armR, g => { box(g, 0.07, 0.24, 0.07, 0x2A2A30, 0, -0.62, 0.1, o); ball(g, 0.08, 0x8A8F99, 0, -0.48, 0.1, o); });
   if (k === 'flag') P(a.armR, g => { cyl(g, 0.025, 1.4, 0xC9A06A, 0, -1.1, 0.05, { solid: false, rx: Math.PI }); box(g, 0.04, 0.45, 0.65, [0xE2584A, 0x4A9AE8, 0xFFD23C][Math.floor(Math.random() * 3)], 0, -1.6, 0.4, o); });
+  if (k === 'tbst' || k === 'tbsw') P(a.armR, g => { ball(g, 0.06, 0x5A3A22, 0, -0.5, 0.1, o); cyl(g, 0.045, 0.5, 0x8A5A34, 0, -0.78, 0.1, o); cyl(g, 0.09, 0.75, 0xD9A55A, 0, -1.38, 0.1, o); ball(g, 0.09, 0xD9A55A, 0, -1.76, 0.1, o); }); /* 🏏 배트 */
   if (k === 'snow') m.ball = P(a.g, g => { ball(g, 1, 0xFAFCFF, 0, 0, 0, o); g.position.set(0, 0.3, 1.0); g.scale.setScalar(0.25); });
   if (k === 'board') P(a.g, g => { box(g, 0.5, 0.06, 1.7, 0x4A9AE8, 0, 0.06, 0, o); box(g, 0.52, 0.02, 0.4, 0xFFD23C, 0, 0.1, 0.5, o); });
   if (k === 'doze') m.objs.push(makeLabel(a.g, ['💤 Zzz'], 0.6, 0.6, 3.3, 0, { stroke: false, pad: 4, font: 60 }));
@@ -4687,6 +4689,8 @@ function motPose(a, dt, moving) {
     case 'snow': R.rotation.x = 0.6; arms(-1.3, 0.15, -1.3, -0.15); if (m.ball) { const s = 0.25 + u * 0.55; m.ball.scale.setScalar(s); m.ball.position.set(0, s, 1.0 + u * 0.3); } break;
     case 'blow': arms(-2.05, 0.4, -2.05, -0.4); a.head.rotation.x = 0.1; if (fxEvery(0.45)) burst(wp(0, 1.6, 0.7), [0xFFFFFF, 0xEAF4FF], 5, 0.8, 0.6, 0.5, -1); break;
     case 'board': R.rotation.y = Math.PI / 2; R.rotation.z = 0.15 * Math.sin(T * 2); R.position.y += 0.15; arms(0, -1.2, 0, 1.2); if (fxEvery(0.25)) burst(wp(0, 0.2, -0.8), [0xFFFFFF, 0xEAF4FF], 3, 1, 0.8); break;
+    case 'tbst': { const w = 0.04 * Math.sin(T * 3); R.rotation.y = 0.75 + w; arms(-2.5, 0.55, -2.75 + w, -0.15); a.head.rotation.y = -0.6; if (L) { L.rotation.x = -0.15; Rg.rotation.x = 0.15; } break; } /* 🏏 타격 자세: 배트를 어깨 위로 */
+    case 'tbsw': { const v = u < 0.12 ? 0 : easeOut(Math.min(1, (u - 0.12) / 0.38)); R.rotation.y = 0.85 - 2.4 * v; arms(-2.5 + 1.35 * v, 0.55 - 0.3 * v, -2.75 + 1.6 * v, -0.15 + 0.5 * v); a.head.rotation.y = -0.6 + 0.6 * v; if (L) { L.rotation.x = -0.2 * v; Rg.rotation.x = 0.3 * v; } break; } /* 🏏 휘두르기 → 끝까지 돌기 */
     case 'hi5': arms(0, 0, -2.9, 0.15); break;
     case 'spin': { arms(-1.5, 0, -1.5, 0); if (a === player.avatar) { if (!m.orb) for (const r of remotes.values()) if (r.a?.mot?.k === 'spin' && Math.hypot(r.pos.x - player.pos.x, r.pos.z - player.pos.z) < 2.8) { const c = player.pos.clone().add(r.pos).multiplyScalar(0.5); m.orb = { c, r: Math.max(0.6, Math.hypot(player.pos.x - c.x, player.pos.z - c.z)), a0: Math.atan2(player.pos.x - c.x, player.pos.z - c.z), t0: T }; break; }
         if (m.orb) { const an = m.orb.a0 + (T - m.orb.t0) * 3; player.pos.x = m.orb.c.x + Math.sin(an) * m.orb.r; player.pos.z = m.orb.c.z + Math.cos(an) * m.orb.r; player.heading = an + Math.PI; a.g.position.x = player.pos.x; a.g.position.z = player.pos.z; a.g.rotation.y = player.heading; if (fxEvery(0.3)) burst(m.orb.c.clone().setY(2), [0xFF8FB3, 0xFFFFFF], 4, 1.5, 1.2); } } break; }
@@ -13651,6 +13655,7 @@ function audioCtx() {
   return sfx.ctx;
 }
 function tone(f, dur, { type = 'triangle', vol = 1, to = null, at = 0 } = {}) {
+  if (!soundAllowed() || !audioCtx()) return; /* 🔇 1108z50 소리를 꺼 두면 sfx.ctx가 없어서 멈추던 것 (티볼 치기 · 큰북 등) */
   const c = sfx.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(sfx.vol * vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -16202,7 +16207,7 @@ function openWardrobe() {
       box.append(grid); }
     if (false) { /* 💃 1108z19 몸짓 가게 뺐어요 (산 몸짓은 조개로 돌려줘요) */ box.append(el2('h3', 'lp-sec', '💃 몸짓 (😊 몸짓 창에서 써요)'), el2('p', 'hint', '산 몸짓은 😊 버튼(Q)을 누르면 나와요 · 친구들 화면에도 보여요 · 👫 둘이 함께 몸짓은 친구 옆에서 둘 다 누르면 특별해져요'));
       let grp = '', grid = null;
-      MOTS.forEach((M, i) => { if (!M) return; if (M.g !== grp) { grp = M.g; box.append(el2('p', 'hint', M.g + (M.win ? (motWinOpen() ? '' : ' · ❄️ 시즌 2부터 팔아요') : ''))); grid = el2('div', 'lp-grid'); box.append(grid); }
+      MOTS.forEach((M, i) => { if (!M || M.hide) return; if (M.g !== grp) { grp = M.g; box.append(el2('p', 'hint', M.g + (M.win ? (motWinOpen() ? '' : ' · ❄️ 시즌 2부터 팔아요') : ''))); grid = el2('div', 'lp-grid'); box.append(grid); }
         const own = motOwn(i), lock = M.win && !motWinOpen(), card = el2('div', 'lp-card');
         card.append(el2('div', 'lp-icon', M.icon), el2('div', 'lp-name', M.name), el2('div', 'lp-sub', own ? '내 몸짓' : lock ? '❄️ 시즌 2부터' : `🐚 ${M.price}`));
         const b = el2('button', 'btn lp-btn', own ? '해 보기' : lock ? '🔒' : '사기'); b.disabled = !own && (lock || (bag.shell || 0) < M.price);
@@ -20373,6 +20378,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z50', d: '12월 7일', items: ['⚾ 소리를 꺼 둔 기기에서 티볼 「치기」를 눌러도 공이 안 날아가던 문제를 고쳤어요', '🏏 타석에 서면 배트를 어깨 위로 들고 자세를 잡고, 치면 몸을 돌려 크게 휘둘러요 (친구 화면에도 보여요)'] },
   { id: '1108z49', d: '12월 7일', items: ['⚾ 티볼 타석: 「치기」 버튼 말고도 화면을 톡 누르거나 스페이스바 · 엔터 · E로 칠 수 있어요', '🖥️ 넓은 화면에서도 점수판 · 방향 패드 · 치기 버튼이 가운데 쪽 가까이 보여요'] },
   { id: '1108z48', d: '12월 7일', items: ['🧑‍🏫 티볼 경기에 선생님도 한 팀으로 참가할 수 있어요 (관리 화면 「선생님도 참가」 · 심판은 그대로 선생님 기기)'] },
   { id: '1108z47', d: '12월 7일', items: ['🎮 티볼 타석 화면이 야구 게임처럼 바뀌었어요! 포수 뒤에서 보는 화면 · 왼쪽 위 점수판(점수 · 회 · 타순 · 주자) · 오른쪽 아래 큰 「치기」 버튼', '🎯 하얀 고리가 줄어들어 빨간 원에 딱 맞을 때 치면 멀리 날아가요 (빠르면/늦으면 알려 줘요)', '↖↑↗ 왼쪽 아래 패드로 치는 방향(3루 쪽 · 가운데 · 1루 쪽)을 골라요', '📹 친 뒤에는 화면이 공을 따라가요 · 연습은 「✖ 그만」을 누를 때까지 이어서 쳐요'] },
@@ -35613,8 +35619,9 @@ function tbSwingOpen(mode, sq) {
   if (tbW.sw) return; tbSwingUI(); tbUIShow(true); tbW.ui.x.style.display = mode === 'pr' ? '' : 'none';
   tbW.sw = { mode, sq, t0: performance.now(), per: 1.05 + Math.random() * 0.2, rr: 0 }; tbW.look = null; tbW.aim ||= 0; tbAimDraw();
   if (mode === 'pr') { player.pos.set(TB_BOX[0], TB.y + 0.05, TB_BOX[1]); player.vy = 0; player.heading = TB_BOX[2]; player.avatar.g.rotation.y = TB_BOX[2]; }
+  try { playMot(player.avatar, 'tbst'); } catch (e) { console.warn('tbst', e); } /* 🏏 1108z50 배트 들고 타격 자세 */
 }
-function tbSwingClose() { tbW.sw = null; tbUIShow(false); }
+function tbSwingClose() { tbW.sw = null; tbUIShow(false); if (player.avatar?.mot?.k === 'tbst') motEnd(player.avatar); }
 function tbSwingTick() { // 고리가 줄어들어요 (1.05~1.25초) → 0.35초 쉬고 다시
   const W = tbW.sw, U = tbW.ui; if (!W || !U) return; const t = (performance.now() - W.t0) / 1000, cyc = W.per + 0.35, ph = (t % cyc) / W.per, R0 = 115;
   W.rr = ph <= 1 ? R0 * (1 - ph) : -1;
@@ -35628,10 +35635,12 @@ function tbSwingHit() {
   const W = tbW.sw; if (!W) return; const err = W.rr < 0 ? -40 : W.rr - TB_BR, q = clamp(1 - Math.abs(err) / 55, 0, 1), r = Math.random;
   const v = 11 + 10.5 * Math.pow(q, 1.8) + r() * 1.0, a = q > 0.86 ? 22 + r() * 16 : q > 0.55 ? 11 + r() * 15 : 2 + r() * 11, d = (tbW.aim || 0) + Math.sign(err || 1) * (1 - q) * 0.75 + (r() - 0.5) * 0.12;
   const h = { v: +v.toFixed(2), a: +a.toFixed(1), d: +clamp(d, -1.5, 1.5).toFixed(3) }; tbSwingClose(); tbW.camUntil = performance.now() + 5200; tbW.look = null;
-  playAct(player.avatar, 'slash'); tone(1300, 0.05, { type: 'square', vol: 0.7 }); tone(420, 0.12, { type: 'triangle', vol: 0.8, at: 0.02 });
+  // 공부터 먼저 보내요 (소리 · 몸짓에서 문제가 생겨도 공은 날아가게 · 1108z50)
+  if (W.mode === 'pr') { tbW.pr = { h: { ...h, t0: backend.now() + 380 }, done: false }; bag.tbSw = (bag.tbSw | 0) + 1; }
+  else backend.tbPut?.('tbs', { sq: W.sq, ...h, at: backend.now() }).then(r2 => { if (!r2?.ok) toast('⚠️ 스윙을 보내지 못했어요. 선생님께 규칙(database.rules.json) 게시를 부탁해요', 'warn'); });
+  try { playMot(player.avatar, 'tbsw'); } catch (e) { console.warn('tbsw', e); }
+  setTimeout(() => { try { tone(1300, 0.05, { type: 'square', vol: 0.7 }); tone(420, 0.12, { type: 'triangle', vol: 0.8, at: 0.02 }); } catch (e) { } }, 330); // 배트가 공에 닿을 때 딱!
   toast(q > 0.89 ? '💥 딱 맞았어요!' : err > 0 ? '⏩ 조금 빨랐어요' : '⏪ 조금 늦었어요', q > 0.89 ? 'success' : 'info');
-  if (W.mode === 'pr') { tbW.pr = { h: { ...h, t0: backend.now() + 120 }, done: false }; bag.tbSw = (bag.tbSw | 0) + 1; return; }
-  backend.tbPut?.('tbs', { sq: W.sq, ...h, at: backend.now() }).then(r2 => { if (!r2?.ok) toast('⚠️ 스윙을 보내지 못했어요. 선생님께 규칙(database.rules.json) 게시를 부탁해요', 'warn'); });
 }
 function tbSbDraw() { // 왼쪽 위 점수판
   const U = tbW.ui; if (!U || U.sb.style.display === 'none') return; const G = S.tb?.on ? S.tb : null; let html;

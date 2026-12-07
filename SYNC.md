@@ -3464,3 +3464,8 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 선생님 화면 녹화에서 가운데(공 · 고리 · 안내)만 보이고 구석 UI(점수판 · 패드 · 치기 · ✖)가 잘린 채 「공이 안 날아가요」 → 치기 방법을 늘림.
 - tbSwingUI: 캡처 단계 pointerdown(장면 canvas · 존 · 고리 · 공 원) → tbSwingHit · keydown Space/Enter/E → tbSwingHit (점프 · 다른 E 동작 막음).
 - 구석 UI 위치를 max(여백, calc(50vw − 560~600px))로 → 아주 넓은 화면에서도 가운데에서 너무 멀지 않게. 규칙 변경 없음.
+
+## §457 1108z50 ⚾ 치기 안 되던 원인 · 🏏 배트 스윙 몸짓
+- 원인: tone()이 sfx.ctx를 바로 써서, 소리를 꺼 둔 기기(sfx.ctx 없음)에서는 tbSwingHit 중간에 오류 → 타석 화면만 닫히고 공이 안 날아감. tone() 첫 줄에 soundAllowed() · audioCtx() 확인 추가 (큰북 · 피아노 등 tone 쓰는 곳 모두 고쳐져요).
+- tbSwingHit 순서: 공(연습 tbW.pr / 경기 tbs)을 먼저 보내고, 몸짓 · 소리는 try로 감쌈. 연습 공은 스윙 몸짓에 맞춰 0.38초 뒤 출발, 딱 소리는 0.33초 뒤.
+- 몸짓: MOTS에 tbst(타격 자세, 오른손 배트 · 어깨 위로) · tbsw(0.9초 휘두르기 → 끝까지 돌기) 추가, hide 1이라 몸짓 가게에는 안 나와요. 친구 화면에도 mot 번호로 보여요. tbSwingOpen → tbst · tbSwingClose → 자세 풀기 · 치기 → tbsw. motEnd에서 고개 방향 되돌림. 규칙 변경 없음.
