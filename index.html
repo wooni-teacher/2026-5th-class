@@ -20373,6 +20373,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z48', d: '12월 7일', items: ['🧑‍🏫 티볼 경기에 선생님도 한 팀으로 참가할 수 있어요 (관리 화면 「선생님도 참가」 · 심판은 그대로 선생님 기기)'] },
   { id: '1108z47', d: '12월 7일', items: ['🎮 티볼 타석 화면이 야구 게임처럼 바뀌었어요! 포수 뒤에서 보는 화면 · 왼쪽 위 점수판(점수 · 회 · 타순 · 주자) · 오른쪽 아래 큰 「치기」 버튼', '🎯 하얀 고리가 줄어들어 빨간 원에 딱 맞을 때 치면 멀리 날아가요 (빠르면/늦으면 알려 줘요)', '↖↑↗ 왼쪽 아래 패드로 치는 방향(3루 쪽 · 가운데 · 1루 쪽)을 골라요', '📹 친 뒤에는 화면이 공을 따라가요 · 연습은 「✖ 그만」을 누를 때까지 이어서 쳐요'] },
   { id: '1108z46', d: '12월 7일', items: ['⚾ 뒷산 서쪽을 깎아 큰 티볼 구장을 만들었어요! 오솔길 따라 올라가면 바로 보여요 (전광판 · 더그아웃 · 관중석 · 38m 펜스)', '🏏 평소에는 홈 옆 타석에서 「티볼 연습 타격」 · 검은 막대가 초록에 올 때 톡! · 내 최고 비거리를 기록해요', '🏟️ 선생님이 경기를 열면 두 팀으로 나눠 함께 경기해요: 전원 타격제 · 남은 주자는 다음 회에 그대로 · 안타는 1루씩 · 뜬공 잡으면 플라이 아웃 · 홈런은 야구처럼', '🧤 수비는 노란 원으로 달려가 「잡아!」 · 땅볼은 「줍고 1루로 던지기」', '🎁 보상: 🏏 티볼 배트(경기 1번) · ⛑️ 타자 헬멧(안타 3개) · ⚾ 티볼 유니폼(경기 3번) · 칭호 ⚾홈런왕 · 🧤철벽수비 · 🏏안타제조기'] },
   { id: '1108z45', d: '12월 6일', items: ['📋 오늘의 할 일에서 놀이 미션(💎 뒷산 보물 상자 찾기 · 🎰 캡슐뽑기 · 🐾 펫 돌보기 · 🚴 레일바이크 · 🔐 방탈출 · 🏊 수영)을 아예 뺐어요 · 이제 📖 독서 + 공부 2개만 해요 (선생님 반 전체 현황에서도 빠져요)'] },
@@ -35764,8 +35765,8 @@ const TB_RW = [['g', 1, 'z9', '🏏 티볼 배트'], ['h', 3, 'h25', '⛑️ 타
 setInterval(() => { try { if (!joined || !backend || !stateLoaded) return; const s = S.tbst?.[backend.uid]; if (!s) return; for (const [f, n, k, lab] of TB_RW) if ((s[f] | 0) >= n && !bag.own[k]) { bag.own[k] = 1; saveBag(); playSfx('fanfare'); showBanner(`🎁 ${lab}을(를) 받았어요!`, '👕 옷장에서 입어 봐요', 5000); } } catch (e) { } }, 2000);
 const tbTitles = (u) => { const s = S.tbst?.[u]; if (!s) return []; const out = []; if ((s.hr | 0) >= 3) out.push(['tbhr', '⚾홈런왕', '']); if ((s.c | 0) >= 5) out.push(['tbc', '🧤철벽수비', '']); if ((s.h | 0) >= 10) out.push(['tbh', '🏏안타제조기', '']); return out; };
 /* ---------- 선생님: 경기 열기 · 팀 나누기 · 진행 ---------- */
-const tbDraft = { T: null, n: 3, g1: 1 };
-function tbCands() { const L = []; for (const [u, r] of remotes) if (!r.target?.t) L.push([u, cleanNick(r.target?.n) || '친구']); if (!isTeacher && backend) L.push([backend.uid, cleanNick(myNick) || '나']); return L; }
+const tbDraft = { T: null, n: 3, g1: 1, me: 0 }; /* me 1 = 🧑‍🏫 선생님도 한 팀으로 참가 (심판도 그대로) */
+function tbCands() { const L = []; for (const [u, r] of remotes) if (!r.target?.t) L.push([u, cleanNick(r.target?.n) || '친구']); if (backend && (!isTeacher || tbDraft.me)) L.push([backend.uid, isTeacher ? '선생님' : cleanNick(myNick) || '나']); return L; }
 function tbSplit() { const L = tbCands().map(([u]) => u).sort(() => Math.random() - 0.5).sort((a, b) => (S.pelv?.[b] | 0) - (S.pelv?.[a] | 0)); tbDraft.T = {}; L.forEach((u, i) => { tbDraft.T[u] = [0, 1, 1, 0][i % 4]; }); } // 체육력 순서로 지그재그
 function openTbT() {
   if (!isTeacher) return; if (!tbDraft.T) tbSplit();
@@ -35778,7 +35779,7 @@ function openTbT() {
     const C2 = tbCands(); for (const [u] of C2) if (tbDraft.T[u] == null) tbDraft.T[u] = Object.values(tbDraft.T).filter(v => v === 0).length <= Object.values(tbDraft.T).filter(v => v === 1).length ? 0 : 1;
     for (const t of [0, 1]) { const m = C2.filter(([u]) => tbDraft.T[u] === t); box.append(el2('p', '', `${TB_TEAM[t].n} ${m.length}명 (이름을 누르면 팀이 바뀌어요)`)); row(...m.map(([u, n]) => btn(n, () => { tbDraft.T[u] = 1 - t; }, t ? '#F7D0CB' : '#CFE3F7'))); }
     if (!C2.length) box.append(el2('p', 'hint', '지금 접속한 학생이 없어요.'));
-    row(btn('🎲 다시 나누기 (체육력 고르게)', () => tbSplit()), ...[2, 3, 4].map(n => btn(`${n}회${tbDraft.n === n ? ' ✔' : ''}`, () => { tbDraft.n = n; }, tbDraft.n === n ? '#FFD23C' : '#eee')), btn(`땅볼 1루 아웃 ${tbDraft.g1 ? '켬 ✔' : '끔'}`, () => { tbDraft.g1 = tbDraft.g1 ? 0 : 1; }, '#eee'));
+    row(btn('🎲 다시 나누기 (체육력 고르게)', () => tbSplit()), ...[2, 3, 4].map(n => btn(`${n}회${tbDraft.n === n ? ' ✔' : ''}`, () => { tbDraft.n = n; }, tbDraft.n === n ? '#FFD23C' : '#eee')), btn(`땅볼 1루 아웃 ${tbDraft.g1 ? '켬 ✔' : '끔'}`, () => { tbDraft.g1 = tbDraft.g1 ? 0 : 1; }, '#eee'), btn(`🧑‍🏫 선생님도 참가 ${tbDraft.me ? '✔' : ''}`, () => { tbDraft.me = tbDraft.me ? 0 : 1; if (!tbDraft.me && tbDraft.T) delete tbDraft.T[backend.uid]; }, tbDraft.me ? '#FFD23C' : '#eee'));
     row(btn('▶ 경기 시작 (모두 구장으로)', async () => { const T = {}, nm = {}, o = [[], []]; for (const [u, n] of C2) { const t = tbDraft.T[u] | 0; T[u] = t; nm[u] = n; o[t].push(u); } if (!o[0].length || !o[1].length) { toast('두 팀 모두 한 명 이상 있어야 해요', 'warn'); return; }
       o.forEach(a => a.sort(() => Math.random() - 0.5)); const now = backend.now(); const r = await backend.adminUpdate({ tb: { on: true, id: now, n: tbDraft.n, g1: tbDraft.g1, T, nm, o0: o[0], o1: o[1], inn: 0, hf: 0, bi: 0, b0: ['-', '-', '-'], b1: ['-', '-', '-'], s0: 0, s1: 0, ph: 'bat', sq: 1, msg: `⚾ 경기 시작! 1회 초 ${TB_TEAM[0].n} 공격`, mt: now, rk: '', rb: 0, j: backend.uid, at: now }, tbs: null, tbc: null });
       if (!r?.ok) toast('⚠️ 경기를 열지 못했어요 (database.rules.json 게시 필요)', 'warn'); else toast('⚾ 경기를 열었어요! 이 기기가 심판이에요', 'success'); }, '#9BE08A'));
