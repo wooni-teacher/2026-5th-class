@@ -3469,3 +3469,7 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 원인: tone()이 sfx.ctx를 바로 써서, 소리를 꺼 둔 기기(sfx.ctx 없음)에서는 tbSwingHit 중간에 오류 → 타석 화면만 닫히고 공이 안 날아감. tone() 첫 줄에 soundAllowed() · audioCtx() 확인 추가 (큰북 · 피아노 등 tone 쓰는 곳 모두 고쳐져요).
 - tbSwingHit 순서: 공(연습 tbW.pr / 경기 tbs)을 먼저 보내고, 몸짓 · 소리는 try로 감쌈. 연습 공은 스윙 몸짓에 맞춰 0.38초 뒤 출발, 딱 소리는 0.33초 뒤.
 - 몸짓: MOTS에 tbst(타격 자세, 오른손 배트 · 어깨 위로) · tbsw(0.9초 휘두르기 → 끝까지 돌기) 추가, hide 1이라 몸짓 가게에는 안 나와요. 친구 화면에도 mot 번호로 보여요. tbSwingOpen → tbst · tbSwingClose → 자세 풀기 · 치기 → tbsw. motEnd에서 고개 방향 되돌림. 규칙 변경 없음.
+
+## §458 1108z51 🧑‍🏫 티볼 경기 버튼 찾기 쉽게
+- 선생님 관리 화면 맨 위 큰 화면 모드 옆에 tpTbTop(⚾ 티볼 경기 열기 · 진행) 추가 (아래쪽 ⚾ 뒷산 티볼 경기 칸 tpTb도 그대로).
+- 구장 입구(홈 뒤 hx + 4.2, hz + 4.2) 선생님 전용 인터랙트 → openTbT. 규칙 변경 없음.
