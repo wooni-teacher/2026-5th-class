@@ -795,6 +795,7 @@
   #mrcCtl { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; padding: 0 12px; pointer-events: none; }
   #mrcCtl .btn { pointer-events: auto; width: 74px; height: 74px; font-size: 30px; border-radius: 50%; background: #FFE066; touch-action: none; }
   #mrcQuit { position: absolute; right: 10px; top: calc(74px + var(--safe-top, 0px)); pointer-events: auto; background: #fff; font-size: 14px; padding: 4px 10px; }
+  body.tb-bat > :not(#scene):not(#toast):not(#celebrate):not(script):not(style):not(.modal):not(.tb-ui) { visibility: hidden !important; } /* ⚾ 1108z47 타석 화면은 깔끔하게 */
   body.in-mrc #stick, body.in-mrc #jumpBtn, body.in-mrc #actBtn, body.in-mrc #controls { display: none !important; }
   #mrcCall { position: fixed; left: 50%; top: calc(150px + var(--safe-top, 0px)); transform: translateX(-50%); z-index: 20; background: #FFB347; font-size: 18px; padding: 10px 18px; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
   body.in-ctf #decorBtn, body.in-ctf #decorMenu, body.in-home #decorBtn, body.in-home #decorMenu { display: none !important; } /* 운동장·집 안에서는 마을 꾸미기 버튼을 숨겨요 */
@@ -5003,6 +5004,7 @@ function updatePlayer(dt) {
 
 function updateCamera(dt) {
   if (sbtCam(dt)) return; /* 🎯 1106k */
+  if (tbCam(dt)) return; /* ⚾ 1108z47 타석 카메라 */
   if (!joined) { // 입장 전: 마을을 천천히 둘러보기
     camYaw += dt * 0.08;
     const t = new V3(0, 2, 0);
@@ -20371,6 +20373,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z47', d: '12월 7일', items: ['🎮 티볼 타석 화면이 야구 게임처럼 바뀌었어요! 포수 뒤에서 보는 화면 · 왼쪽 위 점수판(점수 · 회 · 타순 · 주자) · 오른쪽 아래 큰 「치기」 버튼', '🎯 하얀 고리가 줄어들어 빨간 원에 딱 맞을 때 치면 멀리 날아가요 (빠르면/늦으면 알려 줘요)', '↖↑↗ 왼쪽 아래 패드로 치는 방향(3루 쪽 · 가운데 · 1루 쪽)을 골라요', '📹 친 뒤에는 화면이 공을 따라가요 · 연습은 「✖ 그만」을 누를 때까지 이어서 쳐요'] },
   { id: '1108z46', d: '12월 7일', items: ['⚾ 뒷산 서쪽을 깎아 큰 티볼 구장을 만들었어요! 오솔길 따라 올라가면 바로 보여요 (전광판 · 더그아웃 · 관중석 · 38m 펜스)', '🏏 평소에는 홈 옆 타석에서 「티볼 연습 타격」 · 검은 막대가 초록에 올 때 톡! · 내 최고 비거리를 기록해요', '🏟️ 선생님이 경기를 열면 두 팀으로 나눠 함께 경기해요: 전원 타격제 · 남은 주자는 다음 회에 그대로 · 안타는 1루씩 · 뜬공 잡으면 플라이 아웃 · 홈런은 야구처럼', '🧤 수비는 노란 원으로 달려가 「잡아!」 · 땅볼은 「줍고 1루로 던지기」', '🎁 보상: 🏏 티볼 배트(경기 1번) · ⛑️ 타자 헬멧(안타 3개) · ⚾ 티볼 유니폼(경기 3번) · 칭호 ⚾홈런왕 · 🧤철벽수비 · 🏏안타제조기'] },
   { id: '1108z45', d: '12월 6일', items: ['📋 오늘의 할 일에서 놀이 미션(💎 뒷산 보물 상자 찾기 · 🎰 캡슐뽑기 · 🐾 펫 돌보기 · 🚴 레일바이크 · 🔐 방탈출 · 🏊 수영)을 아예 뺐어요 · 이제 📖 독서 + 공부 2개만 해요 (선생님 반 전체 현황에서도 빠져요)'] },
   { id: '1108z43', d: '12월 6일', items: ['🧪 선생님이 질문 장터를 학생처럼 직접 해 볼 수 있어요 (테스터)', '🚀 선생님 관리 화면에서 포털 없이 마을로 바로 가요', '🔒 질문 장터 가판대는 선생님이 열 때만 보여요'] },
@@ -35496,7 +35499,7 @@ SEATW.it = addInteract({ pos: SEATW.ip, r: 1.7, text: () => { const n = SEATW.ne
            state/tbs/{uid} 내 스윙 {sq, v, a, d, at} · state/tbc/{uid} 수비 {sq, k f|g, t, x, z, at} · state/tbst/{uid} 누적 {n, g 경기, h 안타, hr 홈런, c 잡아낸 아웃} (선생님 기기가 적어요)
    ---------- */
 const TB_G = 9.8, TB_FENCE = 2.4, TB_Y0 = 0.9;
-const TB_TEE = [TB.hx - 0.3, TB.hz - 0.3], TB_BOX = [TB.hx - 1.0, TB.hz + 0.4, 3 * Math.PI / 4];
+const TB_TEE = [TB.hx - 0.3, TB.hz - 0.3], TB_BOX = [TB.hx + 0.75, TB.hz - 0.95, Math.atan2(-1.05, 0.65)]; /* 🎮 1108z47 타자는 화면 오른쪽 (포수 자리에서 보면) */
 const TB_B = [[TB.hx, TB.hz - TB.B], [TB.hx - TB.B, TB.hz - TB.B], [TB.hx - TB.B, TB.hz]]; // 1루 · 2루 · 3루
 const TB_FP = [[6.5, 6.5], [12.5, 1.6], [1.6, 12.5], [7, 15.5], [15.5, 7], [23, 23], [9, 28], [28, 9], [15, 15], [3, 22], [22, 3]]; // 수비 자리 [1루 쪽, 3루 쪽] (투수 · 1루 · 3루 · 유격 · 2루 · 중견 · 좌익 · 우익 …)
 const tbAt = (a1, a3) => [TB.hx - a3, TB.hz - a1];
@@ -35582,26 +35585,66 @@ function tbBoard() {
   c.fillStyle = '#FFFFFF'; c.font = '38px sans-serif'; c.fillText(String(G.msg || '').slice(0, 30), 512, 455); V.sb.tex.needsUpdate = true;
 }
 /* ---------- 스윙 (연습 · 경기 같은 화면) ---------- */
-function tbSwingOpen(mode, sq) {
-  if (tbW.sw) return; const w = el2('div', 'tb-sw'); w.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:rgba(255,255,255,.96);border-radius:20px;padding:12px 16px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:center;width:min(92vw,440px);font-weight:700';
-  const t = el2('div', '', mode === 'pr' ? '⚾ 연습 타격 · 검은 막대가 초록에 올 때 톡!' : '⚾ 내 차례! 검은 막대가 초록에 올 때 톡!'); t.style.cssText = 'font-size:17px;margin-bottom:8px';
-  const bar = el2('div'); bar.style.cssText = 'position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#F2A7A7 0 9%,#FFE08A 9% 30%,#9BE08A 30% 42%,#36B957 42% 58%,#9BE08A 58% 70%,#FFE08A 70% 91%,#F2A7A7 91%)';
-  const mk = el2('div'); mk.style.cssText = 'position:absolute;top:-5px;width:8px;height:40px;margin-left:-4px;background:#1E2230;border-radius:4px;left:0'; bar.append(mk);
-  const lab = el2('div', '', '↖ 3루 쪽 · 가운데 · 1루 쪽 ↗ (빨강은 파울)'); lab.style.cssText = 'font-size:13px;color:#667;margin:6px 0 8px';
-  const b = el2('button', 'btn', '⚾ 치기!'); b.style.cssText = 'font-size:26px;padding:12px 40px;background:#FFD23C;border-radius:16px';
-  const x = el2('button', 'btn', '✖'); x.style.cssText = 'position:absolute;right:8px;top:6px;padding:2px 10px;font-size:15px;background:#eee'; if (mode !== 'pr') x.style.display = 'none';
-  w.append(x, t, bar, lab, b); document.body.append(w); const t0 = performance.now(), per = 0.9 + Math.random() * 0.25;
-  tbW.sw = { w, mk, mode, sq, t0, per, m: 0 };
-  x.onclick = () => tbSwingClose(); b.onclick = () => tbSwingHit();
+/* 🎮 1108z47 타석 화면 (야구 게임처럼): 포수 뒤에서 보는 카메라 · 왼쪽 위 점수판 · 가운데 타격 존(줄어드는 고리가 공에 딱 맞을 때 치기) · 왼쪽 아래 방향 패드 · 오른쪽 아래 큰 치기 버튼 */
+const TB_BR = 17; // 화면 속 공 고리 크기(px)
+function tbSwingUI() {
+  if (tbW.ui) return tbW.ui; const U = {};
+  const mk = (css, cls = 'tb-ui') => { const e = el2('div', cls); e.style.cssText = css; document.body.append(e); return e; };
+  U.sb = mk('position:fixed;left:12px;top:12px;z-index:62;background:linear-gradient(180deg,#1B2A4A,#12203A);color:#fff;border-radius:12px;padding:8px 12px;min-width:210px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:15px;line-height:1.5');
+  U.zone = mk('position:fixed;z-index:61;width:130px;height:150px;margin:-75px 0 0 -65px;border:2px dashed rgba(255,255,255,.85);border-radius:8px;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.15) inset');
+  U.ring = mk('position:fixed;z-index:62;border:5px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.4)');
+  U.dot = mk(`position:fixed;z-index:62;width:${TB_BR * 2}px;height:${TB_BR * 2}px;margin:-${TB_BR}px 0 0 -${TB_BR}px;border:3px solid #E2584A;border-radius:50%;pointer-events:none`);
+  U.pad = mk('position:fixed;left:18px;bottom:22px;z-index:62;width:190px;height:190px;border-radius:50%;background:rgba(18,32,58,.55);border:3px solid rgba(255,255,255,.7)');
+  U.aim = []; [['↖', '3루 쪽', 0.45, 16, 66], ['↑', '가운데', 0, 70, 14], ['↗', '1루 쪽', -0.45, 124, 66]].forEach(([ic, t, d, x, y]) => { const b = el2('button', 'btn'); b.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:50px;height:58px;border-radius:14px;font-size:20px;line-height:1.05;padding:0;font-weight:800`; b.innerHTML = `${ic}<br><span style="font-size:11px">${t}</span>`; b.onclick = (e) => { e.stopPropagation(); tbW.aim = d; tbAimDraw(); playSfx('pick'); }; b._d = d; U.pad.append(b); U.aim.push(b); });
+  const lab = el2('div', '', '치는 방향'); lab.style.cssText = 'position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-weight:800;font-size:14px'; U.pad.append(lab);
+  U.hit = el2('button', 'btn tb-ui', '⚾\n치기'); U.hit.style.cssText = 'position:fixed;right:26px;bottom:30px;z-index:62;width:128px;height:128px;border-radius:50%;font-size:30px;font-weight:900;white-space:pre-line;line-height:1.15;background:radial-gradient(circle at 35% 30%,#FFE58A,#F2B21C);border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35)'; U.hit.onclick = () => tbSwingHit(); document.body.append(U.hit);
+  U.tip = mk('position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:62;background:rgba(18,32,58,.85);color:#fff;border-radius:20px;padding:7px 16px;font-weight:800;font-size:15px;white-space:nowrap');
+  U.x = el2('button', 'btn tb-ui', '✖ 그만'); U.x.style.cssText = 'position:fixed;right:14px;top:14px;z-index:62;font-size:15px;padding:6px 12px;background:#fff'; U.x.onclick = () => { tbSwingClose(); tbW.camUntil = 0; }; document.body.append(U.x);
+  tbW.ui = U; tbAimDraw(); return U;
 }
-function tbSwingClose() { if (tbW.sw) { tbW.sw.w.remove(); tbW.sw = null; } }
+function tbAimDraw() { const U = tbW.ui; if (!U) return; for (const b of U.aim) { const on = b._d === (tbW.aim || 0); b.style.background = on ? '#FFD23C' : 'rgba(255,255,255,.88)'; b.style.transform = on ? 'scale(1.08)' : ''; } }
+function tbUIShow(on) { const U = tbW.ui; if (!U) return; for (const e of [U.sb, U.zone, U.ring, U.dot, U.pad, U.hit, U.tip, U.x]) e.style.display = on ? '' : 'none'; }
+function tbSwingOpen(mode, sq) {
+  if (tbW.sw) return; tbSwingUI(); tbUIShow(true); tbW.ui.x.style.display = mode === 'pr' ? '' : 'none';
+  tbW.sw = { mode, sq, t0: performance.now(), per: 1.05 + Math.random() * 0.2, rr: 0 }; tbW.look = null; tbW.aim ||= 0; tbAimDraw();
+  if (mode === 'pr') { player.pos.set(TB_BOX[0], TB.y + 0.05, TB_BOX[1]); player.vy = 0; player.heading = TB_BOX[2]; player.avatar.g.rotation.y = TB_BOX[2]; }
+}
+function tbSwingClose() { tbW.sw = null; tbUIShow(false); }
+function tbSwingTick() { // 고리가 줄어들어요 (1.05~1.25초) → 0.35초 쉬고 다시
+  const W = tbW.sw, U = tbW.ui; if (!W || !U) return; const t = (performance.now() - W.t0) / 1000, cyc = W.per + 0.35, ph = (t % cyc) / W.per, R0 = 115;
+  W.rr = ph <= 1 ? R0 * (1 - ph) : -1;
+  const v = new V3(TB_TEE[0], TB.y + 0.98, TB_TEE[1]).project(camera), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+  U.zone.style.left = U.dot.style.left = U.ring.style.left = `${x}px`; U.zone.style.top = U.dot.style.top = U.ring.style.top = `${y}px`;
+  const rr = Math.max(0, W.rr), ok = W.rr >= 0 && Math.abs(W.rr - TB_BR) < 7, near = W.rr >= 0 && Math.abs(W.rr - TB_BR) < 20;
+  U.ring.style.display = W.rr < 0 ? 'none' : ''; U.ring.style.width = U.ring.style.height = `${rr * 2}px`; U.ring.style.margin = `-${rr}px 0 0 -${rr}px`; U.ring.style.borderColor = ok ? '#36D957' : near ? '#FFD23C' : '#FFFFFF';
+  U.dot.style.borderColor = ok ? '#36D957' : '#E2584A';
+}
 function tbSwingHit() {
-  const W = tbW.sw; if (!W) return; const m = W.m, q = 1 - Math.abs(m - 0.5) * 2, r = Math.random;
-  const v = 11 + 10.5 * Math.pow(q, 1.8) + r() * 1.0, a = q > 0.86 ? 22 + r() * 16 : q > 0.55 ? 11 + r() * 15 : 2 + r() * 11, d = (0.5 - m) * 2 * 0.95 + (r() - 0.5) * 0.1;
-  const h = { v: +v.toFixed(2), a: +a.toFixed(1), d: +d.toFixed(3) }; tbSwingClose();
+  const W = tbW.sw; if (!W) return; const err = W.rr < 0 ? -40 : W.rr - TB_BR, q = clamp(1 - Math.abs(err) / 55, 0, 1), r = Math.random;
+  const v = 11 + 10.5 * Math.pow(q, 1.8) + r() * 1.0, a = q > 0.86 ? 22 + r() * 16 : q > 0.55 ? 11 + r() * 15 : 2 + r() * 11, d = (tbW.aim || 0) + Math.sign(err || 1) * (1 - q) * 0.75 + (r() - 0.5) * 0.12;
+  const h = { v: +v.toFixed(2), a: +a.toFixed(1), d: +clamp(d, -1.5, 1.5).toFixed(3) }; tbSwingClose(); tbW.camUntil = performance.now() + 5200; tbW.look = null;
   playAct(player.avatar, 'slash'); tone(1300, 0.05, { type: 'square', vol: 0.7 }); tone(420, 0.12, { type: 'triangle', vol: 0.8, at: 0.02 });
-  if (W.mode === 'pr') { tbW.pr = { h: { ...h, t0: backend.now() + 120 }, done: false }; return; }
+  toast(q > 0.89 ? '💥 딱 맞았어요!' : err > 0 ? '⏩ 조금 빨랐어요' : '⏪ 조금 늦었어요', q > 0.89 ? 'success' : 'info');
+  if (W.mode === 'pr') { tbW.pr = { h: { ...h, t0: backend.now() + 120 }, done: false }; bag.tbSw = (bag.tbSw | 0) + 1; return; }
   backend.tbPut?.('tbs', { sq: W.sq, ...h, at: backend.now() }).then(r2 => { if (!r2?.ok) toast('⚠️ 스윙을 보내지 못했어요. 선생님께 규칙(database.rules.json) 게시를 부탁해요', 'warn'); });
+}
+function tbSbDraw() { // 왼쪽 위 점수판
+  const U = tbW.ui; if (!U || U.sb.style.display === 'none') return; const G = S.tb?.on ? S.tb : null; let html;
+  const dia = (Bs) => `<span style="display:inline-block;position:relative;width:46px;height:30px;vertical-align:middle">${[[30, 12], [16, 0], [2, 12]].map(([x, y], k) => `<i style="position:absolute;left:${x}px;top:${y}px;width:12px;height:12px;transform:rotate(45deg);background:${Bs[k] && Bs[k] !== '-' ? '#FFD23C' : 'rgba(255,255,255,.25)'}"></i>`).join('')}</span>`;
+  if (G) { const O = G['o' + (G.hf | 0)] || [], row = (t) => `<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:${TB_TEAM[t].css === '#2F7FD8' ? '#8FC4FF' : '#FFA79C'}">${TB_TEAM[t].n}${(G.hf | 0) === t ? ' ◀' : ''}</span><b>${G['s' + t] | 0}</b></div>`;
+    html = `${row(0)}${row(1)}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:13px;color:#BFD3F0"><span>${G.hf ? '▼' : '▲'} ${(G.inn | 0) + 1}회 / ${G.n}회 · 타순 ${Math.min(O.length, (G.bi | 0) + 1)}/${O.length}</span>${dia(G['b' + (G.hf | 0)] || [])}</div>`; }
+  else html = `<div>⚾ 연습 타격</div><div style="font-size:13px;color:#BFD3F0">내 최고 비거리 <b style="color:#FFD23C">${bag.tbBest | 0}m</b> · 홈런 ${bag.tbPhr | 0}개</div><div style="font-size:13px;color:#BFD3F0">펜스 ${TB.R}m · 스윙 ${bag.tbSw | 0}번</div>`;
+  if (U.sb._h !== html) { U.sb._h = html; U.sb.innerHTML = html; }
+  const tip = tbW.sw ? '고리가 빨간 원에 딱 맞을 때 「치기」!' : ''; if (U.tip.textContent !== tip) U.tip.textContent = tip; U.tip.style.display = tip ? '' : 'none';
+}
+function tbCam(dt) { // 포수 뒤에서 보는 타석 카메라 · 친 뒤에는 공을 따라봐요
+  if (!tbW.v || !(tbW.sw || performance.now() < (tbW.camUntil || 0))) return false;
+  const fx = Math.sin(TB.C), fz = Math.cos(TB.C), rx = -fz, rz = fx, Y = TB.y;
+  const eye = new V3(TB_TEE[0] - fx * 5.4 - rx * 0.5, Y + 1.85, TB_TEE[1] - fz * 5.4 - rz * 0.5);
+  let look = new V3(TB_TEE[0] + fx * 14 + rx * 0.6, Y + 0.6, TB_TEE[1] + fz * 14 + rz * 0.6); const bp = tbW.v.ball.position;
+  if (!tbW.sw && bp.y > -10) { look = bp.clone(); look.y = Math.max(Y + 0.6, look.y); eye.y = Y + 2.2; }
+  tbW.look = tbW.look ? tbW.look.lerp(look, 1 - Math.exp(-dt * 6)) : look.clone();
+  camera.position.lerp(eye, 1 - Math.exp(-dt * 8)); camera.lookAt(tbW.look); return true;
 }
 /* ---------- 선생님 기기 = 심판 ---------- */
 const tbNm = (G, u) => cleanNick(G.nm?.[u]) || '친구';
@@ -35681,9 +35724,10 @@ function tbFrame() {
     if (T.hr && el > T.tHR && tbW.hr !== H.t0) { tbW.hr = H.t0; burst(V.ball.position.clone(), [0xFFD23C, 0xFFFFFF, 0xE2584A, 0x2F7FD8], 40, 6, 2); playSfx('fanfare'); }
     if (tbW.pr && !tbW.pr.done && (el > T.tStop + 0.4 || (T.hr && el > T.tHR + 0.6))) { tbW.pr.done = true; const dist = Math.round(T.hr ? T.raw : T.foul ? 0 : T.dStop);
       if (T.foul) toast('🚫 파울! 빨강 쪽으로 갔어요 · 다시 쳐 봐요', 'info'); else { if (dist > (bag.tbBest | 0)) { bag.tbBest = dist; saveBag(); } toast(T.hr ? `🎉 홈런!! 비거리 ${dist}m (내 최고 ${bag.tbBest}m)` : `⚾ ${dist}m 날아갔어요 (내 최고 ${bag.tbBest}m)`, 'success'); if (T.hr) { bag.tbPhr = (bag.tbPhr | 0) + 1; saveBag(); } }
-      setTimeout(() => { if (tbW.pr?.done) tbW.pr = null; }, 1500); } }
+      setTimeout(() => { if (tbW.pr?.done) { tbW.pr = null; if (!S.tb?.on && Math.hypot(player.pos.x - TB_BOX[0], player.pos.z - TB_BOX[1]) < 1.5) tbSwingOpen('pr'); } }, 1500); } /* 🔁 연습은 「✖ 그만」을 누를 때까지 이어서 */ }
   else { V.ball.position.y = -50; V.sh.visible = false; V.mk.visible = false; V.tee.visible = true; }
-  tbBoard();
+  tbBoard(); tbSwingTick(); tbSbDraw();
+  { const bat = !!tbW.sw || tn < (tbW.camUntil || 0); if (document.body.classList.contains('tb-bat') !== bat) document.body.classList.toggle('tb-bat', bat); if (tbW.ui) { const show = bat; tbW.ui.sb.style.display = show ? '' : 'none'; } }
   // 팀 고리
   const ids = G ? Object.keys(G.T || {}) : []; let ri = 0;
   for (const u of ids) { const gg = u === me ? player.avatar?.g : remotes.get(u)?.a?.g; if (!gg || Math.hypot(gg.position.x - TB.hx + 18, gg.position.z - TB.hz + 18) > 70) continue;
@@ -35691,7 +35735,7 @@ function tbFrame() {
     r.material.color.setHex(TB_TEAM[G.T[u] | 0].c); r.position.set(gg.position.x, gg.position.y + 0.08, gg.position.z); r.visible = true; ri++; }
   for (let k = ri; k < tbW.rings.length; k++) tbW.rings[k].visible = false;
   tbHud(G, !!G && (near || G.T?.[me] != null));
-  if (!G) { tbW.lock = null; tbBtn(null); if (tbW.sw && tbW.sw.mode !== 'pr') tbSwingClose(); tbW.half = ''; return; }
+  if (!G) { tbW.lock = null; tbBtn(null); if (tbW.sw && tbW.sw.mode !== 'pr') tbSwingClose(); tbW.half = ''; if (tbW.sw) { player.pos.x = TB_BOX[0]; player.pos.z = TB_BOX[1]; player.heading = TB_BOX[2]; player.avatar.g.rotation.y = TB_BOX[2]; } return; }
   // 안내 문구
   if (G.mt && G.mt !== tbW.mt) { const first = !tbW.mt; tbW.mt = G.mt; if (!first && (near || G.T?.[me] != null) && G.msg) { if (G.rk === 'hr' || G.ph === 'end') showBanner(G.msg, G.ph === 'end' ? '⚾ 모두 수고했어요!' : '⚾ 반월 티볼', 4000); else toast(G.msg, 'info'); if (G.rk === 'fly' || G.rk === 'gout') playSfx('pick'); } }
   const myT = G.T?.[me]; if (myT == null) { tbW.lock = null; tbBtn(null); return; }
@@ -35714,7 +35758,7 @@ function tbFrame() {
   if (G.ph === 'end' && tbW.endSeen !== G.id) { tbW.endSeen = G.id; bag.tbG = (bag.tbG | 0) + 1; saveBag(); }
 }
 requestAnimationFrame(tbFrame);
-setInterval(() => { const W = tbW.sw; if (W) { const t = (performance.now() - W.t0) / 1000 / W.per; W.m = Math.abs((t % 2) - 1); W.mk.style.left = `${(W.m * 100).toFixed(1)}%`; } }, 16);
+
 /* ---------- 보상: 옷 · 칭호 (state/tbst 를 보고 내 기기가 받아요) ---------- */
 const TB_RW = [['g', 1, 'z9', '🏏 티볼 배트'], ['h', 3, 'h25', '⛑️ 타자 헬멧'], ['g', 3, 'o8', '⚾ 반월 티볼 유니폼']];
 setInterval(() => { try { if (!joined || !backend || !stateLoaded) return; const s = S.tbst?.[backend.uid]; if (!s) return; for (const [f, n, k, lab] of TB_RW) if ((s[f] | 0) >= n && !bag.own[k]) { bag.own[k] = 1; saveBag(); playSfx('fanfare'); showBanner(`🎁 ${lab}을(를) 받았어요!`, '👕 옷장에서 입어 봐요', 5000); } } catch (e) { } }, 2000);
