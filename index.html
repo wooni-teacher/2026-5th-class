@@ -11240,7 +11240,7 @@ const FEST = {
 };
 const FEST_R = { house: [300, 200, 100], parade: [200, 120, 80] }, FEST_VOTE = 20, FEST_GOAL = 50, FEST_FIND = 30, FEST_N = 10;
 const PARADE = { cx: 0, cz: 6, r: 21, n: 8 };
-const festOn = () => !!S.fest?.k && !!backend && backend.now() < S.fest.until;
+const festOn = () => !!S.fest?.k && S.fest.k !== 'house' /* 🗑️ 1108z62 예쁜 집 자랑 대회 없앰 */ && !!backend && backend.now() < S.fest.until;
 const festK = () => festOn() ? S.fest.k : '';
 const fw = { init: false, seen: '', next: 0, laps: 0, lapId: '', voteLot: '', huntG: null, huntKey: '', parG: null, chests: [], barKey: '', barAt: 0 };
 function festVotes() { const c = {}; for (const t of Object.values(S.festv || {})) if (typeof t === 'string') c[t] = (c[t] || 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); }
@@ -11317,7 +11317,7 @@ function updateFest(dt) {
   if (performance.now() - fw.barAt > 500) { fw.barAt = performance.now(); const bar = $('festBar'), txt = festBarText(); bar.classList.toggle('hidden', !txt || !joined); if (txt && bar.textContent !== txt) bar.textContent = txt; }
 }
 function festBarText() {
-  const f = S.fest; if (!f?.k || !FEST[f.k]) return ''; const F = FEST[f.k], now = backend.now();
+  const f = S.fest; if (!f?.k || !FEST[f.k] || f.k === 'house') return ''; const F = FEST[f.k], now = backend.now();
   if (now >= f.until) return now - f.until < 90000 ? `${F.icon} ${F.name} 끝! 결과 보기 ▸` : '';
   const left = Math.ceil((f.until - now) / 1000), tm = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, me = backend.uid;
   if (f.k === 'house') { const v = S.festv?.[me]; return `${F.icon} ${F.name} · ${tm} · ${v ? `내 투표: ${festLotName(v)}` : '👍 친구 집 문 앞에서 E로 투표'} ▸`; }
@@ -11353,7 +11353,7 @@ function festFinish(f) {
   burst(player.pos.clone().setY(3), RAINBOW, 60, 6, 3);
 }
 function openFest() {
-  const f = S.fest; if (!f?.k || !FEST[f.k]) return; const F = FEST[f.k];
+  const f = S.fest; if (!f?.k || !FEST[f.k] || f.k === 'house') return; const F = FEST[f.k];
   openLife(`${F.icon} ${F.name}`, (box) => {
     box.textContent = ''; box.append(el2('p', 'hint', F.desc));
     const on = festOn(), me = backend.uid;
@@ -15536,7 +15536,7 @@ const TP_LAYOUT = { /* 🗂️ 1108y */
   stat: [/발표 칭찬/, /🗓️ 시즌/, /능력치 상한/, /레벨 경험치/],
   heart: [/마음 우체통/, /학급회의/, /의견함/, /감사 게시판/, /건의함/, /이모티콘/, /채팅/, /닉네임 관리/],
   subj: [['📖 국어', [/한글 마을/]], ['🔤 영어', [/영어 마을 레슨 열기/, /영어 골든벨/]], ['🧮 수학', [/수학 광산/, /수학 달리기장/]], ['🏯 사회 (역사)', [/역사 마을/, /과거시험장/]], ['🏃 체육', [/체육 마당/]]],
-  play: [/광장 트리/, /행사/, /이벤트 켜고 끄기/, /히든 미션/, /성 공방전/, /눈싸움 공방전/, /숨바꼭질/],
+  play: [/광장 트리/, /이벤트 켜고 끄기/, /성 공방전/, /* 🗑️ 1108z62 🎪 행사(예쁜 집 자랑 대회) · 🕵️ 히든 미션 빼요 */ /눈싸움 공방전/, /숨바꼭질/],
   village: [/가게와 반 기부/, /재화 현황/, /자료실/], /* 🗑️ 1108z 벽화 · 건물 안 활동 · 마을 이름 투표 · 우리 집 마을 빼요 */
   setup: [/개인정보/, /접속한 친구/, /선생님 걷기 속도/, /계절·시간/, /규칙 점검/, /상태 파일/, /초기화/],
 };
@@ -20390,6 +20390,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z62', d: '12월 8일', items: ['🗑️ 🕵️ 히든 미션과 🏡 예쁜 집 자랑 대회가 없어졌어요'] },
   { id: '1108z61', d: '12월 8일', items: ['🗑️ 광장에 남아 있던 「⛄ 눈싸움 AI 연습」 표지판을 없앴어요'] },
   { id: '1108z60', d: '12월 8일', items: ['🧤 티볼 수비 연습에 송구가 생겼어요! 땅볼은 「🧤 줍기!」 → 「🎯 1루로 던지기!」 · 빨간 가상 주자보다 공이 먼저 1루에 닿으면 아웃', '⚾ 뜬공을 잡으면 두 손을 번쩍 · 「🎯 2루로 던지기」로 내야에 돌려줘요 · 던지는 몸짓과 날아가는 공이 보여요 (경기에서도 잡기 · 던지기 몸짓)'] },
   { id: '1108z59', d: '12월 8일', items: ['📐 티볼 타석에 「배트 각도 다이얼」이 생겼어요 · ◀ ▶ 로 배트를 돌리면 공이 날아갈 방향이 위에서 본 그림으로 보여요', '🎬 치고 나면 위에서 본 느린 다시보기 · 「정한 각도 + 타이밍 = 맞은 각도」를 알려 줘요 (빨리 치면 3루 쪽 · 늦게 치면 1루 쪽!)'] },
@@ -35079,7 +35080,7 @@ const HM = [
   { k: 'thxrelay', icon: '🎉', n: '감사 릴레이', hint: '오늘 게시판에 우리 반 감사 글이 10개 넘게 올라가면, 오늘 글을 쓴 친구 모두 발견!' },
 ];
 const HMK = Object.fromEntries(HM.map(m => [m.k, m]));
-const hmOn = (k) => !!S.hm?.on?.[k];
+const hmOn = (k) => false; /* 🗑️ 1108z62 히든 미션 없앰 (예전: !!S.hm?.on?.[k]) */
 const hmMine = () => { const r = S.hm?.r || ''; if (bag.hmGot?.r !== r) bag.hmGot = { r, k: {} }; return bag.hmGot.k; };
 function hmHit(k) { // 히든 미션 해냈어요 (켜진 미션 · 한 판에 한 번)
   if (isTeacher || !joined || !backend?.uid || !hmOn(k) || !HMK[k]) return; const got = hmMine(); if (got[k]) return;

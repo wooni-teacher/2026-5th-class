@@ -3532,3 +3532,8 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 ## §468 1108z61 🗑️ 눈싸움 AI 연습 표지판 숨김
 - 1108z37에서 숨겼던 광장 표지판(nvW.soloSign)이 매 프레임 `ssn s2 || isTeacher` 로 다시 보이고 있었어요 → 항상 visible = false. 상호작용은 이미 text null.
 - 규칙 변경 없음.
+
+## §469 1108z62 🗑️ 히든 미션 · 예쁜 집 자랑 대회 없앰
+- 🕵️ 히든 미션: `hmOn = () => false` → 미션 발견 · 감사 게시판 쪽지 · 🎯 미션 창 카드가 모두 안 나와요. 관리 화면 「🕵️ 히든 미션」 칸은 TP_LAYOUT play에서 빼서 숨김(tab gone). 자료(state/hm)는 그대로.
+- 🏡 예쁜 집 자랑 대회: festOn · festBarText · openFest 가 k 'house'면 꺼짐(투표 버튼 · 행사 막대 안 나옴). 관리 화면 「🎪 행사」 칸(선택지가 예쁜 집뿐)도 play에서 빼서 숨김.
+- 규칙 변경 없음.
