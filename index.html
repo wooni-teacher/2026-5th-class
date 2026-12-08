@@ -20384,6 +20384,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z59', d: '12월 8일', items: ['📐 티볼 타석에 「배트 각도 다이얼」이 생겼어요 · ◀ ▶ 로 배트를 돌리면 공이 날아갈 방향이 위에서 본 그림으로 보여요', '🎬 치고 나면 위에서 본 느린 다시보기 · 「정한 각도 + 타이밍 = 맞은 각도」를 알려 줘요 (빨리 치면 3루 쪽 · 늦게 치면 1루 쪽!)'] },
   { id: '1108z57', d: '12월 8일', items: ['🏃 티볼 주자는 이제 직접 「🏃 달려!」를 눌러야 다음 루로 가요 · 뜬공이 잡히면 「↩️ 돌아와!」로 원래 루로 (4초 안에 못 돌아오면 아웃!)', '🏟️ 티볼 구장이 더 넓어졌어요 (펜스 46m · 베이스 15m · 더그아웃 팀마다 8자리 · 수비 자리 13곳) → 15명 모두 함께 경기해요'] },
   { id: '1108z56', d: '12월 8일', items: ['🏸 수영장을 없애고 배드민턴 코트를 2면으로 늘렸어요 (기다리는 벤치도 있어요)', '👀 배드민턴 경기 중에는 우리 코트에서 치는 사람만 보여요 · 구경하는 친구나 옆 코트는 화면에서 숨겨요'] },
   { id: '1108z55', d: '12월 8일', items: ['🎯 문해력 힌트가 틀린 칸(➊➋ · 빈칸)에 딱 맞춰 나와요 · 그 칸의 근거 문장만 노랗게 칠해요', '✏️ 빈칸 끝에 조사를 붙여 써도 맞아요 (예: 스마트폰이 · 체험형을)'] },
@@ -35700,9 +35701,12 @@ function tbSwingUI() {
   U.zone = mk('position:fixed;z-index:61;width:130px;height:150px;margin:-75px 0 0 -65px;border:2px dashed rgba(255,255,255,.85);border-radius:8px;pointer-events:none;box-shadow:0 0 0 2px rgba(0,0,0,.15) inset');
   U.ring = mk('position:fixed;z-index:62;border:5px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.4)');
   U.dot = mk(`position:fixed;z-index:62;width:${TB_BR * 2}px;height:${TB_BR * 2}px;margin:-${TB_BR}px 0 0 -${TB_BR}px;border:3px solid #E2584A;border-radius:50%;pointer-events:none`);
-  U.pad = mk('position:fixed;left:max(18px, calc(50vw - 560px));bottom:22px;z-index:62;width:190px;height:190px;border-radius:50%;background:rgba(18,32,58,.55);border:3px solid rgba(255,255,255,.7)');
-  U.aim = []; [['↖', '3루 쪽', 0.45, 16, 66], ['↑', '가운데', 0, 70, 14], ['↗', '1루 쪽', -0.45, 124, 66]].forEach(([ic, t, d, x, y]) => { const b = el2('button', 'btn'); b.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:50px;height:58px;border-radius:14px;font-size:20px;line-height:1.05;padding:0;font-weight:800`; b.innerHTML = `${ic}<br><span style="font-size:11px">${t}</span>`; b.onclick = (e) => { e.stopPropagation(); tbW.aim = d; tbAimDraw(); playSfx('pick'); }; b._d = d; U.pad.append(b); U.aim.push(b); });
-  const lab = el2('div', '', '치는 방향'); lab.style.cssText = 'position:absolute;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-weight:800;font-size:14px'; U.pad.append(lab);
+  /* 📐 1108z59 배트 각도 다이얼: 위에서 본 그림 · ◀ ▶ 로 배트를 돌리면 공이 날아갈 방향(화살표)과 타이밍에 따라 바뀔 수 있는 범위(부채꼴)가 보여요 */
+  U.pad = mk('position:fixed;left:max(14px, calc(50vw - 560px));bottom:16px;z-index:62;width:214px;border-radius:18px;background:rgba(18,32,58,.78);border:3px solid rgba(255,255,255,.7);padding:6px 6px 8px;color:#fff;text-align:center');
+  U.aimSvg = el2('div'); U.aimSvg.style.cssText = 'width:200px;height:150px;margin:0 auto'; U.pad.append(U.aimSvg);
+  U.aimTx = el2('div'); U.aimTx.style.cssText = 'font-weight:800;font-size:14px;margin:2px 0 6px;min-height:19px'; U.pad.append(U.aimTx);
+  const row = el2('div'); row.style.cssText = 'display:flex;gap:6px;justify-content:center'; U.pad.append(row); U.aim = [];
+  [['◀ 3루', 15], ['가운데', 0], ['1루 ▶', -15]].forEach(([t, st]) => { const b = el2('button', 'btn', t); b.style.cssText = 'font-size:13px;font-weight:800;padding:8px 6px;border-radius:12px;flex:1'; b.onclick = (e) => { e.stopPropagation(); tbW.ang = st ? clamp((tbW.ang | 0) + st, -30, 30) : 0; tbAimDraw(); playSfx('pick'); }; row.append(b); U.aim.push(b); });
   U.hit = el2('button', 'btn tb-ui', '⚾\n치기'); U.hit.style.cssText = 'position:fixed;right:max(26px, calc(50vw - 560px));bottom:30px;z-index:62;width:128px;height:128px;border-radius:50%;font-size:30px;font-weight:900;white-space:pre-line;line-height:1.15;background:radial-gradient(circle at 35% 30%,#FFE58A,#F2B21C);border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35)'; U.hit.onclick = () => tbSwingHit(); document.body.append(U.hit);
   U.tip = mk('position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:62;background:rgba(18,32,58,.85);color:#fff;border-radius:20px;padding:7px 16px;font-weight:800;font-size:15px;white-space:nowrap');
   U.x = el2('button', 'btn tb-ui', '✖ 그만'); U.x.style.cssText = 'position:fixed;right:max(14px, calc(50vw - 600px));top:14px;z-index:62;font-size:15px;padding:6px 12px;background:#fff'; U.x.onclick = () => { tbSwingClose(); tbW.camUntil = 0; }; document.body.append(U.x);
@@ -35711,11 +35715,37 @@ function tbSwingUI() {
   document.addEventListener('keydown', (e) => { if (!tbW.sw || e.repeat) return; if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') { e.preventDefault(); e.stopPropagation(); tbSwingHit(); } }, true);
   tbW.ui = U; tbAimDraw(); return U;
 }
-function tbAimDraw() { const U = tbW.ui; if (!U) return; for (const b of U.aim) { const on = b._d === (tbW.aim || 0); b.style.background = on ? '#FFD23C' : 'rgba(255,255,255,.88)'; b.style.transform = on ? 'scale(1.08)' : ''; } }
+function tbTop(o) { // 📐 1108z59 위에서 본 작은 구장 그림 (SVG 문자열). o: { ang 정한 각도(도), hit 맞은 각도, sweep 배트가 돌아가는 중 각도, ball 0..1 공이 나간 정도, fan 부채꼴 보이기 }
+  const W = 200, H = 150, hx = 100, hy = 136, L = 124, rad = (g) => g * Math.PI / 180, P = (g, r) => [hx - Math.sin(rad(g)) * r, hy - Math.cos(rad(g)) * r], f = (p) => p.map(v => v.toFixed(1)).join(',');
+  const bat = (g, col, dash = '') => { const c = P(g, 11), px = Math.cos(rad(g)), py = -Math.sin(rad(g)), a = [c[0] - px * 24, c[1] - py * 24], b = [c[0] + px * 14, c[1] + py * 14]; /* 손잡이는 타자 쪽(오른쪽) */
+    return `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="6" stroke-linecap="round" ${dash}/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="2.6" fill="${col}"/>`; };
+  let g = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block">`;
+  g += `<path d="M${hx},${hy} L${f(P(80, L))} A${L},${L} 0 0 1 ${f(P(-80, L))} Z" fill="rgba(255,255,255,.08)"/>`;
+  g += `<path d="M${hx},${hy} L${f(P(45, L))} A${L},${L} 0 0 1 ${f(P(-45, L))} Z" fill="#2E8B3E" stroke="#fff" stroke-width="1.5"/>`;
+  g += `<path d="M${hx},${hy} L${f(P(45, 40))} L${f(P(0, 56))} L${f(P(-45, 40))} Z" fill="#B9784A" opacity=".85"/>`;
+  g += `<text x="${P(45, L)[0] + 2}" y="${P(45, L)[1] + 14}" fill="#FFD23C" font-size="11" font-weight="800">3루 쪽</text><text x="${P(-45, L)[0] - 38}" y="${P(-45, L)[1] + 14}" fill="#FFD23C" font-size="11" font-weight="800">1루 쪽</text>`;
+  if (o.fan) { const a = clamp(o.ang + 24, -60, 60), b = clamp(o.ang - 24, -60, 60); g += `<path d="M${hx},${hy} L${f(P(a, L - 6))} A${L - 6},${L - 6} 0 0 1 ${f(P(b, L - 6))} Z" fill="#FFD23C" opacity=".22"/>`; }
+  if (o.hit != null) { const r = (o.ball ?? 1) * Math.min(L - 8, 94 / Math.max(0.01, Math.abs(Math.sin(rad(o.hit))))), e = P(o.hit, r), fo = Math.abs(o.hit) > 45; g += `<line x1="${hx}" y1="${hy}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="${fo ? '#FF8A7A' : '#FFFFFF'}" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="5" fill="#fff" stroke="#E2584A" stroke-width="2"/>`; }
+  else { const e = P(o.ang, L - 14); g += `<line x1="${hx}" y1="${hy}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="#FFD23C" stroke-width="3.5" marker-end="url(#tbar)"/><defs><marker id="tbar" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 Z" fill="#FFD23C"/></marker></defs>`; }
+  if (o.hit != null && o.ang != null) g += bat(o.ang, 'rgba(255,255,255,.55)', 'stroke-dasharray="3 3"');
+  g += bat(o.sweep ?? o.hit ?? o.ang, '#F2B21C');
+  g += `<path d="M${hx - 5},${hy + 2} L${hx + 5},${hy + 2} L${hx + 5},${hy + 7} L${hx},${hy + 11} L${hx - 5},${hy + 7} Z" fill="#fff"/></svg>`; return g; }
+const tbSide = (g) => Math.abs(g) > 45 ? '파울' : g > 12 ? '3루 쪽' : g < -12 ? '1루 쪽' : '가운데';
+const tbDeg = (g) => `${g > 0 ? '+' : g < 0 ? '−' : ''}${Math.abs(Math.round(g))}°`;
+function tbAimDraw() { const U = tbW.ui; if (!U) return; const a = tbW.ang | 0; U.aimSvg.innerHTML = tbTop({ ang: a, fan: true }); U.aimTx.innerHTML = `배트 각도 <b style="color:#FFD23C">${tbDeg(a)}</b> → ${tbSide(a)}`; }
+function tbReplay(o) { // 🎬 1108z59 위에서 본 느린 다시보기 + 「정한 각도 + 타이밍 = 맞은 각도」 설명 (화면 오른쪽 · 약 5초)
+  let R = tbW.rp; if (!R) { R = tbW.rp = el2('div', 'tb-ui'); R.style.cssText = 'position:fixed;right:max(12px, calc(50vw - 600px));top:64px;z-index:63;width:236px;background:rgba(18,32,58,.9);color:#fff;border-radius:16px;padding:8px 10px 10px;border:3px solid rgba(255,255,255,.75);font-weight:800;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none'; document.body.append(R); }
+  clearInterval(R._iv); clearTimeout(R._to); R.style.display = '';
+  const tm = o.hit - o.ang, t0 = performance.now(), from = -85, txt = `<div style="font-size:14px;margin-bottom:2px">🎬 위에서 본 느린 다시보기</div>`,
+    exp = `<div style="font-size:13px;line-height:1.55;margin-top:4px">정한 배트 각도 <b style="color:#FFD23C">${tbDeg(o.ang)}</b><br>+ 타이밍 <b style="color:${Math.abs(tm) < 4 ? '#36D957' : '#FFA79C'}">${tbDeg(tm)}</b> ${Math.abs(tm) < 4 ? '(딱 맞음!)' : tm > 0 ? '(빨리 쳐서 배트가 더 돌아갔어요)' : '(늦게 쳐서 배트가 덜 돌아갔어요)'}<br>= 맞은 각도 <b style="color:#fff;font-size:15px">${tbDeg(o.hit)}</b> → <b style="color:${Math.abs(o.hit) > 45 ? '#FF8A7A' : '#FFD23C'}">${tbSide(o.hit)}</b></div><div style="font-size:12px;color:#BFD3F0;margin-top:3px">공은 배트 면이 향한 쪽으로 튀어 나가요</div>`;
+  R._iv = setInterval(() => { const t = (performance.now() - t0) / 1000, sw = t < 1.6 ? from + (o.hit - from) * Math.min(1, t / 1.6) : o.hit, ball = t < 1.6 ? null : Math.min(1, (t - 1.6) / 1.4);
+    R.innerHTML = txt + tbTop(ball == null ? { ang: o.ang, sweep: sw, hit: null, fan: false } : { ang: o.ang, hit: o.hit, ball }) + (t >= 1.6 ? exp : '<div style="font-size:13px;margin-top:4px;color:#BFD3F0">배트가 돌아가요…</div>');
+    if (t > 3.2) clearInterval(R._iv); }, 50);
+  R._to = setTimeout(() => { R.style.display = 'none'; }, 7500); }
 function tbUIShow(on) { const U = tbW.ui; if (!U) return; for (const e of [U.sb, U.zone, U.ring, U.dot, U.pad, U.hit, U.tip, U.x]) e.style.display = on ? '' : 'none'; }
 function tbSwingOpen(mode, sq) {
   if (tbW.sw) return; tbSwingUI(); tbUIShow(true); tbW.ui.x.style.display = mode === 'pr' ? '' : 'none';
-  tbW.sw = { mode, sq, t0: performance.now(), per: 1.05 + Math.random() * 0.2, rr: 0 }; tbW.look = null; tbW.aim ||= 0; tbAimDraw();
+  tbW.sw = { mode, sq, t0: performance.now(), per: 1.05 + Math.random() * 0.2, rr: 0 }; tbW.look = null; tbW.ang |= 0; tbAimDraw();
   if (mode === 'pr') { player.pos.set(TB_BOX[0], TB.y + 0.05, TB_BOX[1]); player.vy = 0; player.heading = TB_BOX[2]; player.avatar.g.rotation.y = TB_BOX[2]; }
   try { playMot(player.avatar, 'tbst'); } catch (e) { console.warn('tbst', e); } /* 🏏 1108z50 배트 들고 타격 자세 */
 }
@@ -35731,12 +35761,13 @@ function tbSwingTick() { // 고리가 줄어들어요 (1.05~1.25초) → 0.35초
 }
 function tbSwingHit() {
   const W = tbW.sw; if (!W) return; const err = W.rr < 0 ? -40 : W.rr - TB_BR, q = clamp(1 - Math.abs(err) / 55, 0, 1), r = Math.random;
-  const v = 11.6 + 11.6 * Math.pow(q, 1.8) + r() * 1.0, /* 🏟️ 1108z57 넓은 구장에 맞춰 조금 더 세게 */ a = q > 0.86 ? 22 + r() * 16 : q > 0.55 ? 11 + r() * 15 : 2 + r() * 11, d = (tbW.aim || 0) + Math.sign(err || 1) * (1 - q) * 0.75 + (r() - 0.5) * 0.12;
+  const v = 11.6 + 11.6 * Math.pow(q, 1.8) + r() * 1.0, /* 🏟️ 1108z57 넓은 구장에 맞춰 조금 더 세게 */ a = q > 0.86 ? 22 + r() * 16 : q > 0.55 ? 11 + r() * 15 : 2 + r() * 11, ang = (tbW.ang | 0) * Math.PI / 180, /* 📐 1108z59 정한 배트 각도 + 타이밍(빠르면 3루 쪽 · 늦으면 1루 쪽) */ d = ang + Math.sign(err || 1) * (1 - q) * 0.75 + (r() - 0.5) * 0.12;
   const h = { v: +v.toFixed(2), a: +a.toFixed(1), d: +clamp(d, -1.5, 1.5).toFixed(3) }; tbSwingClose(); tbW.camUntil = performance.now() + 5200; tbW.look = null;
   // 공부터 먼저 보내요 (소리 · 몸짓에서 문제가 생겨도 공은 날아가게 · 1108z50)
   if (W.mode === 'pr') { tbW.pr = { h: { ...h, t0: backend.now() + 380 }, done: false }; bag.tbSw = (bag.tbSw | 0) + 1; }
   else backend.tbPut?.('tbs', { sq: W.sq, ...h, at: backend.now() }).then(r2 => { if (!r2?.ok) toast('⚠️ 스윙을 보내지 못했어요. 선생님께 규칙(database.rules.json) 게시를 부탁해요', 'warn'); });
   try { playMot(player.avatar, 'tbsw'); } catch (e) { console.warn('tbsw', e); }
+  try { tbReplay({ ang: tbW.ang | 0, hit: h.d * 180 / Math.PI }); } catch (e) { console.warn('tbReplay', e); }
   setTimeout(() => { try { tone(1300, 0.05, { type: 'square', vol: 0.7 }); tone(420, 0.12, { type: 'triangle', vol: 0.8, at: 0.02 }); } catch (e) { } }, 330); // 배트가 공에 닿을 때 딱!
   toast(q > 0.89 ? '💥 딱 맞았어요!' : err > 0 ? '⏩ 조금 빨랐어요' : '⏪ 조금 늦었어요', q > 0.89 ? 'success' : 'info');
 }
@@ -35747,7 +35778,7 @@ function tbSbDraw() { // 왼쪽 위 점수판
     html = `${row(0)}${row(1)}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:13px;color:#BFD3F0"><span>${G.hf ? '▼' : '▲'} ${(G.inn | 0) + 1}회 / ${G.n}회 · 타순 ${Math.min(O.length, (G.bi | 0) + 1)}/${O.length}</span>${dia(G['b' + (G.hf | 0)] || [])}</div>`; }
   else html = `<div>⚾ 연습 타격</div><div style="font-size:13px;color:#BFD3F0">내 최고 비거리 <b style="color:#FFD23C">${bag.tbBest | 0}m</b> · 홈런 ${bag.tbPhr | 0}개</div><div style="font-size:13px;color:#BFD3F0">펜스 ${TB.R}m · 스윙 ${bag.tbSw | 0}번</div>`;
   if (U.sb._h !== html) { U.sb._h = html; U.sb.innerHTML = html; }
-  const tip = tbW.sw ? '고리가 빨간 원에 딱 맞을 때 「⚾ 치기」 · 화면 톡 · 스페이스바!' : ''; if (U.tip.textContent !== tip) U.tip.textContent = tip; U.tip.style.display = tip ? '' : 'none';
+  const tip = tbW.sw ? '배트 각도를 정하고 · 고리가 빨간 원에 딱 맞을 때 「⚾ 치기」!' : ''; if (U.tip.textContent !== tip) U.tip.textContent = tip; U.tip.style.display = tip ? '' : 'none';
 }
 function tbCam(dt) { // 포수 뒤에서 보는 타석 카메라 · 친 뒤에는 공을 따라봐요
   if (!tbW.v || !(tbW.sw || performance.now() < (tbW.camUntil || 0))) return false;
