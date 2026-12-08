@@ -3537,3 +3537,12 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 🕵️ 히든 미션: `hmOn = () => false` → 미션 발견 · 감사 게시판 쪽지 · 🎯 미션 창 카드가 모두 안 나와요. 관리 화면 「🕵️ 히든 미션」 칸은 TP_LAYOUT play에서 빼서 숨김(tab gone). 자료(state/hm)는 그대로.
 - 🏡 예쁜 집 자랑 대회: festOn · festBarText · openFest 가 k 'house'면 꺼짐(투표 버튼 · 행사 막대 안 나옴). 관리 화면 「🎪 행사」 칸(선택지가 예쁜 집뿐)도 play에서 빼서 숨김.
 - 규칙 변경 없음.
+
+## §470 1108z63 🌟 오늘의 주인공 · ✨ 학생 별빛 오라 (색 고르기) · 🎓 축제 패스 5단계
+- 별빛 오라: 선생님 금빛 오라(TL_AURA_CYL·별 점)와 같은 모양, 색만 다르게 — GLOW_C 1 🤍은빛 · 2 💙하늘빛 · 3 🩷분홍빛 · 4 💚초록빛. 발밑 금빛 고리는 선생님만(선생님 알아보기). setGlow(a, c) · glowUpdate()는 updateTeachLooks에서 매번 (선생님 tcode가 있으면 안 그려요).
+- 켤 수 있는 때 glowWhy(): 'hero' = state/hero {u, n, d: dayNum(), r 이유 0~5, at} 의 u가 나이고 d가 오늘 · 'fin' = ssnNow() 마무리 축제(날짜 또는 선생님이 미리 시작) → 모든 학생 · 'pass' = bag.ssOwn.gw(축제 패스 5단계, 축제가 끝나도 계속).
+- 내 색 bag.gwC(기본 2 하늘빛) · bag.gwOff(잠깐 끄기). 접속 정보 gl = 색 1~4 → 친구 화면 setGlow(r.a, r.target.gl).
+- 학생 창 openGlow(): 색 4개 + 끄기/켜기. 들어가는 곳: 주인공이 되면 배너 후 자동 · 시즌 창(마무리 축제) · 👕 옷가게 맨 위.
+- 선생님: 관리 화면 ⭐ 칭찬·능력치 탭 「🌟 오늘의 주인공」(tpHeroOpen → openHeroT: 접속한 학생 → 이유 6개 → adminDo hero) · 해제(hero null). 다른 학생에게는 "🌟 오늘의 주인공은 ○○!" 알림(bag.heroSeen으로 한 번).
+- 축제 패스: SSNS fin stars [3, 7, 12, 18, 24] · SSN_REW.fin 5단계 ['glow', 'gw', '✨', '별빛 오라'] · ssnHow 'glow'.
+- 규칙 변경: state/hero (선생님만 · u, n, d, r 0~7, at) · players/$uid/gl (1~4 정수).

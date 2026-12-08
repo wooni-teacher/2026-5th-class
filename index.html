@@ -1828,6 +1828,11 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <div class="row-center"><button class="btn" id="tpStart" style="background:var(--leaf);color:#fff">🎯 미션 추가하기</button></div>
     </div>
 
+    <h3>🌟 오늘의 주인공</h3>
+    <p class="hint">하루에 한 명을 고르면 그 학생이 오늘 하루 ✨ 별빛 오라로 반짝여요 (색은 학생이 골라요 · 선생님 금빛과는 다른 색이고 발밑 고리는 없어요). 🎓 마무리 축제 기간에는 모든 학생이 별빛을 켤 수 있어요.</p>
+    <p class="hint" id="tpHeroNow"></p>
+    <div class="row-center wrap"><button class="btn" id="tpHeroOpen" style="background:#FFE066">🌟 주인공 고르기</button><button class="btn" id="tpHeroOff" style="background:#fff">해제</button></div>
+
     <h3>🕵️ 히든 미션</h3>
     <p class="hint">학생에게는 미리 알려 주지 않는 깜짝 미션이에요. 지금 있는 놀이(광장·뒷산·상점가·바다·수레 레이스·영어 보물찾기·펫·보드게임·숨바꼭질·발표 칭찬·💌 감사 게시판)와 이어져 있어요. 💡 공개한 힌트는 학생 🎯 미션 창과 💌 감사 게시판 쪽지에 보여요.</p>
     <div id="tpHm"></div>
@@ -2482,6 +2487,7 @@ function normalize(v) {
     cmp: Object.fromEntries(Object.entries(plainObj(v.cmp)).filter(([u, x]) => ANON_ID.test(u) && x && typeof x === 'object').map(([u, x]) => [u, Object.fromEntries(Object.entries(x).filter(([k, e]) => /^[0-9]{1,6}_[0-2]$/.test(k) && e && typeof e.t === 'string' && isInt(e.c, 0, 15)).map(([k, e]) => [k, { t: e.t.slice(0, 40), n: String(e.n || '').slice(0, 12), c: e.c, at: +e.at || 0 }]))])), // 💌 1108e 칭찬 배달
     ssp: Object.fromEntries(Object.entries(plainObj(v.ssp)).filter(([u, x]) => ANON_ID.test(u) && x && typeof x === 'object').map(([u, x]) => [u, Object.fromEntries(Object.entries(x).filter(([k, n]) => /^s[0-9]$/.test(k) && isInt(n, 0, 10)))])), // 🗓️ 1028n
     ssnc: ['s1', 's2', 'fin', 'auto'].includes(v.ssnc) ? v.ssnc : '',
+    hero: v.hero && typeof v.hero === 'object' && typeof v.hero.u === 'string' && ANON_ID.test(v.hero.u) ? { u: v.hero.u, n: cleanNick(v.hero.n || '').slice(0, 12), d: v.hero.d | 0, r: (v.hero.r | 0) % 8, at: +v.hero.at || 0 } : null, /* 🌟 1108z63 오늘의 주인공 */
     ctt: Object.fromEntries(Object.entries(plainObj(v.ctt)).filter(([, T]) => T && typeof T === 'object' && Number.isFinite(+T.at)).map(([h, T]) => [h, { n: String(T.n || '').slice(0, 12), lv: T.lv === 1 ? 1 : 0, at: +T.at, go: Number.isFinite(+T.go) ? +T.go : 0, m: Object.fromEntries(Object.entries(plainObj(T.m)).slice(0, 6).map(([u, x]) => [u, String(x).slice(0, 12)])), q: Object.fromEntries(Object.entries(plainObj(T.q)).filter(([, x]) => x === true)) }])), /* 🗼 1108z23 */
     sglv: Object.fromEntries(Object.entries(plainObj(v.sglv)).filter(([, x]) => Number.isInteger(x) && x > 0 && x <= 15)), /* 🎚️ 1108z17 */
     scr: v.scr && typeof v.scr === 'object' && typeof v.scr.x === 'string' ? { n: +v.scr.n || 0, t: String(v.scr.t || '').slice(0, 40), x: v.scr.x.slice(0, 12000), at: +v.scr.at || 0, ...(typeof v.scr.ld === 'string' && v.scr.ld ? { ld: v.scr.ld.slice(0, 12) } : {}) } : null, // 🎭 1029c
@@ -5205,7 +5211,7 @@ function sendPresence(time) {
   if (emoW.em) d.em = emoW.em.slice(0, 48); // 😀 내 이모티콘
   { const bq = boatPresQ(); if (bq >= 0) { d.v = BOAT_V; d.q = bq; if (sail.on) d.bk = boatLookStr(); } else if (mrc.on) { d.rc = Math.max(0, Math.min(2000, Math.round(Math.max(0, mrc.s) / 4))); /* 🏃 1108z31 달려요 (광차 없음) · 거리 ÷ 4 */ } else if (cart.on || mrail.on) { d.v = CART_V; } else if (boardW.on) { d.bo = `${boardW.cap}:${boardW.seat}`.slice(0, 80); } else { const v = myRideV(); if (v) { d.v = v; const q = myRideQ(); if (q) d.q = q; if (v === RIDE_MYR.v) d.mr = myrCode(); /* 🛠️ 1108z4 */ if (v === RIDE_SKY_V) { const sq = skyQ(); if (sq) d.sq = sq; } } } } // ⛵ 배 · 🚲 타고 있는 탈것 (탈 수 있는 곳에서만) · 🎨 꾸미기
   { const e = hpetCode(); if (e) { d.e = e; const f = hpetOw(); if (f) d.f = f; } }
-  { const bd = buddyCode(); if (bd) d.bd = bd; } if (bag.title) d.tt = String(bag.title).slice(0, 10); d.sp = sgMySp(); { const cf = clothMyCode(); if (cf) d.cf = cf; } /* 👕 1102c 입은 앞판 */ { const rl = myRoleLv(); if (rl != null) d.sl = rl; } { const t = bag.ssTrail | 0; if (t && ssOwn('t' + t)) d.sx = t; } // 👣 시즌 발자국 // 🏷️ 고른 칭호 · 💪 능력치 단계(공방전 무기 모양·팀 나누기) // 🐾 1024e 동료 펫 // 🐾 같이 산책하는 집 펫 · 👗 펫 옷
+  { const bd = buddyCode(); if (bd) d.bd = bd; } if (bag.title) d.tt = String(bag.title).slice(0, 10); d.sp = sgMySp(); { const cf = clothMyCode(); if (cf) d.cf = cf; } /* 👕 1102c 입은 앞판 */ { const rl = myRoleLv(); if (rl != null) d.sl = rl; } { const t = bag.ssTrail | 0; if (t && ssOwn('t' + t)) d.sx = t; } { const gl = glowMine(); if (gl) d.gl = gl; } /* ✨ 1108z63 별빛 오라 색 */ // 👣 시즌 발자국 // 🏷️ 고른 칭호 · 💪 능력치 단계(공방전 무기 모양·팀 나누기) // 🐾 1024e 동료 펫 // 🐾 같이 산책하는 집 펫 · 👗 펫 옷
   { const z = szCode(); if (z) d.sz = z; } /* 🍄🔬 1106f 크기 */
   if (jc.out && jcState() === 'run') d.o = 1; // 🌀 회전 막대에서 탈락
   if (isTeacher) d.t = tlCode(); // 선생님 모습 (등록된 선생님 기기만 서버가 받아 줘요)
@@ -14985,6 +14991,49 @@ function setTeachLook(a, code) {
   });
   a.tl = { objs, cape, trail: !!trail, tt: 0, last: a.g.position.clone(), sp: 0 }; a.tlCover = hat === 1 || hat === 2; /* 🎩 1102m */
 }
+/* ---------- ✨ 1108z63 학생 별빛 오라: 선생님 금빛 오라와 같은 모양 · 다른 색(은빛·하늘빛·분홍빛·초록빛) · 발밑 금빛 고리는 선생님만
+   얻는 법: 🌟 오늘의 주인공(state/hero {u, n, d 날짜, r 이유}) 그날 하루 · 🎓 마무리 축제 기간 모두 · 축제 패스 5단계(bag.ssOwn.gw 평생)
+   접속 정보 gl = 색 1~4 (친구 화면에도 보여요) ---------- */
+const GLOW_C = [null, ['🤍', '은빛', 0xB8C6DA], ['💙', '하늘빛', 0x3FB0FF], ['🩷', '분홍빛', 0xFF5AAE], ['💚', '초록빛', 0x3FD86A]];
+const HERO_R = ['👏 칭찬받을 일을 했어요', '🎂 생일 축하해요', '🎤 발표가 멋졌어요', '🤝 친구를 도와줬어요', '🌱 꾸준히 노력했어요', '🧹 우리 반을 위해 애썼어요'];
+const glowMats = {}, glowW = { seen: 0 };
+function glowMat(c) { const B = THREE.AdditiveBlending; return glowMats[c] ||= [new THREE.MeshBasicMaterial({ color: GLOW_C[c][2], transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }), new THREE.MeshBasicMaterial({ color: GLOW_C[c][2], transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: B }), new THREE.MeshBasicMaterial({ color: GLOW_C[c][2], transparent: true, opacity: 0.95, depthWrite: false, blending: B })]; }
+const heroToday = () => S.hero && S.hero.d === dayNum() ? S.hero : null;
+const glowWhy = () => isTeacher || !backend ? '' : heroToday()?.u === backend.uid ? 'hero' : ssnNow()?.id === 'fin' ? 'fin' : bag.ssOwn?.gw ? 'pass' : '';
+const glowMine = () => glowWhy() && !bag.gwOff ? (bag.gwC >= 1 && bag.gwC <= 4 ? bag.gwC : 2) : 0;
+function setGlow(a, c) {
+  if (!a) return; c = Number.isInteger(c) && c >= 1 && c <= 4 && !a.tcode ? c : 0; if ((a.glowC || 0) === c) return;
+  if (a.glow) { a.glow.parent?.remove(a.glow); a.glow = null; } a.glowC = c; if (!c) return;
+  const [m1, m2, m3] = glowMat(c), au = new THREE.Group(), c1 = new THREE.Mesh(TL_AURA_CYL, m1), c2 = new THREE.Mesh(TL_AURA_CYL, m2); c1.position.y = 1.15; c2.position.y = 1.0; c2.scale.set(0.78, 0.85, 0.78); au.add(c1, c2); au.userData = { c: [c1, c2], sp: [], m: [m1, m2] };
+  for (let k = 0; k < 7; k++) { const sp = new THREE.Mesh(TL_AURA_DOT, m3); sp.userData.a = k / 7 * Math.PI * 2; sp.userData.ph = k / 7; au.add(sp); au.userData.sp.push(sp); }
+  a.g.add(au); a.glow = au; }
+function glowUpdate() {
+  setGlow(player.avatar, glowMine()); for (const r of remotes.values()) setGlow(r.a, r.target?.gl | 0);
+  const t = performance.now() / 1000, p = 0.5 + 0.5 * Math.sin(t * 2.4); for (const c in glowMats) { glowMats[c][0].opacity = 0.2 + 0.12 * p; glowMats[c][1].opacity = 0.1 + 0.1 * (1 - p); }
+  for (const a of [player.avatar, ...[...remotes.values()].map(r => r.a)]) { const au = a?.glow; if (!au || a.g.visible === false) continue; const [c1, c2] = au.userData.c; c1.rotation.y = t * 0.6; c2.rotation.y = -t * 0.9;
+    for (const sp of au.userData.sp) { const k = (t * 0.35 + sp.userData.ph) % 1, an = sp.userData.a + t * 1.2; sp.position.set(Math.cos(an) * 0.82, 0.1 + k * 2.4, Math.sin(an) * 0.82); sp.scale.setScalar(0.4 + Math.sin(k * Math.PI)); } }
+  const H = heroToday(); if (H && H.at && glowW.seen !== H.at && backend) { glowW.seen = H.at; if (bag.heroSeen !== H.at) { bag.heroSeen = H.at; saveBag();
+    if (H.u === backend.uid) { playSfx('fanfare'); burst(player.pos.clone().setY(2.4), RAINBOW, 60, 6, 3); showBanner('🌟 오늘의 주인공!', `${HERO_R[H.r] || ''}\n오늘 하루 ✨ 별빛 오라로 반짝여요 · 색을 골라요`, 6000); setTimeout(openGlow, 2500); }
+    else if (!isTeacher) toast(`🌟 오늘의 주인공은 ${H.n || '친구'}! ${HERO_R[H.r] || ''}`, 'success'); } } }
+function openGlow() {
+  openLife('✨ 별빛 오라', (box) => { const draw = () => { box.textContent = ''; const why = glowWhy();
+    if (isTeacher) { box.append(el2('p', 'hint', '🧑‍🏫 선생님은 금빛 오라를 가지고 있어요. 학생은 오늘의 주인공 · 🎓 마무리 축제 기간 · 축제 패스 5단계로 별빛을 켜요.')); return; }
+    if (!why) { box.append(el2('p', 'lp-big', '🔒 아직 별빛이 없어요'), el2('p', 'hint', '🌟 선생님이 고른 「오늘의 주인공」은 그날 하루 반짝여요 · 🎓 마무리 축제 기간에는 모두 켤 수 있어요 · 축제 패스 5단계를 받으면 축제가 끝나도 계속!')); return; }
+    box.append(el2('p', 'lp-big', why === 'hero' ? '🌟 오늘의 주인공이라 오늘 하루 반짝여요!' : why === 'fin' ? '🎓 마무리 축제 기간이라 모두 반짝일 수 있어요!' : '✨ 축제 패스로 받은 별빛이에요 (계속 써요)'), el2('p', 'hint', '색을 골라요 · 친구 화면에도 보여요'));
+    const row = el2('div', 'row-center wrap'); row.style.gap = '8px'; box.append(row);
+    for (let c = 1; c <= 4; c++) { const [ic, nm, hex] = GLOW_C[c], on = !bag.gwOff && glowMine() === c, b = el2('button', 'btn', `${ic} ${nm}${on ? ' ✔' : ''}`); b.style.cssText = `min-width:110px;font-size:17px;padding:10px 14px;border:4px solid #${hex.toString(16).padStart(6, '0')};background:${on ? '#FFF6C8' : '#fff'}`; b.onclick = () => { bag.gwC = c; bag.gwOff = 0; saveBag(); playSfx('pick'); burst(player.pos.clone().setY(2), [hex, 0xFFFFFF], 24, 3, 1.5); draw(); }; row.append(b); }
+    const off = el2('button', 'btn', bag.gwOff ? '✨ 다시 켜기' : '🌙 잠깐 끄기'); off.style.marginTop = '10px'; off.onclick = () => { bag.gwOff = bag.gwOff ? 0 : 1; saveBag(); draw(); }; const r2 = el2('div', 'row-center'); r2.append(off); box.append(r2); }; draw(); }); }
+function openHeroT() { // 🧑‍🏫 오늘의 주인공 고르기: 접속한 학생 → 이유
+  if (!isTeacher) return; let pick = null;
+  openLife('🌟 오늘의 주인공', (box) => { const draw = () => { box.textContent = ''; const H = heroToday();
+    box.append(el2('p', 'hint', H ? `지금 오늘의 주인공: 🌟 ${H.n || '친구'} · ${HERO_R[H.r] || ''} (다시 고르면 바뀌어요)` : '오늘은 아직 주인공이 없어요. 접속한 학생 중에서 골라요.'));
+    const L = []; for (const [u, r] of remotes) if (!r.target?.t) L.push([u, cleanNick(r.target?.n) || '친구']);
+    if (!L.length) { box.append(el2('p', 'hint', '지금 접속한 학생이 없어요.')); return; }
+    const row = el2('div', 'row-center wrap'); row.style.gap = '6px'; box.append(row);
+    for (const [u, n] of L) { const b = el2('button', 'btn', `${pick?.[0] === u ? '✔ ' : ''}${n}`); b.style.background = pick?.[0] === u ? '#FFD23C' : '#fff'; b.onclick = () => { pick = [u, n]; draw(); }; row.append(b); }
+    if (!pick) return; box.append(el2('p', '', `🌟 ${pick[1]} — 이유를 골라요 (모두에게 보여요)`)); const r2 = el2('div', 'row-center wrap'); r2.style.gap = '6px'; box.append(r2);
+    HERO_R.forEach((t, i) => { const b = el2('button', 'btn', t); b.style.background = '#FFE7A8'; b.onclick = async () => { await adminDo({ hero: { u: pick[0], n: pick[1], d: dayNum(), r: i, at: Date.now() } }, `🌟 오늘의 주인공: ${pick[1]}`); closeLife(); }; r2.append(b); }); }; draw(); }); }
+function fillHeroAdmin() { const el = $('tpHeroNow'); if (!el) return; const H = heroToday(), t = H ? `오늘의 주인공: 🌟 ${H.n || '친구'} · ${HERO_R[H.r] || ''}` : '오늘은 아직 주인공이 없어요'; if (el.textContent !== t) el.textContent = t; }
 function updateTeachLooks(dt) {
   if (!joined) return;
   tlRingMat.opacity = 0.55 + Math.sin(time * 3) * 0.25;
@@ -14992,6 +15041,7 @@ function updateTeachLooks(dt) {
   for (const r of remotes.values()) setTeachLook(r.a, r.target.t | 0);
   if (player.avatar) setWear(player.avatar, inStage(player.pos.x, player.pos.z) ? STG_AHN : myWearCode()); // 🎤 1101d 공연장 안은 모두 안중근 복장
   for (const r of remotes.values()) setWear(r.a, inStage(r.pos.x, r.pos.z) ? STG_AHN : (Number.isInteger(r.target.w) ? r.target.w : 0));
+  try { glowUpdate(); } catch (e) { console.warn('glow', e); }
   { const t = bag.ssTrail | 0; if (player.avatar && t && ssOwn('t' + t)) ssnTrailFx(player.avatar, t); for (const r of remotes.values()) if (r.target.sx) ssnTrailFx(r.a, r.target.sx); } // 👣 1028n
   for (const a of [player.avatar, ...[...remotes.values()].map(r => r.a)]) { // ⭐ 랭킹 보상 옷: 도는 별 · 퍼덕이는 날개 · 불씨·별가루
     if (!a?.wearSpin) continue;
@@ -15533,7 +15583,7 @@ const TP_TABS = [['class', '🧑‍🏫 수업'], ['stat', '⭐ 칭찬·능력�
 // 1022b: 탭마다 보여 줄 순서 (제목으로 찾아요) · 마을 탭은 마을별 묶음 · 목록에 없는 것(선생님 모습·게시판 공지·업데이트 투표·마을 미션 기록·보상 투표 등)은 숨겨요
 const TP_LAYOUT = { /* 🗂️ 1108y */
   class: [/수업 도구/, /수업 마무리/, /문제 범위/, /문해력 학습지 함께 보기/, /쉬는 시간/],
-  stat: [/발표 칭찬/, /🗓️ 시즌/, /능력치 상한/, /레벨 경험치/],
+  stat: [/발표 칭찬/, /오늘의 주인공/, /🗓️ 시즌/, /능력치 상한/, /레벨 경험치/],
   heart: [/마음 우체통/, /학급회의/, /의견함/, /감사 게시판/, /건의함/, /이모티콘/, /채팅/, /닉네임 관리/],
   subj: [['📖 국어', [/한글 마을/]], ['🔤 영어', [/영어 마을 레슨 열기/, /영어 골든벨/]], ['🧮 수학', [/수학 광산/, /수학 달리기장/]], ['🏯 사회 (역사)', [/역사 마을/, /과거시험장/]], ['🏃 체육', [/체육 마당/]]],
   play: [/광장 트리/, /이벤트 켜고 끄기/, /성 공방전/, /* 🗑️ 1108z62 🎪 행사(예쁜 집 자랑 대회) · 🕵️ 히든 미션 빼요 */ /눈싸움 공방전/, /숨바꼭질/],
@@ -15571,6 +15621,7 @@ function initTpTabs() {
   $('tpMhBig')?.addEventListener('click', async () => { closeModals(); await mhLoad(); await mhCfg(); mhBig(kws.mt || 1); }); /* 📺 1108s */
   if ($('tpWalk')) { $('tpWalk').value = String(bag.tWalk || 1); $('tpWalk').onchange = () => { bag.tWalk = +$('tpWalk').value || 1; saveBag(); toast(`🏃 선생님 걷기 속도: ${bag.tWalk === 1 ? '기본' : bag.tWalk === 2 ? '2배' : `+${Math.round((bag.tWalk - 1) * 100)}%`}`, 'success'); }; } /* 🏃 1108r */
   $('tpEgOpen')?.addEventListener('click', () => { closeModals(); openEgAdmin(); });
+  $('tpHeroOpen')?.addEventListener('click', () => { closeModals(); openHeroT(); }); $('tpHeroOff')?.addEventListener('click', () => adminDo({ hero: null }, '🌟 오늘의 주인공을 해제했어요')); /* 🌟 1108z63 */
   $('tpMrOpen')?.addEventListener('click', () => { closeModals(); if (!inMrc(player.pos.x, player.pos.z)) { mrcTravel(true); setTimeout(openMrcMenu, 800); } else openMrcMenu(); }); /* 🏃 1108z32 새 달리기장 */
   $('tpPollOpen')?.addEventListener('click', () => { closeModals(); openPoll(); });
   $('tpCapsOpen')?.addEventListener('click', () => { closeModals(); openCaps(); });
@@ -16185,6 +16236,7 @@ function openWardrobe() {
   openLife('👕 옷가게 · 내 옷장', (box) => {
     box.textContent = '';
     box.append(el2('p', 'lp-big', `🐚 내 조개돈 ${bag.shell || 0}`), el2('p', 'hint', '산 옷은 이 기기에 저장되고, 입은 모습은 친구들에게도 보여요. 🏅 표시는 도감 배지를 받으면 생기고, ⭐ 표시는 주간 능력치 랭킹 1~3등 보상이에요.'));
+    if (glowWhy() || isTeacher) { const gb = el2('button', 'btn', '✨ 별빛 오라 색 고르기'); gb.style.cssText = 'background:#F4EEFF;margin:4px auto;display:block'; gb.onclick = () => { closeLife(); openGlow(); }; box.append(gb); } /* ✨ 1108z63 */
     wearCodyBox(box); /* 👗 1108z20 */ wearSetBox(box); /* 👔 1108z19 */ wearCopyBox(box); /* 👯 1108z16 */ wearLeftBox(box); /* 🤲 1108z20 */
     clothWardrobeBox(box); // 👕 1102c 내가 만든 옷
     for (const slot of WEAR_SLOTS) {
@@ -20390,6 +20442,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z63', d: '12월 8일', items: ['🌟 오늘의 주인공! 선생님이 고른 친구는 그날 하루 ✨ 별빛 오라로 반짝여요 (🤍 은빛 · 💙 하늘빛 · 🩷 분홍빛 · 💚 초록빛 중에 골라요)', '🎓 마무리 축제 기간에는 모두가 별빛을 켤 수 있어요 · 축제 패스 5단계를 받으면 축제가 끝나도 계속 반짝여요'] },
   { id: '1108z62', d: '12월 8일', items: ['🗑️ 🕵️ 히든 미션과 🏡 예쁜 집 자랑 대회가 없어졌어요'] },
   { id: '1108z61', d: '12월 8일', items: ['🗑️ 광장에 남아 있던 「⛄ 눈싸움 AI 연습」 표지판을 없앴어요'] },
   { id: '1108z60', d: '12월 8일', items: ['🧤 티볼 수비 연습에 송구가 생겼어요! 땅볼은 「🧤 줍기!」 → 「🎯 1루로 던지기!」 · 빨간 가상 주자보다 공이 먼저 1루에 닿으면 아웃', '⚾ 뜬공을 잡으면 두 손을 번쩍 · 「🎯 2루로 던지기」로 내야에 돌려줘요 · 던지는 몸짓과 날아가는 공이 보여요 (경기에서도 잡기 · 던지기 몸짓)'] },
@@ -30221,12 +30274,12 @@ setInterval(() => { try { scrTick(); } catch (e) { console.warn('scr', e); } }, 
 const SSNS = [
   { id: 's1', icon: '🍂', n: '시즌 1 · 가을 수확제', sub: '🎭 꿈끼 발표회를 준비해요 · 오늘의 할 일로 ⭐를 모아요', from: Date.UTC(2026, 10, 2) / 864e5, to: Date.UTC(2026, 10, 22) / 864e5, col: '#F08A24', bg: '#FFF1E0' },
   { id: 's2', icon: '❄️', n: '시즌 2 · 겨울 마을', sub: '눈 내린 마을', from: Date.UTC(2026, 10, 23) / 864e5, to: Date.UTC(2026, 11, 27) / 864e5 /* ❄️ 1106z2 11/30 → 11/23 당겨요 */, col: '#4A9AE8', bg: '#EAF4FF' },
-  { id: 'fin', icon: '🎓', n: '5학년 마무리 축제', sub: '시상식 · 명예의 전당 · 나의 성장 기록장 · 🛸 UFO 패스', from: Date.UTC(2026, 11, 28) / 864e5, to: Date.UTC(2027, 0, 5) / 864e5 /* 🎓 1108z16 1/5까지 */, col: '#B58CF0', bg: '#F4EEFF', finale: true, stars: [3, 7, 12, 18] /* 🛸 짧은 패스 4단계 */ },
+  { id: 'fin', icon: '🎓', n: '5학년 마무리 축제', sub: '시상식 · 명예의 전당 · 나의 성장 기록장 · 🛸 UFO 패스', from: Date.UTC(2026, 11, 28) / 864e5, to: Date.UTC(2027, 0, 5) / 864e5 /* 🎓 1108z16 1/5까지 */, col: '#B58CF0', bg: '#F4EEFF', finale: true, stars: [3, 7, 12, 18, 24] /* 🛸 짧은 패스 5단계 (1108z63 ✨ 별빛 오라 추가) */ },
 ];
 const SSN_STARS = [3, 6, 10, 15, 20, 26, 32, 40, 48, 56]; // 단계마다 필요한 누적 ⭐
 const ssnSt = (Z) => Z?.stars || SSN_STARS, ssnPass = (Z) => !!Z && (!Z.finale || !!SSN_REW[Z.id]), ssnPk = (id) => id === 'fin' ? 's3' : id; /* 🎓 1108z16 마무리 축제도 짧은 패스 · 서버 키 s3 */
 const SSN_REW = { // [종류, 키, 아이콘, 이름] · wear: 'h10' = 모자 10번 · pet: 펫 옷 키 · title: 칭호 키 · trail: 발자국 번호
-  fin: [['title', 'ssg', '🎉', '칭호 🎉축제손님'], ['trail', 't5', '🎊', '축제 꽃가루 발자국'], ['title', 'ssh', '🎓', '칭호 🎓멋진5학년'], ['ride', 'ufo', '🛸', 'UFO 탈것 (하늘을 날아요!)']], /* 🛸 1108z16 */
+  fin: [['title', 'ssg', '🎉', '칭호 🎉축제손님'], ['trail', 't5', '🎊', '축제 꽃가루 발자국'], ['title', 'ssh', '🎓', '칭호 🎓멋진5학년'], ['ride', 'ufo', '🛸', 'UFO 탈것 (하늘을 날아요!)'], ['glow', 'gw', '✨', '별빛 오라 (축제가 끝나도 계속 반짝여요!)']], /* 🛸 1108z16 · ✨ 1108z63 */
   s1: [['pet', 'maple', '🍁', '펫 단풍 스카프'], ['title', 'ssa', '🍂', '칭호 🍂수확꾼'], ['wear', 'f8', '🎤', '무대 헤드셋 마이크'], ['trail', 't1', '🍂', '단풍잎 발자국'], ['pet', 'scare', '🌾', '펫 허수아비 모자'],
     ['wear', 'h10', '🎃', '호박 모자'], ['title', 'ssb', '🎭', '칭호 🎭꿈끼스타'], ['trail', 't2', '✨', '무대 별빛 발자국'], ['wear', 'b10', '🍁', '단풍 망토'], ['title', 'ssc', '👑', '칭호 👑수확제왕']],
   s2: [['pet', 'wmuff', '🧣', '펫 눈꽃 털목도리'], ['title', 'ssd', '❄️', '칭호 ❄️눈송이'], ['wear', 'h19', '🎧', '털 귀마개'], ['trail', 't3', '❄️', '눈송이 발자국'],
@@ -30251,7 +30304,7 @@ function ssnStar(n = 1) { // ⭐ 시즌 별 (시즌이 열려 있을 때만 · �
   while (bag.ssn.lv < ssnSt(Z).length && bag.ssn.s >= ssnSt(Z)[bag.ssn.lv] && R[bag.ssn.lv]) { const [kind, key, ic, nm, also] = R[bag.ssn.lv]; bag.ssn.lv++; up = bag.ssn.lv; ssnGive(kind, key); for (const [k2, key2] of also || []) ssnGive(k2, key2); setTimeout(() => { playSfx('fanfare'); burst(player.pos.clone().setY(2.4), RAINBOW, 60, 6, 3); showBanner(`${Z.icon} 시즌 패스 ${up}단계!`, `${ic} ${nm}${(also || []).map(x => ` + ${x[2]} ${x[3]}`).join('')}을(를) 받았어요! ${ssnHow(kind)}`, 6500); }, 900); }
   saveBag(); if (up) backend.sspSet?.(ssnPk(Z.id), bag.ssn.lv);
 }
-const ssnHow = (kind) => kind === 'wear' ? '👕 옷가게에서 입어요' : kind === 'pet' ? '🐾 펫 가게에서 입혀요' : kind === 'title' ? '📊 → 🏷️ 내 칭호에서 달아요' : kind === 'ride' ? '🚲 탈것 가게에서 타요' : kind === 'hpet' ? '🐾 펫 가게에서 데려와요 (무료)' : kind === 'boat' ? '⛵ 조선소에서 배에 올려요' : kind === 'snow' ? '⛄ 광장 눈사람에 저절로 달려요' : '👣 시즌 창에서 골라요';
+const ssnHow = (kind) => kind === 'wear' ? '👕 옷가게에서 입어요' : kind === 'pet' ? '🐾 펫 가게에서 입혀요' : kind === 'title' ? '📊 → 🏷️ 내 칭호에서 달아요' : kind === 'ride' ? '🚲 탈것 가게에서 타요' : kind === 'hpet' ? '🐾 펫 가게에서 데려와요 (무료)' : kind === 'boat' ? '⛵ 조선소에서 배에 올려요' : kind === 'snow' ? '⛄ 광장 눈사람에 저절로 달려요' : kind === 'glow' ? '✨ 시즌 창 · 옷가게에서 색을 골라요' : '👣 시즌 창에서 골라요';
 function openSsnAirPick() { /* 🎁 1107x 시즌 2 패스 8단계: 🚁 드론 또는 🎈 열기구 하나 (한 번 고르면 바꿀 수 없어요) */
   if (airPicked() || isTeacher) return;
   openLife('🎁 하늘 탈것 고르기', (box) => { box.textContent = ''; box.append(el2('p', 'lp-big', '시즌 패스 8단계 보상!'), el2('p', 'hint', '셋 중 하나를 골라요 · 한 번 고르면 바꿀 수 없어요'));
@@ -30278,7 +30331,7 @@ function openSeason() {
     if (!Z) { const nx = SSNS.find(x => x.from > dayNum()); box.append(el2('p', 'vempty', nx ? `${nx.icon} ${nx.n}이(가) ${ssnMD(nx.from)}에 시작해요!` : '시즌이 모두 끝났어요. 1년 동안 수고했어요!')); return; }
     const head = el2('div', ''); head.style.cssText = `background:${Z.bg};border:3px solid ${Z.col};border-radius:14px;padding:10px 12px;text-align:center`;
     head.append(el2('div', 'lp-big', `${Z.icon} ${Z.n}`), el2('div', 'hint', `${ssnMD(Z.from)} ~ ${ssnMD(Z.to)} · ${ssnLeft(Z) ? `${ssnLeft(Z)}일 남았어요` : '오늘이 마지막 날!'} · ${Z.sub}`)); box.append(head);
-    if (Z.finale) box.append(el2('p', 'hint', '🎓 마무리 축제 주간이에요! 짧은 축제 패스 4단계 · 마지막 단계는 🛸 UFO!')); if (!ssnPass(Z)) return;
+    if (Z.finale) box.append(el2('p', 'hint', '🎓 마무리 축제 주간이에요! 짧은 축제 패스 5단계 · 4단계 🛸 UFO · 5단계 ✨ 별빛 오라(축제가 끝나도 계속)! 축제 기간에는 모두 별빛을 켤 수 있어요.')); { const gb = el2('button', 'btn', '✨ 별빛 오라 색 고르기'); gb.style.background = '#F4EEFF'; gb.onclick = () => { closeLife(); openGlow(); }; const gr = el2('div', 'row-center'); gr.append(gb); box.append(gr); } if (!ssnPass(Z)) return;
     const me = bag.ssn?.id === Z.id ? bag.ssn : { s: 0, lv: 0 }, R = SSN_REW[Z.id] || [], next = ssnSt(Z)[me.lv];
     box.append(el2('p', 'lp-big', isTeacher ? '🧑‍🏫 선생님은 모든 보상을 가지고 있어요' : `⭐ 시즌 별 ${me.s}개 · ${me.lv}단계${next != null && R[me.lv] ? ` (다음 단계까지 ⭐${next - me.s})` : ' · 🎉 모두 받았어요!'}`));
     box.append(el2('p', 'hint', `📋 오늘의 할 일 미션 하나 ⭐1 · 3개 모두 하면 ⭐1 더${Z.id === 's2' ? ' · 📰 문해력 학습지 제출 ⭐1 (채점 80점 넘으면 ⭐1 더)' : ''} · 받은 보상은 시즌이 끝나도 계속 가져요`));
@@ -30312,6 +30365,7 @@ function ssnTick() { // 1초마다: 시즌 버튼 · 광장 장식 · 처음 알
     const hb = $('hud').getBoundingClientRect(), top = Math.round(hb.bottom - 3) + 'px'; if (ssnW.btn.style.top !== top) ssnW.btn.style.top = top; }
   if (Z && joined && stateLoaded && ssnW.told !== Z.id && bag.ssnTold !== Z.id) { ssnW.told = Z.id; if (!isTeacher) { bag.ssnTold = Z.id; saveBag(); } setTimeout(() => { playSfx('fanfare'); showBanner(`${Z.icon} ${Z.n} 시작!`, `${Z.sub} · 화면 위 ${Z.icon} 시즌 패스 리본을 눌러 봐요`, 7000); }, 2500); }
   ssnSync(); ssnDeco(Z);
+  if (isTeacher && !$('teacherPanel').classList.contains('hidden')) fillHeroAdmin();
   if ($('tpSsnNow') && !$('teacherPanel').classList.contains('hidden')) { const t = Z ? `지금: ${Z.icon} ${Z.n} (${ssnMD(Z.from)}~${ssnMD(Z.to)})${S.ssnc && S.ssnc !== 'auto' ? ' · 🧑‍🏫 선생님이 미리 시작함' : ' · 날짜대로'}` : `지금은 시즌이 아니에요 · ${(SSNS.find(x => x.from > dayNum()) || {}).icon || ''} 다음 시즌 ${ssnMD((SSNS.find(x => x.from > dayNum()) || SSNS[0]).from)} 시작`; if ($('tpSsnNow').textContent !== t) $('tpSsnNow').textContent = t; }
 }
 function ssnDeco(Z) { // 🍂 광장 수확제 장식 · ❄️ 겨울 눈사람 (시즌마다)
