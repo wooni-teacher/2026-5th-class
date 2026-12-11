@@ -5225,7 +5225,7 @@ function sendPresence(time) {
   if (hide.prop) d.p = hide.prop; // 🙈 숨바꼭질 변신
   if (emoW.em) d.em = emoW.em.slice(0, 48); // 😀 내 이모티콘
   { const bq = boatPresQ(); if (bq >= 0) { d.v = BOAT_V; d.q = bq; if (sail.on) d.bk = boatLookStr(); } else if (mrc.on) { d.rc = Math.max(0, Math.min(2000, Math.round(Math.max(0, mrc.s) / 4))); /* 🏃 1108z31 달려요 (광차 없음) · 거리 ÷ 4 */ } else if (cart.on || mrail.on) { d.v = CART_V; } else if (boardW.on) { d.bo = `${boardW.cap}:${boardW.seat}`.slice(0, 80); } else { const v = myRideV(); if (v) { d.v = v; const q = myRideQ(); if (q) d.q = q; if (v === RIDE_MYR.v) d.mr = myrCode(); /* 🛠️ 1108z4 */ if (v === RIDE_SKY_V) { const sq = skyQ(); if (sq) d.sq = sq; } } } } // ⛵ 배 · 🚲 타고 있는 탈것 (탈 수 있는 곳에서만) · 🎨 꾸미기
-  { const e = hpetCode(); if (e) { d.e = e; const f = hpetOw(); if (f) d.f = f; } }
+  { const e = hpetCode(); if (e) { d.e = e; const f = hpetOw(); if (f) d.f = f; const pd = hpetDz(); if (pd) d.pd = pd; } } /* ✂️ 1108z68 pd 꾸민 펫 옷 */
   { const bd = buddyCode(); if (bd) d.bd = bd; } if (bag.title) d.tt = String(bag.title).slice(0, 10); d.sp = sgMySp(); { const cf = clothMyCode(); if (cf) d.cf = cf; } /* 👕 1102c 입은 앞판 */ { const rl = myRoleLv(); if (rl != null) d.sl = rl; } { const t = bag.ssTrail | 0; if (t && ssOwn('t' + t)) d.sx = t; } { const gl = glowMine(); if (gl) d.gl = gl; } /* ✨ 1108z63 별빛 오라 색 */ // 👣 시즌 발자국 // 🏷️ 고른 칭호 · 💪 능력치 단계(공방전 무기 모양·팀 나누기) // 🐾 1024e 동료 펫 // 🐾 같이 산책하는 집 펫 · 👗 펫 옷
   { const z = szCode(); if (z) d.sz = z; } /* 🍄🔬 1106f 크기 */
   if (jc.out && jcState() === 'run') d.o = 1; // 🌀 회전 막대에서 탈락
@@ -8149,7 +8149,7 @@ function canStand(x, z) {
   if (inCt(x, z)) return ctCanStand(x, z); /* 🗼 1108z20 협동 타워 */
   if (nvInWalk(x, z)) return true; /* 🧮 1106l 수학 해전 바다 · 부두 */
   if (inIsle(x, z)) return true; // 🏝️ 보물섬 (바다를 건너야 해서 배로만 와요)
-  if (inField(x, z) || inBeach(x, z) || inMount(x, z) || inHV(x, z) || inClass(x, z) || inArena(x, z) || inHomeRoom(x, z) || inMath(x, z) || inMineCave(x, z) || inRoom(x, z) || inHist(x, z) || inSiege(x, z) || inEV(x, z) || inMP(x, z) || inTrain(x, z)) return true; // 우리 집 마을 들판 · 바닷가 · 뒷산 (늘 열려 있어요)
+  if (inField(x, z) || inBeach(x, z) || inMount(x, z) || inHV(x, z) || inClass(x, z) || inHall(x, z) || inArena(x, z) || inHomeRoom(x, z) || inMath(x, z) || inMineCave(x, z) || inRoom(x, z) || inHist(x, z) || inSiege(x, z) || inEV(x, z) || inMP(x, z) || inTrain(x, z)) return true; // 우리 집 마을 들판 · 바닷가 · 뒷산 (늘 열려 있어요)
   if (!forestOpen()) return false;
   if (x >= FOREST.cx0 && x <= FOREST.cx1 && z >= FOREST.cz0 && z <= FOREST.cz1) return true;
   return x >= FOREST.x0 && x <= FOREST.x1 && z >= FOREST.z0 && z <= FOREST.z1;
@@ -12339,6 +12339,31 @@ function openYardShop(tab = 'yard') {
     box.append(grid);
   });
 }
+const pdzPv = { r: null, sc: null, cam: null, m: null, cv: null, raf: 0, key: '' };
+function pdzPreview(ki, acc, code) { // 꾸미는 동안만 작은 3D 미리보기 (창을 닫으면 정리)
+  if (!pdzPv.cv) { pdzPv.cv = document.createElement('canvas'); pdzPv.cv.width = 440; pdzPv.cv.height = 300; pdzPv.cv.style.cssText = 'width:220px;height:150px;display:block;margin:0 auto;border-radius:14px;background:linear-gradient(#E8F4FF,#FFF6E8)'; }
+  if (!pdzPv.r) { try { pdzPv.r = new THREE.WebGLRenderer({ canvas: pdzPv.cv, alpha: true, antialias: true }); pdzPv.r.setSize(440, 300, false); } catch (e) { pdzPv.r = null; return pdzPv.cv; }
+    pdzPv.sc = new THREE.Scene(); pdzPv.sc.add(new THREE.HemisphereLight(0xFFFFFF, 0x88AA66, 1.9)); const l = new THREE.DirectionalLight(0xFFF2DD, 2.2); l.position.set(2, 4, 3); pdzPv.sc.add(l); pdzPv.cam = new THREE.PerspectiveCamera(30, 440 / 300, 0.1, 30); pdzPv.cam.position.set(0, 1.5, 4.1); pdzPv.cam.lookAt(0, 0.62, 0); }
+  const key = `${ki}:${acc}:${code}`; if (pdzPv.key !== key) { if (pdzPv.m) pdzPv.sc.remove(pdzPv.m); pdzPv.m = hpetModel(ki, acc, false, 0, code + 1); pdzPv.sc.add(pdzPv.m); pdzPv.key = key; }
+  if (!pdzPv.raf) { let t0 = performance.now(); const loop = () => { if (!pdzPv.cv.isConnected || $('lifePanel').classList.contains('hidden')) { pdzPv.raf = 0; try { pdzPv.r?.dispose(); pdzPv.r?.forceContextLoss(); } catch (e) { } pdzPv.r = null; pdzPv.m = null; pdzPv.key = ''; return; }
+    const t = performance.now(), dt = Math.min(0.05, (t - t0) / 1000); t0 = t; if (pdzPv.m) { pdzPv.m.rotation.y += dt * 0.9; hpetAnim(pdzPv.m, dt, false); } pdzPv.r?.render(pdzPv.sc, pdzPv.cam); pdzPv.raf = requestAnimationFrame(loop); }; pdzPv.raf = requestAnimationFrame(loop); }
+  return pdzPv.cv; }
+function openPetDesign() { // ✂️ 1108z68 펫 옷 직접 꾸미기: 부분을 고르고 색을 톡톡 → 미리보기 → 입히기
+  const k = hpCur(), p = k && bag.hpet.pets[k]; if (!p) { toast('🐾 먼저 펫을 데려와요', 'info'); return; }
+  const D = pdzDec(Number.isInteger(p.dz) ? p.dz : pdzEnc({ bt: 1, bc: 6, b2: 2, nt: 1, nc: 0, ht: 1, hc: 8 }));
+  openLife('✂️ 펫 옷 직접 꾸미기', (box) => { const draw = () => { box.textContent = ''; const code = pdzEnc(D);
+    box.append(pdzPreview(hpIdx(k), p.acc | 0, code), el2('p', 'hint', '부분을 고르고 아래 색을 톡톡 눌러요 · 「👗 입히기」를 누르면 산책할 때 친구들 화면에도 보여요'));
+    const sec = (title, names, key, ckey, c2key) => { box.append(el2('h3', 'lp-sec', title)); const r = el2('div', 'row-center wrap'); r.style.gap = '6px';
+      names.forEach((n, i) => { const b = el2('button', 'btn', n); b.style.cssText = `font-size:15px;padding:6px 10px;background:${D[key] === i ? '#FFD23C' : '#fff'}`; b.onclick = () => { D[key] = i; playSfx('pick'); draw(); }; r.append(b); }); box.append(r);
+      const cols = (ck, label) => { const r2 = el2('div', 'row-center wrap'); r2.style.gap = '5px'; if (label) r2.append(el2('span', 'hint', label)); PDZ_COL.forEach((c, i) => { const b = el2('button', 'btn', ''); b.setAttribute('aria-label', `색 ${i + 1}`); b.style.cssText = `width:34px;height:34px;padding:0;border-radius:50%;background:#${c.toString(16).padStart(6, '0')};${D[ck] === i ? 'outline:4px solid #3B2F2A;outline-offset:2px' : ''}`; b.onclick = () => { D[ck] = i; draw(); }; r2.append(b); }); box.append(r2); };
+      if (D[key]) { cols(ckey, c2key ? '바탕' : ''); if (c2key && D[key] >= 2) cols(c2key, D[key] === 2 ? '테두리' : '줄무늬'); } };
+    sec('🧥 몸', PDZ_BODY, 'bt', 'bc', 'b2'); sec('🧣 목', PDZ_NECK, 'nt', 'nc'); sec('🎩 머리', PDZ_HAT, 'ht', 'hc');
+    const r = el2('div', 'row-center wrap'); r.style.cssText = 'gap:8px;margin-top:12px';
+    const wear = el2('button', 'btn', p.dzOn && p.dz === code ? '✅ 입고 있어요' : '👗 입히기'); wear.style.cssText = 'background:#BDE8B0;font-size:19px'; wear.onclick = () => { p.dz = code; p.dzOn = 1; p.ow = 0; saveBag(); hpetSync(); playSfx('fanfare'); toast('✂️ 내가 꾸민 옷을 입혔어요!', 'success'); draw(); };
+    const off = el2('button', 'btn', '벗기기'); off.style.background = '#fff'; off.disabled = !p.dzOn; off.onclick = () => { p.dzOn = 0; saveBag(); hpetSync(); toast('👗 옷을 벗었어요', 'info'); draw(); };
+    const rnd = el2('button', 'btn', '🎲 아무렇게나'); rnd.style.background = '#E8DDFB'; rnd.onclick = () => { const R = (n) => Math.floor(Math.random() * n); Object.assign(D, { bt: R(4), bc: R(12), b2: R(12), nt: R(3), nc: R(12), ht: R(6), hc: R(12) }); playSfx('pick'); draw(); };
+    const back = el2('button', 'btn', '← 펫 가게'); back.style.background = '#fff'; back.onclick = openPetShop;
+    r.append(wear, off, rnd, back); box.append(r); }; draw(); }); }
 function openPetShop() {
   openLife('🐾 펫 가게', (box) => {
     box.textContent = ''; const k = hpCur();
@@ -12357,10 +12382,11 @@ function openPetShop() {
         if (!own && O.mon && !inMon) return; // 계절이 아닌 옷은 산 사람만 보여요
         const card = el2('div', 'lp-card' + (on ? ' done' : '')); card.append(el2('div', 'lp-icon', O.icon), el2('div', 'lp-name', O.n), el2('div', 'lp-sub', O.ss ? (own ? '🗓️ 시즌 보상' : `🔒 ${O.ss}`) : O.theme ? (unl ? '🏘️ 마을 테마 옷' : `🔒 ${O.theme} 열려요`) : `🗓️ ${O.d}`));
         const b = el2('button', 'btn lp-btn', on ? '벗기기' : own ? '입히기' : O.ss ? '🔒 시즌 보상' : `🐚 ${O.pr}`); b.disabled = !p && own || (!own && (O.ss || !unl || (bag.shell || 0) < O.pr));
-        b.onclick = () => { if (!own) { if (!unl || (bag.shell || 0) < O.pr) return; bag.shell -= O.pr; bag.hpet.own[i] = 1; toast(`👗 ${O.icon} ${O.n}을(를) 샀어요!`, 'success'); playSfx('coin'); if (p) p.ow = i; }
-          else if (p) { p.ow = on ? 0 : i; toast(on ? '👗 옷을 벗었어요' : `👗 ${O.icon} ${O.n}을(를) 입었어요!`, 'success'); playSfx('pick'); }
+        b.onclick = () => { if (!own) { if (!unl || (bag.shell || 0) < O.pr) return; bag.shell -= O.pr; bag.hpet.own[i] = 1; toast(`👗 ${O.icon} ${O.n}을(를) 샀어요!`, 'success'); playSfx('coin'); if (p) { p.ow = i; p.dzOn = 0; } }
+          else if (p) { p.ow = on ? 0 : i; p.dzOn = 0; toast(on ? '👗 옷을 벗었어요' : `👗 ${O.icon} ${O.n}을(를) 입었어요!`, 'success'); playSfx('pick'); }
           saveBag(); updateHUD(null); hpetSync(); refillLife(); };
         card.append(b); grid.append(card); });
+      { const dzb = el2('button', 'btn', p?.dzOn ? '✂️ 내가 꾸민 옷 고치기 (입는 중)' : '✂️ 펫 옷 직접 꾸미기'); dzb.style.cssText = 'background:#FFD6E5;font-size:18px;margin:8px auto;display:block'; dzb.disabled = !p; dzb.onclick = openPetDesign; box.append(dzb); } /* ✂️ 1108z68 */
       box.append(grid, el2('p', 'hint', '계절 옷은 그 달에만 팔아요 (산 옷은 언제든 입어요). 모자 옷을 입으면 리본·모자·왕관은 잠깐 숨어요. 산책할 때 친구들 화면에도 보여요.'));
     }
   });
@@ -15118,6 +15144,8 @@ function renderTeachLookUI() {
    ===================================================================== */
 const CR = { x: 650, z: 0, w: 28, d: 24 }; // 교실 가운데와 크기
 const inClass = (x, z) => x >= CR.x - CR.w / 2 + 0.6 && x <= CR.x + CR.w / 2 - 0.6 && z >= CR.z - CR.d / 2 + 0.6 && z <= CR.z + CR.d / 2 - 0.6;
+const HL = { x0: 612, x1: 688, z0: CR.z + CR.d / 2 + 0.15, z1: CR.z + CR.d / 2 + 7.15 }; /* 🏫 1108z68 학교 복도: 교실 뒷문 밖 · 동쪽 끝이 현관 */
+const inHall = (x, z) => (x >= HL.x0 + 0.5 && x <= HL.x1 - 0.5 && z >= HL.z0 + 0.1 && z <= HL.z1 - 0.5) || (Math.abs(x - CR.x) <= 1.0 && z >= CR.z + CR.d / 2 - 1.2 && z <= HL.z0 + 0.6);
 const classRegion = () => joined && player.pos.x > 600 && player.pos.x < 700 && player.pos.z < 30;
 const SEATS = []; // [{ n, r 줄, c 칸, x, z (의자 자리) }]
 for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) SEATS.push({ n: r * 5 + c + 1, r, c, x: CR.x - 8 + c * 4, z: CR.z - 2.5 + r * 4.6 + 1.0 });
@@ -15167,7 +15195,7 @@ function buildClassroom() {
   box(g, W, 0.2, D, 0xD9B07A, X, 0, Z);                                                              // 나무 바닥 (위가 0.1)
   for (let i = -W / 2 + 1; i < W / 2; i += 2) box(g, 0.04, 0.02, D - 0.2, 0xC49A64, X + i, 0.11, Z, o); // 마루 줄
   const wall = 0xFFF3DC, trim = 0xB07C50;
-  box(g, W + 0.6, H, 0.3, wall, X, H / 2, Z - D / 2); box(g, W + 0.6, H, 0.3, wall, X, H / 2, Z + D / 2);   // 앞뒤 벽
+  box(g, W + 0.6, H, 0.3, wall, X, H / 2, Z - D / 2); for (const s2 of [-1, 1]) box(g, W / 2 - 1.0, H, 0.3, wall, X + s2 * (W / 4 + 0.65), H / 2, Z + D / 2); box(g, 2.0, 0.6, 0.3, wall, X, H - 0.3, Z + D / 2, o);   // 앞뒤 벽 (🏫 1108z68 뒷문은 복도로 뚫려 있어요)
   box(g, 0.3, H, D, wall, X - W / 2, H / 2, Z); box(g, 0.3, H, D, wall, X + W / 2, H / 2, Z);              // 옆 벽
   for (const z of [Z - D / 2, Z + D / 2]) box(g, W + 0.6, 0.25, 0.34, trim, X, H, z, o);
   box(g, 0.34, 0.25, D, trim, X - W / 2, H, Z, o); box(g, 0.34, 0.25, D, trim, X + W / 2, H, Z, o);
@@ -15198,8 +15226,9 @@ function buildClassroom() {
   box(g, 0.15, 3.0, 5.4, trim, X + W / 2 - 0.2, 1.8, Z + 1, o);
   cls.log = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.75), new THREE.MeshBasicMaterial({ map: cls.logTex, toneMapped: false }));
   cls.log.position.set(X + W / 2 - 0.3, 1.8, Z + 1); cls.log.rotation.y = -Math.PI / 2; g.add(cls.log);
-  box(g, 2.2, 2.6, 0.12, 0x8A5A34, X, 1.3, Z + D / 2 - 0.2, o); ball(g, 0.08, C.gold, X + 0.8, 1.3, Z + D / 2 - 0.28, o); // 문
-  signPlane(g, ['🚪 밖으로'], 1.8, 0.45, X, 2.85, Z + D / 2 - 0.3, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false });
+  for (const s2 of [-1, 1]) box(g, 0.14, 2.6, 0.4, 0x8A5A34, X + s2 * 1.07, 1.3, Z + D / 2, o); box(g, 2.3, 0.14, 0.4, 0x8A5A34, X, 2.62, Z + D / 2, o); // 문틀
+  signPlane(g, ['🚪 복도'], 1.8, 0.45, X, 2.95, Z + D / 2 - 0.2, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false });
+  buildHall(g); /* 🏫 1108z68 */
   // 발표 자리 빛기둥 (자리마다 하나, 발언권·팀 발표 때 켜져요)
   const spotMat = new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
   const spotGeo = new THREE.CylinderGeometry(0.85, 0.85, 5, 18, 1, true);
@@ -15211,10 +15240,28 @@ function buildClassroom() {
   const sc = scene.getObjectByName('School');
   const door = sc ? sc.localToWorld(new V3(0, 0, -5.4)) : new V3(0, 0, -36.6);
   cls.door = door;
-  addInteract({ pos: door.clone().setY(1), r: 3.2, text: () => ['교실로 들어가기 🏫', S.meeting ? `📋 ${S.meeting.mo}월 학급회의 중!` : '우리 반 교실'], run: () => goClass(true) });
-  addInteract({ pos: new V3(X, 1, Z + D / 2 - 1.2), r: 2.4, text: () => ['밖으로 나가기 🚪', '학교 앞으로'], run: () => goClass(false) });
+  addInteract({ pos: door.clone().setY(1), r: 3.2, text: () => ['학교로 들어가기 🏫', S.meeting ? `📋 ${S.meeting.mo}월 학급회의 중! · 복도 → 우리 반 교실` : '복도를 지나 우리 반 교실로'], run: () => goClass('hall') });
+  addInteract({ pos: new V3(HL.x1 - 1.6, 1, (HL.z0 + HL.z1) / 2), r: 2.6, text: () => ['밖으로 나가기 🚪', '현관 · 학교 앞으로'], run: () => goClass(false) });
   for (const s of SEATS) addInteract({ pos: new V3(s.x, 1, s.z), r: 1.1, text: () => mySeat() === s ? ['일어서기', `🪑 ${s.n}번 자리`] : ['앉기 🪑', `${s.n}번 자리 · ${teamOf(s)}팀`], run: () => sitAt(s) });
   renderBoard(true); renderLog(true);
+}
+function buildHall(g) { // 🏫 1108z68 학교 복도: 반들반들 바닥 · 창문 · 사물함 · 게시판 · 다른 반 문 · 정수기 · 신발장 · 현관
+  const o = { solid: false }, H = 3.2, x0 = HL.x0, x1 = HL.x1, z0 = HL.z0, z1 = HL.z1, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = x1 - x0, wall = 0xF4F0E6, trim = 0x9AA6B0;
+  box(g, L, 0.2, z1 - z0 + 0.3, 0xC8D4D8, cx, 0, cz); for (let x = x0 + 1; x < x1; x += 2) box(g, 0.03, 0.02, z1 - z0, 0xB2C0C6, x, 0.11, cz, o); box(g, L - 2, 0.02, 0.5, 0x9FC9E0, cx, 0.115, cz, o); // 바닥 · 가운데 줄
+  box(g, L + 0.3, H, 0.3, wall, cx, H / 2, z1); box(g, 0.3, H, z1 - z0, wall, x0, H / 2, cz); box(g, 0.3, H, z1 - z0, wall, x1, H / 2, cz); // 남쪽 벽 · 양 끝
+  for (const [a, b] of [[x0, CR.x - CR.w / 2 - 0.3], [CR.x + CR.w / 2 + 0.3, x1]]) box(g, b - a, H, 0.3, wall, (a + b) / 2, H / 2, z0); // 북쪽 벽 (교실 옆)
+  for (const z of [z0, z1]) box(g, L + 0.3, 0.3, 0.34, trim, cx, 0.15, z, o); box(g, L + 0.3, 0.2, 0.34, trim, cx, H, z1, o);
+  for (let x = x0 + 4; x < x1 - 4; x += 6) { box(g, 3.2, 1.5, 0.08, 0xBFE6FF, x, 1.95, z1 - 0.18, o); box(g, 3.3, 0.1, 0.12, trim, x, 1.2, z1 - 0.2, o); box(g, 0.08, 1.55, 0.1, trim, x, 1.95, z1 - 0.2, o); } // 창문
+  signPlane(g, ['5학년 1반'], 2.0, 0.5, CR.x, 2.95, z0 + 0.2, { font: 44, pad: 4, fg: '#FFFFFF', bg: '#3A6FD8', stroke: false }).rotation.y = Math.PI;
+  const LC = [0xE2584A, 0xF2A33C, 0xFFD23C, 0x5FBE5A, 0x4A9AE8, 0x8E5BD8];
+  for (let i = 0; i < 15; i++) { const x = CR.x - 13 + i * 0.95 + (i >= 8 ? 4.5 : 0) - (i >= 8 ? 0.5 : 0), c = LC[i % 6]; if (Math.abs(x - CR.x) < 1.6) continue; box(g, 0.88, 1.5, 0.5, c, x, 0.85, z0 + 0.45); box(g, 0.5, 0.06, 0.02, 0xFFFFFF, x, 1.3, z0 + 0.71, o); ball(g, 0.04, 0x3B2F2A, x + 0.3, 0.9, z0 + 0.72, o); } // 🎒 사물함 15칸
+  signPlane(g, ['🎒 우리 반 사물함'], 2.6, 0.4, CR.x - 8, 1.85, z0 + 0.72, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI;
+  for (const [x, n] of [[x0 + 6, '5학년 2반'], [x0 + 14, '5학년 3반'], [x1 - 16, '5학년 4반']]) { box(g, 2.0, 2.5, 0.12, 0x8A5A34, x, 1.25, z0 + 0.2, o); ball(g, 0.07, C.gold, x - 0.7, 1.25, z0 + 0.28, o); box(g, 0.7, 0.5, 0.04, 0xBFE6FF, x, 1.8, z0 + 0.27, o); signPlane(g, [n], 1.6, 0.4, x, 2.85, z0 + 0.25, { font: 40, pad: 4, fg: '#FFFFFF', bg: '#6A7F94', stroke: false }).rotation.y = Math.PI; } // 다른 반 (닫혀 있어요)
+  { const bx = x1 - 9; box(g, 4.2, 2.2, 0.08, 0xC8A070, bx, 1.75, z0 + 0.2, o); const PC = [0xFF9AB8, 0xFFE066, 0x9FD3FF, 0xB8E6A0, 0xFFC08A, 0xD6B8F0]; for (let i = 0; i < 6; i++) box(g, 1.0, 0.7, 0.02, PC[i], bx - 1.35 + (i % 3) * 1.35, 2.25 - Math.floor(i / 3) * 0.95, z0 + 0.26, o); signPlane(g, ['🎨 우리 반 작품'], 2.2, 0.38, bx, 3.0, z0 + 0.26, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI; } // 게시판
+  { const fx = x0 + 2; box(g, 0.8, 1.2, 0.6, 0xE8EEF2, fx, 0.6, z1 - 0.5); box(g, 0.5, 0.3, 0.05, 0x6FC3F2, fx, 1.0, z1 - 0.8, o); cyl(g, 0.18, 0.4, 0x9FD3FF, fx, 1.45, z1 - 0.5, { solid: false, emissive: 0.2 }); signPlane(g, ['🚰 정수기'], 1.3, 0.35, fx, 2.0, z1 - 0.8, { font: 36, pad: 3, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }); }
+  signPlane(g, ['🚻 화장실 →'], 1.8, 0.4, x0 + 0.2, 2.4, cz, { font: 36, pad: 3, fg: '#FFFFFF', bg: '#4A9AE8', stroke: false }).rotation.y = Math.PI / 2;
+  signPlane(g, ['🤫 복도에서는 사뿐사뿐 걸어요'], 4.0, 0.45, cx - 10, 2.75, z1 - 0.2, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF3C4', stroke: false });
+  { const ex = x1 - 1.6; for (let i = 0; i < 3; i++) box(g, 0.6, 1.6, 0.45, 0xB88A55, ex - 2.4 + i * 0.7, 0.8, z1 - 0.4); box(g, 2.4, 2.8, 0.12, 0xBFE6FF, x1 - 0.2, 1.4, cz, { solid: false, ry: Math.PI / 2 }); signPlane(g, ['🚪 현관 · 밖으로'], 2.2, 0.45, x1 - 0.25, 3.0, cz, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = -Math.PI / 2; signPlane(g, ['👟 신발장'], 1.4, 0.35, ex - 1.7, 1.85, z1 - 0.65, { font: 36, pad: 3, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }); }
 }
 async function goClass(inside, quiet) {
   if (hv.travel || !joined) return;
@@ -15224,10 +15271,11 @@ async function goClass(inside, quiet) {
   closeModals(); mtn.view = null; cls.view = false; playAct(player.avatar, null);
   const boat = document.querySelector('#travelFx .tv-boat');
   if (boat) boat.textContent = '🏫';
-  $('travelText').textContent = inside ? '🏫 교실로 들어가는 중…' : '🌳 학교 밖으로 나가는 중…';
+  $('travelText').textContent = inside === 'hall' ? '🏫 학교 현관으로 들어가는 중…' : inside ? '🏫 교실로 들어가는 중…' : '🌳 학교 밖으로 나가는 중…';
   $('travelFx').classList.remove('hidden');
   await sleep(450);
-  if (inside) {
+  if (inside === 'hall') { player.pos.set(HL.x1 - 2.6, 0.12, (HL.z0 + HL.z1) / 2); player.heading = -Math.PI / 2; camYaw = Math.PI / 2; camPitch = 0.35; }
+  else if (inside) {
     const h = Math.abs([...String(backend.uid || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7));
     player.pos.set(CR.x - 6 + (h % 13), 0.12, CR.z + CR.d / 2 - 2.2 - ((h >> 5) % 2) * 1.2); player.heading = Math.PI; camYaw = 0; camPitch = 0.7;
   } else {
@@ -15239,7 +15287,8 @@ async function goClass(inside, quiet) {
   await sleep(350);
   $('travelFx').classList.add('hidden'); if (boat) setTimeout(() => { boat.textContent = '⛵'; }, 300);
   hv.travel = false;
-  if (inside) toast(S.meeting ? `📋 ${S.meeting.mo}월 학급회의 중이에요 · 빈 책상 뒤 의자에서 E(누르기)로 앉아요` : '🏫 우리 반 교실이에요! 의자에서 E(누르기)로 앉을 수 있어요', 'info');
+  if (inside === 'hall') toast('🏫 학교 복도예요! 「5학년 1반」 문으로 들어가면 우리 반 교실이에요', 'info');
+  else if (inside) toast(S.meeting ? `📋 ${S.meeting.mo}월 학급회의 중이에요 · 빈 책상 뒤 의자에서 E(누르기)로 앉아요` : '🏫 우리 반 교실이에요! 의자에서 E(누르기)로 앉을 수 있어요', 'info');
   updateHUD(null); renderMeetUI();
 }
 function sitAt(s) {
@@ -16936,9 +16985,16 @@ const PET_OUTFITS = [null,
   { k: 'scare', icon: '🌾', n: '허수아비 모자', ss: '🍂 시즌 1 패스 5단계', hat: true },
   { k: 'wmuff', icon: '🧣', n: '눈꽃 털목도리', ss: '❄️ 시즌 2 패스 1단계' }, { k: 'rudolph', icon: '🦌', n: '루돌프 뿔', ss: '❄️ 시즌 2 패스 5단계', hat: true }, // ❄️ 1106z
 ];
+/* ✂️ 1108z68 내가 꾸미는 펫 옷: 몸(망토 3가지) · 목(목도리 · 나비넥타이) · 머리(모자 5가지) + 색 12가지 → 숫자 하나(접속 정보 pd = 코드+1)로 친구 화면에도 */
+const PDZ_COL = [0xE2384A, 0xF28C28, 0xFFD23C, 0x4FA84A, 0x5FD3C0, 0x6FC3F2, 0x3A6FD8, 0x8E5BD8, 0xFF8AB8, 0xFFFFFF, 0x2B2B36, 0x8A5A34];
+const PDZ_BODY = ['없음', '🧥 망토', '🎀 테두리 망토', '🦓 줄무늬 망토'], PDZ_NECK = ['없음', '🧣 목도리', '🎀 나비넥타이'], PDZ_HAT = ['없음', '🎉 고깔모자', '🧶 털모자', '🎀 큰 리본', '🌸 꽃 화관', '👑 왕관'];
+const pdzEnc = (D) => ((((((D.bt | 0) * 12 + (D.bc | 0)) * 12 + (D.b2 | 0)) * 3 + (D.nt | 0)) * 12 + (D.nc | 0)) * 6 + (D.ht | 0)) * 12 + (D.hc | 0);
+const pdzDec = (c) => { c = Math.max(0, c | 0); const r = (n) => { const v = c % n; c = Math.floor(c / n); return v; }; const hc = r(12), ht = r(6), nc = r(12), nt = r(3), b2 = r(12), bc = r(12), bt = r(4); return { bt, bc, b2, nt, nc, ht, hc }; };
+const PDZ_MAX = 4 * 12 * 12 * 3 * 12 * 6 * 12;
 const petMonth = () => new Date((backend?.now ? backend.now() : Date.now()) + 9 * 3600000).getUTCMonth() + 1;
 const petOwOwn = (i) => isTeacher || !!bag.hpet?.own?.[i] || (PET_OUTFITS[i]?.ss && !!bag.ssOwn?.[PET_OUTFITS[i].k]);
-const petOwOf = (p) => { const i = p?.ow | 0; return i && PET_OUTFITS[i] && petOwOwn(i) ? i : 0; };
+const petOwOf = (p) => { if (p?.dzOn) return 0; const i = p?.ow | 0; return i && PET_OUTFITS[i] && petOwOwn(i) ? i : 0; };
+const petDzOf = (p) => p?.dzOn && Number.isInteger(p.dz) && p.dz >= 0 && p.dz < PDZ_MAX ? p.dz + 1 : 0; /* ✂️ 1108z68 */
 const HPET_REWARD = [ // 친밀도 단계마다 생기는 것
   [1, '🏷️ 이름 지어 주기'], [2, '🎀 리본 달기'], [3, '💗 산책할 때 머리 위로 하트가 뿅뿅'], [4, '🎁 매일 집에 오면 펫이 조개를 물어와요'],
   [5, '🎩 모자 · 🐾 재주 부리기'], [6, '🏠 집 안에 펫 집이 생겨요'], [7, '🏷️ 내 이름표 옆에 펫 표시'], [8, '🎁 물어오는 선물이 더 커져요'],
@@ -16952,10 +17008,11 @@ const hpIdx = (k) => HPETS.findIndex(h => h.k === k);
 const hpDay = (p) => { if (p.day?.d !== dayNum()) p.day = { d: dayNum() }; return p.day; };
 const hpMood = (p) => { const d = dayNum() - (p.last ?? dayNum()); return d <= 0 ? ['😊', '신나요!'] : d <= 2 ? ['🙂', '오늘도 놀아 줘요'] : ['😢', '보고 싶었어요…']; };
 const hpetOw = () => { const k = hpCur(); return k && bag.hpet.walk && joined ? petOwOf(bag.hpet.pets[k]) : 0; };
+const hpetDz = () => { const k = hpCur(); return k && bag.hpet.walk && joined ? petDzOf(bag.hpet.pets[k]) : 0; };
 function hpetCode() { const k = hpCur(); if (!k || !bag.hpet.walk || !joined || playZoneHere()) return 0; /* 🎮 1107l 놀이 중에는 펫이 쉬어요 */ if (bag.ride === 'hp_' + k && !rideBlockMe()) return 0; /* 🐾 1105zx 내 펫을 타고 있으면 따라오는 펫은 숨겨요 */ const p = bag.hpet.pets[k], lv = hpLv(p.a); return 1 + hpIdx(k) * 64 + (p.acc | 0) * 16 + (lv >= 3 ? 8 : 0) + (lv >= 7 ? 4 : 0) + (lv >= 9 ? 2 : 0) + (lv >= 10 ? 1 : 0); } // 종류 · 꾸미기 · 하트(Lv3) · 이름표(Lv7) · 반짝(Lv9) · 단짝(Lv10)
 const hpDecode = (e) => { e = (e | 0) - 1; if (e < 0) return null; return { k: Math.floor(e / 64), acc: (e >> 4) & 3, heart: !!(e & 8), tag: !!(e & 4), spark: !!(e & 2), best: !!(e & 1) }; };
 function hpetTag(e) { const d = hpDecode(e); if (!d || !d.tag) return ''; return ' ' + (HPETS[d.k]?.icon || '') + (d.best ? '💞' : ''); }
-function hpetModel(ki, acc = 0, spark = false, ow = 0) { // 🐾 네모네모 귀여운 동물 (앞 = +z) · ow: 👗 펫 옷
+function hpetModel(ki, acc = 0, spark = false, ow = 0, dz = 0) { // 🐾 네모네모 귀여운 동물 (앞 = +z) · ow: 👗 펫 옷
   const H = HPETS[ki] || HPETS[0], g = new THREE.Group(), o = { solid: false }, b = new THREE.Group(); g.add(b); g.userData.body = b;
   const c = H.col, d = H.dark;
   if (H.peng) { box(b, 0.3, 0.32, 0.04, 0xFFFFFF, 0, 0.32, 0.22, o); box(b, 0.26, 0.18, 0.04, 0xFFFFFF, 0, 0.66, 0.225, o); } // 🐧 흰 배 · 흰 얼굴
@@ -16980,7 +17037,7 @@ function hpetModel(ki, acc = 0, spark = false, ow = 0) { // 🐾 네모네모 �
   const ey = H.bird ? 0.72 : H.round ? 0.42 : 0.72, ez = H.bird ? 0.22 : H.round ? 0.28 : 0.49;
   if (!H.gecko) for (const s of [-1, 1]) { box(b, 0.07, 0.08, 0.02, 0x1E1E24, s * 0.1, ey, ez, o); box(b, 0.025, 0.025, 0.01, 0xFFFFFF, s * 0.1 + 0.015, ey + 0.02, ez + 0.012, o); box(b, 0.07, 0.035, 0.01, 0xFF9AB0, s * 0.15, ey - 0.07, ez, o); }
   // 🎯 1024n 펫마다 몸에 맞춘 꾸미기: 머리 위(hg · 히로는 머리를 따라 움직여요) · 눈 · 목 · 몸(망토)
-  const q = { solid: false, surf: null }, U = g.userData.gecko, OW = PET_OUTFITS[ow]; if (OW?.hat) acc = 0;
+  const q = { solid: false, surf: null }, U = g.userData.gecko, DZ = dz > 0 && dz <= PDZ_MAX ? pdzDec(dz - 1) : null, OW = DZ ? null : PET_OUTFITS[ow]; if (OW?.hat || DZ?.ht) acc = 0;
   const FT = H.gecko ? { hp: U.head, hy: 0.078, hz: -0.01, hs: 0.62 }
     : H.bird ? { hp: b, hy: 0.81, hz: 0.06, hs: 0.86, ey: 0.72, ez: 0.22, col: ['xz', 0, 0.535, 0.06, 0.19, 0.18], body: [0.42, 0.42, 0.42, 0.32, 0], cf: -0.1 }
     : H.round ? { hp: b, hy: 0.49, hz: 0.06, hs: 0.92, ey: 0.42, ez: 0.275, col: ['xy', 0, 0.28, 0.1, 0.27, 0.23], body: [0.5, 0.42, 0.55, 0.28, 0], cf: -0.1 }
@@ -17030,6 +17087,15 @@ function hpetModel(ki, acc = 0, spark = false, ow = 0) { // 🐾 네모네모 �
     if (k === 'liberty') { cyl(hg, 0.16, 0.06, 0x6FBFA0, 0, 0.02, 0, q); for (let i = 0; i < 5; i++) { const t = -Math.PI / 2 + (i - 2) * 0.45; mesh(PYR, hg, 0.05, 0.16, 0.05, 0x6FBFA0, Math.sin(t + Math.PI / 2) * 0.13, 0.1, -Math.cos(t + Math.PI / 2) * 0.13, q); } }
     if (k === 'pirate') { box(hg, 0.38, 0.1, 0.24, 0x1E1E22, 0, 0.04, 0, q); box(hg, 0.24, 0.12, 0.2, 0x1E1E22, 0, 0.13, 0, q); ball(hg, 0.04, 0xFFFFFF, 0, 0.08, 0.13, q); box(hg, 0.3, 0.02, 0.02, 0xE8C547, 0, 0.01, 0.12, q); }
   }
+  if (DZ) { const P = (i) => PDZ_COL[i] ?? 0xFFFFFF, c1 = P(DZ.bc), c2 = P(DZ.b2), nc = P(DZ.nc), hc = P(DZ.hc); /* ✂️ 1108z68 내가 꾸민 옷 */
+    if (DZ.bt === 1) cloak(c1); else if (DZ.bt === 2) cloak(c1, null, c2); else if (DZ.bt === 3) cloak(c1, c2);
+    if (DZ.nt === 1) { const [ex, ey, ez] = collar(nc, 0.09); box(b, 0.08, 0.2, 0.04, nc, ex, ey - 0.06, ez, q); }
+    else if (DZ.nt === 2) { const [, ey, ez] = collar(nc, 0.035); const bw = H.gecko ? 0.6 : 1; box(b, 0.06 * bw, 0.06 * bw, 0.05, shade(nc, 0.85), 0, ey + 0.04, ez, q); for (const s2 of [-1, 1]) mesh(PYR, b, 0.1 * bw, 0.1 * bw, 0.04, nc, s2 * 0.065 * bw, ey + 0.04, ez, { solid: false, surf: null, rz: s2 * Math.PI / 2 }); }
+    if (DZ.ht === 1) { mesh(CONE, hg, 0.2, 0.34, 0.2, hc, 0, 0.18, 0, q); cyl(hg, 0.205, 0.05, 0xFFFFFF, 0, 0.02, 0, q); ball(hg, 0.055, 0xFFFFFF, 0, 0.37, 0, q); }
+    else if (DZ.ht === 2) { mesh(SPH_MID, hg, 0.24, 0.17, 0.24, hc, 0, -0.01, 0, q); cyl(hg, 0.245, 0.07, shade(hc, 0.82), 0, 0.0, 0, q); ball(hg, 0.075, 0xFFFFFF, 0, 0.18, 0, q); }
+    else if (DZ.ht === 3) { box(hg, 0.1, 0.09, 0.08, shade(hc, 0.85), 0, 0.05, 0, q); for (const s2 of [-1, 1]) mesh(PYR, hg, 0.16, 0.16, 0.07, hc, s2 * 0.11, 0.05, 0, { solid: false, surf: null, rz: s2 * Math.PI / 2 }); }
+    else if (DZ.ht === 4) for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2; ball(hg, 0.065, i % 2 ? 0xFFFFFF : hc, Math.cos(t) * 0.17, 0.02, Math.sin(t) * 0.15, q); }
+    else if (DZ.ht === 5) { cyl(hg, 0.13, 0.08, hc, 0, 0.05, 0, { solid: false, surf: null, emissive: 0.25 }); for (let i = 0; i < 5; i++) mesh(PYR, hg, 0.05, 0.09, 0.05, hc, Math.cos(i * 1.26) * 0.115, 0.13, Math.sin(i * 1.26) * 0.115, q); ball(hg, 0.035, 0xE2384A, 0, 0.06, 0.13, q); } }
   if (acc === 1) { box(hg, 0.1, 0.08, 0.06, 0xE2384A, 0.12, 0.02, 0, q); for (const s of [-1, 1]) mesh(PYR, hg, 0.1, 0.1, 0.05, 0xE2384A, 0.12 + s * 0.08, 0.02, 0, { solid: false, surf: null, rz: s * Math.PI / 2 }); }
   if (acc === 2) { cyl(hg, 0.16, 0.03, 0x2B2B36, 0, 0.02, 0, q); cyl(hg, 0.1, 0.16, 0x2B2B36, 0, 0.11, 0, q); cyl(hg, 0.105, 0.035, 0xE2384A, 0, 0.06, 0, q); }
   if (acc === 3) { cyl(hg, 0.12, 0.08, C.gold, 0, 0.05, 0, { solid: false, surf: null, emissive: 0.4 }); for (let i = 0; i < 5; i++) mesh(PYR, hg, 0.05, 0.08, 0.05, C.gold, Math.cos(i * 1.26) * 0.11, 0.12, Math.sin(i * 1.26) * 0.11, { solid: false, surf: null, emissive: 0.4 }); }
@@ -17066,12 +17132,12 @@ function hpetUpdate(dt) {
     if (hpw.patI) hpw.patI.pos.set(near ? m.position.x : 0, near ? 1 : -99, m.position.z);
   } else if (hpw.patI) hpw.patI.pos.set(0, -99, 0);
   // 같이 산책: 나와 친구 뒤를 따라와요
-  const want = new Map(); { const d = hpDecode(hpetCode()); if (d) d.ow = hpetOw(); if (d && !homeRegion()) want.set('me', [player.avatar?.g, d, player.avatar]); }
-  for (const [u, r] of remotes) { const d = hpDecode(r.target?.e); if (d) d.ow = (r.target?.f | 0) % 16; if (d && r.a?.g?.visible !== false && !inHomeRoom(r.pos.x, r.pos.z) && !playZoneHere(r.pos)) want.set(u, [r.a.g, d, r.a]); } /* 🎮 1107r 놀이 구역 친구 펫도 숨겨요 (예전 화면을 쓰는 기기도) */
-  for (const [u, f] of hpw.follow) { const w = want.get(u); if (!w || w[1].k !== f.d.k || w[1].acc !== f.d.acc || w[1].spark !== f.d.spark || w[1].heart !== f.d.heart || (w[1].ow | 0) !== (f.d.ow | 0)) { scene.remove(f.g); hpw.follow.delete(u); } }
+  const want = new Map(); { const d = hpDecode(hpetCode()); if (d) { d.ow = hpetOw(); d.dz = hpetDz(); } if (d && !homeRegion()) want.set('me', [player.avatar?.g, d, player.avatar]); }
+  for (const [u, r] of remotes) { const d = hpDecode(r.target?.e); if (d) { d.ow = (r.target?.f | 0) % 16; d.dz = Number.isInteger(r.target?.pd) ? r.target.pd : 0; } if (d && r.a?.g?.visible !== false && !inHomeRoom(r.pos.x, r.pos.z) && !playZoneHere(r.pos)) want.set(u, [r.a.g, d, r.a]); } /* 🎮 1107r 놀이 구역 친구 펫도 숨겨요 (예전 화면을 쓰는 기기도) */
+  for (const [u, f] of hpw.follow) { const w = want.get(u); if (!w || w[1].k !== f.d.k || w[1].acc !== f.d.acc || w[1].spark !== f.d.spark || w[1].heart !== f.d.heart || (w[1].ow | 0) !== (f.d.ow | 0) || (w[1].dz | 0) !== (f.d.dz | 0)) { scene.remove(f.g); hpw.follow.delete(u); } }
   for (const [u, [ag, d, av]] of want) {
     if (!ag) continue; let f = hpw.follow.get(u);
-    if (!f) { f = { g: hpetModel(d.k, d.acc, d.spark, d.ow | 0), d }; f.g.userData.heart = d.heart; f.g.position.copy(ag.position); scene.add(f.g); hpw.follow.set(u, f); }
+    if (!f) { f = { g: hpetModel(d.k, d.acc, d.spark, d.ow | 0, d.dz | 0), d }; f.g.userData.heart = d.heart; f.g.position.copy(ag.position); scene.add(f.g); hpw.follow.set(u, f); }
     if (av?.rideK === 'car' && av.rideG?.g) { // 🚗 1023d: 자동차를 타면 펫도 뒷자리에 같이 타요
       if (!av.rideG.petSeat) { const ps = new THREE.Group(), o = { solid: false }; box(ps, 0.8, 0.16, 0.5, 0xE2584A, 0, 0, 0, o); box(ps, 0.8, 0.3, 0.06, 0xC0392B, 0, 0.18, -0.24, o); box(ps, 0.7, 0.05, 0.4, 0xF4E6C8, 0, 0.09, 0, o); ps.position.set(0, 0.86, -0.95); av.rideG.g.add(ps); av.rideG.petSeat = ps; }
       av.rideG.g.updateMatrixWorld(true); const sp = av.rideG.g.localToWorld(new V3(0, 0.98, -0.95)); f.g.position.copy(sp); f.g.rotation.y = ag.rotation.y; f.g.scale.setScalar(0.8); hpetAnim(f.g, dt, false); f.seat = true; continue;
@@ -17683,7 +17749,7 @@ function openMcPick(id) {
   const m = MINE[id];
   openLife(`🚴 레일바이크 · ${m.icon} ${m.u}단원`, (box) => {
     box.textContent = '';
-    box.append(el2('p', 'hint', `동굴 레일을 따라 달리다가 광맥 5곳에서 멈추면 문제를 풀어요 (기회는 한 번!). 내리막에서는 빨라지고, 🚴 힘껏 밟기를 누르고 있으면 더 빨라져요. 한 번에 맞히면 광석과 🐚 · 🧮, 4문제 이상 맞히고 끝까지 타면 🐚 +10 더 (하루 3번)`));
+    box.append(el2('p', 'hint', `동굴 레일을 따라 달리다가 광맥 5곳에서 멈추면 문제를 풀어요 (기회는 한 번!). 한 바퀴가 끝나도 계속 달려요 · 그만하려면 「내리기」. 내리막에서는 빨라지고, 🚴 힘껏 밟기를 누르고 있으면 더 빨라져요. 한 번에 맞히면 광석과 🐚 · 🧮, 4문제 이상 맞히고 끝까지 타면 🐚 +10 더 (하루 3번)`));
     box.append(el2('div', 'field', '📶 어떤 단계로 달릴까요?'));
     const g = el2('div', 'mx-opts'); MQ_LV.forEach((L, i) => { const b = el2('button', 'btn mx-opt', ''); b.style.background = L.c; b.innerHTML = `${L.icon} <b>${L.n}</b><br><span style="font-size:13px">광맥마다 🐚 ${mqShOf(id, i)} · 🧮 +${mqStOf(id, i)}</span>`; b.onclick = () => mrStart(id, i); g.append(b); });
     box.append(g, mqConcept(m));
@@ -17707,7 +17773,7 @@ function mrHud() {
   if (mrail.hud) return mrail.hud;
   const hud = document.createElement('div'); hud.id = 'mrHud'; hud.className = 'sticker hidden'; hud.style.cssText = 'position:fixed;left:50%;top:calc(76px + var(--safe-top));transform:translateX(-50%);padding:8px 14px;z-index:9;display:flex;gap:10px;align-items:center;font-size:17px;flex-wrap:wrap;justify-content:center';
   hud.innerHTML = '<b id="mrInfo"></b><button class="btn" id="mrBoost" style="background:#FFE066;font-size:15px;padding:6px 12px;touch-action:none">🚴 힘껏 밟기</button><button class="btn" id="mrQuit" style="background:#fff;font-size:15px;padding:4px 10px">내리기</button>'; document.body.append(hud); mrail.hud = hud;
-  $('mrQuit').onclick = () => mrEnd(false);
+  $('mrQuit').onclick = () => mrEnd(mrail.lap > 0 ? 'quit' : false);
   const bt = $('mrBoost'), on = (v) => (e) => { e.preventDefault(); mrail.boost = v; bt.style.background = v ? '#FFB347' : '#FFE066'; };
   bt.addEventListener('pointerdown', on(true)); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) bt.addEventListener(ev, on(false));
   addEventListener('keydown', (e) => { if (mrail.on && ['w', 'W', 'ArrowUp', 'ㅈ'].includes(e.key)) mrail.boost = true; });
@@ -17716,7 +17782,7 @@ function mrHud() {
 }
 function mrStart(id, lv) {
   if (mrail.on || cart.on || isFrozen() || !joined || !mineOpen(id) || mineHere() !== id) return; if (bag.ride) { bag.ride = ''; saveBag(); } closeLife();
-  Object.assign(mrail, { on: true, s: 0, v: 4, fi: 0, wait: false, answered: false, ok: 0, id, lv, last: null, sh: 0, boost: false });
+  Object.assign(mrail, { on: true, s: 0, v: 4, fi: 0, wait: false, answered: false, ok: 0, id, lv, last: null, sh: 0, boost: false, lap: 0, tot: 0, totQ: 0 });
   mrail.g?.parent?.remove(mrail.g); mrail.g = railBike(MINE[id].color); player.avatar.g.add(mrail.g);
   { const t0 = mcCurve(id).getTangentAt(0); player.heading = Math.atan2(t0.x, t0.z); camYaw = player.heading + Math.PI; }
   mrHud().classList.remove('hidden'); playSfx('fanfare'); toast(`🚴 출발! ${MINE[id].icon} ${MINE[id].u}단원 · ${MQ_LV[lv].n} · 🚴 힘껏 밟기(또는 W)를 누르면 빨라져요`, 'info');
@@ -17724,13 +17790,20 @@ function mrStart(id, lv) {
 function mrEnd(done) {
   if (!mrail.on) return; mrail.on = false; mrail.wait = false; mrail.last = null; mrail.boost = false; mrail.g?.parent?.remove(mrail.g); mrail.g = null; mrHud().classList.add('hidden');
   if (!$('lifePanel').classList.contains('hidden') && $('lpTitle').textContent.startsWith('⛏️ 광맥')) closeLife();
-  if (done) {
+  if (done === 'quit') { saveBag(); showBanner(`🚴 레일바이크 ${mrail.lap}바퀴 달렸어요!`, `모두 ${mrail.tot + mrail.ok}/${mrail.totQ + mrail.fi} 정답${mrail.sh ? ` · 문제 보상 🐚 +${mrail.sh}` : ''}`, 6000); } /* 🚴 1108z68 계속 달리다 내리기 (바퀴 기록은 바퀴마다 이미 했어요) */
+  else if (done) {
     if (bag.mrDay?.d !== dayNum()) bag.mrDay = { d: dayNum(), n: 0 }; bag.mrDay.r = (bag.mrDay.r | 0) + 1; bag.mrDone = 1; /* 🚴 1102f 완주 횟수 (오늘의 할 일 · 광부 헬멧) */ let b = 0; if (mrail.ok >= 4 && bag.mrDay.n < 3) { bag.mrDay.n++; b = giveShellCapped(10); }
     if (mrail.ok >= 5) hmHit('cart5'); saveBag(); updateHUD(null); burst(player.pos.clone().setY(2), RAINBOW, 50, 6, 3);
     showBanner(`🚴 레일바이크 완주! 광맥 ${mrail.ok}/5`, `${mrail.sh ? `문제 보상 🐚 +${mrail.sh}` : '다음엔 더 많이 맞혀 봐요'}${b ? ` · 완주 보너스 🐚 +${b}` : mrail.ok >= 4 ? ' · 오늘 완주 보너스 3번은 다 받았어요' : ' · 4문제 이상 맞히면 완주 보너스'}`, 6000);
   }
   const id = mrail.id; if (mineHere() === id || done) { player.pos.set(MC.cx - 21, 0.4, mcCz(id) + 30.2); player.vy = 0; }
 }
+function mrLap() { // 🚴 1108z68 한 바퀴 완주 → 기록 · 보너스 → 다시 처음 광맥부터 계속
+  const ok = mrail.ok; if (bag.mrDay?.d !== dayNum()) bag.mrDay = { d: dayNum(), n: 0 }; bag.mrDay.r = (bag.mrDay.r | 0) + 1; bag.mrDone = 1; let b = 0; if (ok >= 4 && bag.mrDay.n < 3) { bag.mrDay.n++; b = giveShellCapped(10); }
+  if (ok >= 5) hmHit('cart5'); saveBag(); updateHUD(null); burst(player.pos.clone().setY(2), RAINBOW, 40, 6, 3); playSfx('fanfare');
+  mrail.lap = (mrail.lap | 0) + 1; mrail.tot = (mrail.tot | 0) + ok; mrail.totQ = (mrail.totQ | 0) + 5;
+  showBanner(`🚴 ${mrail.lap}바퀴 완주! 광맥 ${ok}/5`, `${b ? `완주 보너스 🐚 +${b} · ` : ''}계속 달려요! 끝내려면 「내리기」 · 지금까지 ${mrail.tot}/${mrail.totQ} 정답`, 4500);
+  mrail.s = 0; mrail.fi = 0; mrail.ok = 0; mrail.v = 4; const ore = mrail.g?.userData.ore; if (ore) ore.clear(); }
 function mrQuiz() {
   const Q = mqMake(mrail.id, mrail.lv), i = mrail.fi, m = MINE[mrail.id], L = MQ_LV[mrail.lv]; mrail.answered = false; playSfx('pick');
   openLife(`⛏️ 광맥 ${i + 1}/5 · ${m.icon} ${m.u}단원 ${L.n}`, (box) => {
@@ -17768,13 +17841,13 @@ function updateMrail(dt) {
     mrail.v = Math.max(2.5, Math.min(15, mrail.v + (-9.8 * t.y * 1.1 + (mrail.boost ? 4.5 : 0) + (5.5 - mrail.v) * 0.45) * dt));
     mrail.s += mrail.v * dt; const st = MR.stops[mrail.fi] * L;
     if (mrail.fi < 5 && mrail.s >= st) { mrail.s = st; mrail.wait = true; mrail.v = 0; mrQuiz(); }
-    if (mrail.s >= L) { mrail.last = null; mrEnd(true); return; } }
+    if (mrail.s >= L) { mrLap(); } } /* 🚴 1108z68 끝나지 않고 계속 달려요 (한 바퀴마다 완주 기록 · 「내리기」로 끝) */
   const u = Math.min(0.9999, mrail.s / L), P = c.getPointAt(u); t = c.getTangentAt(u); const hd = Math.atan2(t.x, t.z);
   p.set(P.x, P.y + 0.22, P.z); player.vy = 0; player.heading = hd; player.avatar.g.position.copy(p); player.avatar.g.rotation.y = hd; mrail.last = [P.x, P.z];
   if (mrail.g) { if (mrail.g.parent !== player.avatar.g) player.avatar.g.add(mrail.g); mrail.g.rotation.x = -Math.asin(Math.max(-1, Math.min(1, t.y))); const cr = mrail.g.userData.crank; if (cr) cr.rotation.x += mrail.v * dt * (mrail.boost ? 3 : 1.6); }
   if (!mrail.wait) { let d = hd + Math.PI - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camYaw += d * Math.min(1, dt * 2.4); }
   { const vis = mrail.wait ? 'hidden' : ''; if (mrail.hud.style.visibility !== vis) mrail.hud.style.visibility = vis; }
-  const info = `${MINE[mrail.id].icon} ${MQ_LV[mrail.lv].n} · ⛏️ ${Math.min(mrail.fi + (mrail.wait ? 1 : 0), 5)}/5 · 정답 ${mrail.ok} · ${'▮'.repeat(Math.max(1, Math.round(mrail.v / 3)))}`; if ($('mrInfo').textContent !== info) $('mrInfo').textContent = info;
+  const info = `${MINE[mrail.id].icon} ${MQ_LV[mrail.lv].n} · 🔁 ${(mrail.lap | 0) + 1}바퀴 · ⛏️ ${Math.min(mrail.fi + (mrail.wait ? 1 : 0), 5)}/5 · 정답 ${mrail.ok} · ${'▮'.repeat(Math.max(1, Math.round(mrail.v / 3)))}`; if ($('mrInfo').textContent !== info) $('mrInfo').textContent = info;
 }
 
 function fillMineOpenAdmin() { // 🧑‍🏫 열 광산 (📌 1102g 기본은 계속 열어 두기 · 오늘만도 고를 수 있어요)
@@ -20486,6 +20559,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z68', d: '12월 11일', items: ['✂️ 펫 옷을 직접 꾸며요! 🐾 펫 가게 → 「✂️ 펫 옷 직접 꾸미기」 · 망토 · 목도리 · 나비넥타이 · 모자 5가지 + 색 12가지 · 친구 화면에도 보여요', '🚴 수학 광산 레일바이크가 5문제에서 끝나지 않고 계속 달려요 (한 바퀴마다 완주 기록 · 「내리기」로 끝)', '🏫 학교 안에 복도가 생겼어요! 학교 문 → 현관 · 사물함 · 게시판 · 정수기 → 「5학년 1반」 문으로 교실에 들어가요'] },
   { id: '1108z67', d: '12월 11일', items: ['🎣 낚싯대는 오른손(✋ 손 소품)에만 들어요 · 🤲 왼손 소품 목록에서 뺐어요'] },
   { id: '1108z66', d: '12월 11일', items: ['🎣 낚싯대 스킨 5가지가 생겼어요! 👕 옷가게 「✋ 손 소품」에서 사요 · 기본 · 🏫 반월 마을 · 🌊 바닷가 파도 · 🎋 뒷산 대나무 · ❄️ 빙어의 밤', '🎣 낚싯대를 들면 평소에도 어깨에 메고 다니고, 낚시할 때도 그 낚싯대로 낚아요'] },
   { id: '1108z65', d: '12월 11일', items: ['🗼 협동 타워 도전 중에도 오른쪽 위 「🚪 타워 나가기」로 나올 수 있어요 · 나가자마자 다시 타워로 끌려가던 문제를 고쳤어요', '🧲 선생님이 한 명을 골라 선생님 옆으로 데려올 수 있어요'] },
