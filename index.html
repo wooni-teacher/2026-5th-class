@@ -2470,7 +2470,7 @@ function normalize(v) {
     hide: v.hide ? { ...v.hide, in: v.hide.in || {}, f: v.hide.f || {} } : null,
     nick: toObj(v.nick), idea: plainObj(v.idea), badm: Object.fromEntries(['c0', 'c1'].filter(k => plainObj(v.badm)[k]?.s).map(k => [k, v.badm[k]])), eng: toObj(v.eng),
     pots: v.pots || {}, pest: v.pest ? { ...v.pest, got: v.pest.got || {} } : null,
-    hist: { n: Object.fromEntries(Object.entries(toObj(v.hist?.n)).map(([k, x]) => [k, toObj(x)])), b: toObj(v.hist?.b) }, histSrc: v.histSrc || null, kick: toObj(v.kick), pull: Object.fromEntries(Object.entries(toObj(v.pull)).filter(([, p]) => p && Number.isFinite(+p.at) && Number.isFinite(+p.x) && Number.isFinite(+p.z)).map(([u, p]) => [u, { at: +p.at, x: +p.x, z: +p.z }])), /* 🧲 1108z65 */ upvote: v.upvote ? { ...v.upvote, c: toObj(v.upvote.c), v: toObj(v.upvote.v) } : null, uphist: toObj(v.uphist),
+    hist: { n: Object.fromEntries(Object.entries(toObj(v.hist?.n)).map(([k, x]) => [k, toObj(x)])), b: toObj(v.hist?.b) }, histSrc: v.histSrc || null, kick: toObj(v.kick), lockr: Object.fromEntries(Object.entries(toObj(v.lockr)).filter(([n, x]) => /^([1-9]|1[0-5])$/.test(n) && x && typeof x.u === 'string').map(([n, x]) => [n, { u: x.u, n: cleanNick(x.n || '').slice(0, 12), s: (x.s | 0) % 12, c: (x.c | 0) % 6 }])), /* 🎒 1108z69 */ pull: Object.fromEntries(Object.entries(toObj(v.pull)).filter(([, p]) => p && Number.isFinite(+p.at) && Number.isFinite(+p.x) && Number.isFinite(+p.z)).map(([u, p]) => [u, { at: +p.at, x: +p.x, z: +p.z }])), /* 🧲 1108z65 */ upvote: v.upvote ? { ...v.upvote, c: toObj(v.upvote.c), v: toObj(v.upvote.v) } : null, uphist: toObj(v.uphist),
     stg: v.stg && typeof v.stg === 'object' ? { dd: /^\d{4}-\d{2}-\d{2}$/.test(String(v.stg.dd || '')) ? v.stg.dd : '', ar: ytId(v.stg.ar), mr: ytId(v.stg.mr) } : null, // 🎤 1101d
     nv: v.nv && typeof v.nv === 'object' && v.nv.on ? { ...v.nv, r: String(v.nv.r || ''), ph: String(v.nv.ph || 'lobby'), t: +v.nv.t || 0, end: +v.nv.end || 0, set: String(v.nv.set || 'three'), n: Math.max(2, Math.min(4, v.nv.n | 0)), team: toObj(v.nv.team), sc: toObj(v.nv.sc), hl: toObj(v.nv.hl), ko: toObj(v.nv.ko), own: toObj(v.nv.own), ct: toObj(v.nv.ct), cp: toObj(v.nv.cp), win: v.nv.win | 0 } : null, // ⚓ 1031g
     siege: v.siege ? { ...v.siege, team: v.siege.team || {}, hp: toObj(v.siege.hp), score: toObj(v.siege.score), down: toObj(v.siege.down), lv: toObj(v.siege.lv), own: toObj(v.siege.own), cap: toObj(v.siege.cap), res: Object.fromEntries(Object.entries(toObj(v.siege.res)).map(([k, x]) => [k, toObj(x)])), buff: Object.fromEntries(Object.entries(toObj(v.siege.buff)).map(([k, x]) => [k, toObj(x)])), role: v.siege.role || {}, php: v.siege.php || {}, arm: v.siege.arm || {}, hurt: v.siege.hurt || {}, safe: v.siege.safe || {}, bar: v.siege.bar || {}, cat: v.siege.cat || {}, shot: v.siege.shot || {}, fx: v.siege.fx || {}, fall: toObj(v.siege.fall), cc: toObj(v.siege.cc), kd: toObj(v.siege.kd) } : null,
@@ -2897,6 +2897,7 @@ function createLocalBackend(storage = createBrowserStorage(), { onWarning = () =
     async upVote(k) { const u = st.upvote; if (!u?.open || !u.c?.[k]) return { ok: false }; (u.v ||= {}).me = k; emit(); return { ok: true }; },
     async rankSet(wk, d) { ((st.rank ||= {})[wk] ||= {}).me = { ...d }; emit(); return { ok: true }; },
     async tbPut(k, v) { (st[k] ||= {}).me = v ? { ...v } : null; emit(); return { ok: true }; }, /* ⚾ 1108z46 */
+    async lockSet(n, v) { st.lockr ||= {}; if (v) st.lockr[n] = { ...v }; else delete st.lockr[n]; emit(); return { ok: true }; }, /* 🎒 1108z69 */
     async mhThanks(h, key, v) { (((st.mhty ||= {})[h] ||= {}).me ||= {})[key] = { ...v }; emit(); return { ok: true }; }, /* 💌 1108z53 */
     async attrClaim(k) { const c = (st.attr ||= {})[k]; if (c && c.u !== 'me' && Date.now() - c.t < ATTR_STALE) return { ok: false }; st.attr[k] = { u: 'me', t: Date.now() }; emit(); return { ok: true }; },
     async attrFree(k) { if (st.attr?.[k]?.u === 'me') { delete st.attr[k]; emit(); } return { ok: true }; },
@@ -3420,6 +3421,7 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
     async clvSet(d, v) { try { await D.set(R(`state/clv/${uid}/${d}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🍀 1108v */
     async bkSet(d, v) { try { await D.set(R(`state/bk/${uid}/${d}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📗 1108z27 */
     async mhThanks(h, key, v) { try { await D.set(R(`state/mhty/${h}/${uid}/${key}`), v); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 💌 1108z53 */
+    async lockSet(n, v) { if (!/^([1-9]|1[0-5])$/.test(String(n))) return { ok: false }; try { await D.set(R(`state/lockr/${n}`), v || null); return { ok: true }; } catch (e) { console.warn(e); return { ok: false }; } }, /* 🎒 1108z69 */
     async tbPut(k, v) { if (k !== 'tbs' && k !== 'tbc' && k !== 'tbr') return { ok: false }; try { await D.set(R(`state/${k}/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* ⚾ 1108z46 티볼 스윙 · 수비 */
     async tcapSet(v) { try { await D.set(R(`state/tcap/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📦 1108z29 */
     async repSet(v) { try { await D.set(R(`state/rep/${uid}`), v); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📊 1108z39 */
@@ -15144,6 +15146,7 @@ function renderTeachLookUI() {
    ===================================================================== */
 const CR = { x: 650, z: 0, w: 28, d: 24 }; // 교실 가운데와 크기
 const inClass = (x, z) => x >= CR.x - CR.w / 2 + 0.6 && x <= CR.x + CR.w / 2 - 0.6 && z >= CR.z - CR.d / 2 + 0.6 && z <= CR.z + CR.d / 2 - 0.6;
+const hallW = { lockPos: [], lockG: null, lockKey: '', art: null, artKey: null, deco: null, dk: null };
 const HL = { x0: 612, x1: 688, z0: CR.z + CR.d / 2 + 0.15, z1: CR.z + CR.d / 2 + 7.15 }; /* 🏫 1108z68 학교 복도: 교실 뒷문 밖 · 동쪽 끝이 현관 */
 const inHall = (x, z) => (x >= HL.x0 + 0.5 && x <= HL.x1 - 0.5 && z >= HL.z0 + 0.1 && z <= HL.z1 - 0.5) || (Math.abs(x - CR.x) <= 1.0 && z >= CR.z + CR.d / 2 - 1.2 && z <= HL.z0 + 0.6);
 const classRegion = () => joined && player.pos.x > 600 && player.pos.x < 700 && player.pos.z < 30;
@@ -15227,7 +15230,7 @@ function buildClassroom() {
   cls.log = new THREE.Mesh(new THREE.PlaneGeometry(5, 2.75), new THREE.MeshBasicMaterial({ map: cls.logTex, toneMapped: false }));
   cls.log.position.set(X + W / 2 - 0.3, 1.8, Z + 1); cls.log.rotation.y = -Math.PI / 2; g.add(cls.log);
   for (const s2 of [-1, 1]) box(g, 0.14, 2.6, 0.4, 0x8A5A34, X + s2 * 1.07, 1.3, Z + D / 2, o); box(g, 2.3, 0.14, 0.4, 0x8A5A34, X, 2.62, Z + D / 2, o); // 문틀
-  signPlane(g, ['🚪 복도'], 1.8, 0.45, X, 2.95, Z + D / 2 - 0.2, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false });
+  signPlane(g, ['🚪 복도'], 1.8, 0.45, X, 2.95, Z + D / 2 - 0.2, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI;
   buildHall(g); /* 🏫 1108z68 */
   // 발표 자리 빛기둥 (자리마다 하나, 발언권·팀 발표 때 켜져요)
   const spotMat = new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide });
@@ -15252,17 +15255,58 @@ function buildHall(g) { // 🏫 1108z68 학교 복도: 반들반들 바닥 · �
   for (const [a, b] of [[x0, CR.x - CR.w / 2 - 0.3], [CR.x + CR.w / 2 + 0.3, x1]]) box(g, b - a, H, 0.3, wall, (a + b) / 2, H / 2, z0); // 북쪽 벽 (교실 옆)
   for (const z of [z0, z1]) box(g, L + 0.3, 0.3, 0.34, trim, cx, 0.15, z, o); box(g, L + 0.3, 0.2, 0.34, trim, cx, H, z1, o);
   for (let x = x0 + 4; x < x1 - 4; x += 6) { box(g, 3.2, 1.5, 0.08, 0xBFE6FF, x, 1.95, z1 - 0.18, o); box(g, 3.3, 0.1, 0.12, trim, x, 1.2, z1 - 0.2, o); box(g, 0.08, 1.55, 0.1, trim, x, 1.95, z1 - 0.2, o); } // 창문
-  signPlane(g, ['5학년 1반'], 2.0, 0.5, CR.x, 2.95, z0 + 0.2, { font: 44, pad: 4, fg: '#FFFFFF', bg: '#3A6FD8', stroke: false }).rotation.y = Math.PI;
+  signPlane(g, ['5학년 1반'], 2.0, 0.5, CR.x, 2.95, z0 + 0.2, { font: 44, pad: 4, fg: '#FFFFFF', bg: '#3A6FD8', stroke: false }).rotation.y = 0;
   const LC = [0xE2584A, 0xF2A33C, 0xFFD23C, 0x5FBE5A, 0x4A9AE8, 0x8E5BD8];
-  for (let i = 0; i < 15; i++) { const x = CR.x - 13 + i * 0.95 + (i >= 8 ? 4.5 : 0) - (i >= 8 ? 0.5 : 0), c = LC[i % 6]; if (Math.abs(x - CR.x) < 1.6) continue; box(g, 0.88, 1.5, 0.5, c, x, 0.85, z0 + 0.45); box(g, 0.5, 0.06, 0.02, 0xFFFFFF, x, 1.3, z0 + 0.71, o); ball(g, 0.04, 0x3B2F2A, x + 0.3, 0.9, z0 + 0.72, o); } // 🎒 사물함 15칸
-  signPlane(g, ['🎒 우리 반 사물함'], 2.6, 0.4, CR.x - 8, 1.85, z0 + 0.72, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI;
-  for (const [x, n] of [[x0 + 6, '5학년 2반'], [x0 + 14, '5학년 3반'], [x1 - 16, '5학년 4반']]) { box(g, 2.0, 2.5, 0.12, 0x8A5A34, x, 1.25, z0 + 0.2, o); ball(g, 0.07, C.gold, x - 0.7, 1.25, z0 + 0.28, o); box(g, 0.7, 0.5, 0.04, 0xBFE6FF, x, 1.8, z0 + 0.27, o); signPlane(g, [n], 1.6, 0.4, x, 2.85, z0 + 0.25, { font: 40, pad: 4, fg: '#FFFFFF', bg: '#6A7F94', stroke: false }).rotation.y = Math.PI; } // 다른 반 (닫혀 있어요)
-  { const bx = x1 - 9; box(g, 4.2, 2.2, 0.08, 0xC8A070, bx, 1.75, z0 + 0.2, o); const PC = [0xFF9AB8, 0xFFE066, 0x9FD3FF, 0xB8E6A0, 0xFFC08A, 0xD6B8F0]; for (let i = 0; i < 6; i++) box(g, 1.0, 0.7, 0.02, PC[i], bx - 1.35 + (i % 3) * 1.35, 2.25 - Math.floor(i / 3) * 0.95, z0 + 0.26, o); signPlane(g, ['🎨 우리 반 작품'], 2.2, 0.38, bx, 3.0, z0 + 0.26, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI; } // 게시판
-  { const fx = x0 + 2; box(g, 0.8, 1.2, 0.6, 0xE8EEF2, fx, 0.6, z1 - 0.5); box(g, 0.5, 0.3, 0.05, 0x6FC3F2, fx, 1.0, z1 - 0.8, o); cyl(g, 0.18, 0.4, 0x9FD3FF, fx, 1.45, z1 - 0.5, { solid: false, emissive: 0.2 }); signPlane(g, ['🚰 정수기'], 1.3, 0.35, fx, 2.0, z1 - 0.8, { font: 36, pad: 3, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }); }
+  hallW.lockPos = []; for (let i = 0; i < 15; i++) { const x = i < 7 ? CR.x - 1.8 - (6 - i) * 0.95 : CR.x + 1.8 + (i - 7) * 0.95, c = LC[i % 6]; hallW.lockPos.push(x); box(g, 0.88, 1.5, 0.5, c, x, 0.85, z0 + 0.45); ball(g, 0.04, 0x3B2F2A, x + 0.3, 0.9, z0 + 0.72, o); signPlane(g, [String(i + 1)], 0.3, 0.26, x - 0.25, 1.45, z0 + 0.72, { font: 48, pad: 2, fg: '#3B2F2A', bg: '#FFFFFF', stroke: false }).rotation.y = 0;
+    addInteract({ pos: new V3(x, 1, z0 + 1.2), r: 0.75, text: () => { const L = S.lockr?.[i + 1]; return L ? (L.u === backend?.uid ? ['🎒 내 사물함 열기', `${i + 1}번 사물함`] : [`🎒 ${L.n || '친구'}의 사물함`, '구경하기']) : ['🎒 이 사물함 쓰기', `${i + 1}번 · 비어 있어요`]; }, run: () => openLocker(i + 1) }); } // 🎒 사물함 15칸 (🎒 1108z69 내 사물함 · 스티커)
+  hallW.lockG = new THREE.Group(); g.add(hallW.lockG);
+  signPlane(g, ['🎒 우리 반 사물함 · 하나를 골라 내 사물함으로'], 3.6, 0.4, CR.x - 5.2, 2.0, z0 + 0.72, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = 0;
+  for (const [x, n] of [[x0 + 6, '5학년 2반'], [x0 + 14, '5학년 3반'], [x1 - 16, '5학년 4반']]) { box(g, 2.0, 2.5, 0.12, 0x8A5A34, x, 1.25, z0 + 0.2, o); ball(g, 0.07, C.gold, x - 0.7, 1.25, z0 + 0.28, o); box(g, 0.7, 0.5, 0.04, 0xBFE6FF, x, 1.8, z0 + 0.27, o); signPlane(g, [n], 1.6, 0.4, x, 2.85, z0 + 0.25, { font: 40, pad: 4, fg: '#FFFFFF', bg: '#6A7F94', stroke: false }).rotation.y = 0; } // 다른 반 (닫혀 있어요)
+  { const bx = x1 - 9; box(g, 4.2, 2.2, 0.08, 0xC8A070, bx, 1.75, z0 + 0.2, o); hallW.art = []; for (let i = 0; i < 6; i++) { box(g, 0.9, 0.9, 0.02, 0xFFFFFF, bx - 1.35 + (i % 3) * 1.35, 2.25 - Math.floor(i / 3) * 1.0, z0 + 0.25, o); const f = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78), new THREE.MeshBasicMaterial({ color: 0xF3EDE0 })); f.position.set(bx - 1.35 + (i % 3) * 1.35, 2.25 - Math.floor(i / 3) * 1.0, z0 + 0.27); g.add(f); hallW.art.push(f); } hallW.artKey = null; /* 🎨 1108z69 선생님이 확인한 그림 */ signPlane(g, ['🎨 우리 반 작품'], 2.2, 0.38, bx, 3.0, z0 + 0.26, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = 0; } // 게시판
+  { const fx = x0 + 2; box(g, 0.8, 1.2, 0.6, 0xE8EEF2, fx, 0.6, z1 - 0.5); box(g, 0.5, 0.3, 0.05, 0x6FC3F2, fx, 1.0, z1 - 0.8, o); cyl(g, 0.18, 0.4, 0x9FD3FF, fx, 1.45, z1 - 0.5, { solid: false, emissive: 0.2 }); signPlane(g, ['🚰 정수기'], 1.3, 0.35, fx, 2.0, z1 - 0.8, { font: 36, pad: 3, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI; }
   signPlane(g, ['🚻 화장실 →'], 1.8, 0.4, x0 + 0.2, 2.4, cz, { font: 36, pad: 3, fg: '#FFFFFF', bg: '#4A9AE8', stroke: false }).rotation.y = Math.PI / 2;
-  signPlane(g, ['🤫 복도에서는 사뿐사뿐 걸어요'], 4.0, 0.45, cx - 10, 2.75, z1 - 0.2, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF3C4', stroke: false });
-  { const ex = x1 - 1.6; for (let i = 0; i < 3; i++) box(g, 0.6, 1.6, 0.45, 0xB88A55, ex - 2.4 + i * 0.7, 0.8, z1 - 0.4); box(g, 2.4, 2.8, 0.12, 0xBFE6FF, x1 - 0.2, 1.4, cz, { solid: false, ry: Math.PI / 2 }); signPlane(g, ['🚪 현관 · 밖으로'], 2.2, 0.45, x1 - 0.25, 3.0, cz, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = -Math.PI / 2; signPlane(g, ['👟 신발장'], 1.4, 0.35, ex - 1.7, 1.85, z1 - 0.65, { font: 36, pad: 3, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }); }
+  signPlane(g, ['🤫 복도에서는 사뿐사뿐 걸어요'], 4.0, 0.45, cx - 10, 2.75, z1 - 0.2, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF3C4', stroke: false }).rotation.y = Math.PI;
+  { const ex = x1 - 1.6; for (let i = 0; i < 3; i++) box(g, 0.6, 1.6, 0.45, 0xB88A55, ex - 2.4 + i * 0.7, 0.8, z1 - 0.4); box(g, 2.4, 2.8, 0.12, 0xBFE6FF, x1 - 0.2, 1.4, cz, { solid: false, ry: Math.PI / 2 }); signPlane(g, ['🚪 현관 · 밖으로'], 2.2, 0.45, x1 - 0.25, 3.0, cz, { font: 40, pad: 4, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = -Math.PI / 2; signPlane(g, ['👟 신발장'], 1.4, 0.35, ex - 1.7, 1.85, z1 - 0.65, { font: 36, pad: 3, fg: '#3B2F2A', bg: '#FFF9EE', stroke: false }).rotation.y = Math.PI; }
+  { /* 💡 1108z69 천장 · 형광등: 아래를 향한 면만 그려서 위에서 내려다볼 땐 안 보이고, 복도 안에서 올려다보면 보여요 */
+    const cm = new THREE.MeshStandardMaterial({ color: 0xF7F4EC, roughness: 0.9 }), ce = new THREE.Mesh(new THREE.PlaneGeometry(L, z1 - z0), cm); ce.rotation.x = Math.PI / 2; ce.position.set(cx, H - 0.02, cz); g.add(ce);
+    const lm = new THREE.MeshBasicMaterial({ color: 0xFFFDF2 }); for (let x = x0 + 3; x < x1 - 2; x += 5) { const l = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.4), lm); l.rotation.x = Math.PI / 2; l.position.set(x, H - 0.06, cz); g.add(l); } }
+  { /* 🗓️ 1108z69 계절 장식 (시즌에 따라 저절로 바뀌어요) */
+    const W = new THREE.Group(), F = new THREE.Group(), A = new THREE.Group(); g.add(W, F, A); hallW.deco = { s1: A, s2: W, fin: F }; for (const d of [W, F, A]) d.visible = false;
+    for (let x = x0 + 4; x < x1 - 4; x += 6) for (const [dx, dy] of [[-1, 0.4], [0.6, 0.2], [-0.2, -0.35], [1.1, -0.4]]) { for (let k = 0; k < 3; k++) box(W, 0.32, 0.05, 0.02, 0xFFFFFF, x + dx, 1.95 + dy, z1 - 0.24, { solid: false, rz: k * Math.PI / 3 }); } // ❄️ 창문 눈꽃
+    for (const dxz of [x0 + 6, x0 + 14, x1 - 16, CR.x]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 18), M(0x2F8A4A)); r.position.set(dxz, 2.2, z0 + 0.34); W.add(r); box(W, 0.22, 0.14, 0.05, 0xD62E2E, dxz, 1.92, z0 + 0.38, o); for (let k = 0; k < 6; k++) ball(W, 0.045, [0xD62E2E, 0xFFD23C][k % 2], dxz + Math.cos(k) * 0.3, 2.2 + Math.sin(k) * 0.3, z0 + 0.4, o); } // 🎄 리스
+    cyl(W, 0.08, L - 2, 0x2F8A4A, cx, 2.95, z1 - 0.3, { solid: false, rz: Math.PI / 2 }); for (let x = x0 + 2; x < x1 - 1; x += 1.3) ball(W, 0.08, [0xD62E2E, 0xFFD23C, 0x4A9AE8, 0xFFFFFF][Math.round(x) % 4], x, 2.85, z1 - 0.32, { solid: false, emissive: 0.5 }); // 반짝이 줄
+    signPlane(F, ['🎓 수고했어, 5학년! 🎉'], 6.0, 0.8, x1 - 8, 2.7, cz, { font: 60, pad: 6, fg: '#FFFFFF', bg: '#E2584A', stroke: false }).rotation.y = Math.PI / 2;
+    for (const bx2 of [x0 + 1.2, x1 - 3.2]) for (const sz of [-1, 1]) for (let k = 0; k < 3; k++) { const by = 2.3 + k * 0.25, bz = cz + sz * 2.4 + (k - 1) * 0.22; ball(F, 0.22, [0xFF7AA8, 0xFFD23C, 0x6FC3F2][k], bx2, by, bz, o); box(F, 0.01, by - 1.1, 0.01, 0xFFFFFF, bx2, (by + 1.1) / 2 - 0.1, bz, o); } // 🎈 풍선
+    for (let x = x0 + 2; x < x1 - 1; x += 0.8) box(F, 0.5, 0.25, 0.02, [0xFF7AA8, 0xFFD23C, 0x6FC3F2, 0x8EF0A0][Math.round(x * 1.25) % 4], x, 3.0 - Math.abs(Math.sin(x)) * 0.25, z1 - 0.25, { solid: false, rz: 0.4 }); // 종이 깃발
+    for (let x = x0 + 4; x < x1 - 4; x += 6) for (const [dx, dy, c] of [[-0.9, 0.4, 0xE8913A], [0.7, 0.1, 0xC0392B], [-0.1, -0.4, 0xF2B640]]) mesh(PYR, A, 0.3, 0.3, 0.02, c, x + dx, 1.95 + dy, z1 - 0.24, { solid: false, rx: Math.PI / 2 }); } // 🍁 가을 잎
 }
+function hallTick() { if (!hallW.deco) return; const k = (typeof ssnNow === 'function' && ssnNow()?.id) || ''; if (hallW.dk === k) return; hallW.dk = k; for (const [id, gq] of Object.entries(hallW.deco)) gq.visible = id === k; }
+function hallArt() { if (!hallW.art) return; const arts = artList().filter(a => a.ok).slice(0, 6), ak = arts.map(a => a.k).join(','); if (ak === hallW.artKey) return; hallW.artKey = ak;
+  hallW.art.forEach((f, k) => { if (f.material.map) { f.material.map.dispose(); f.material.map = null; } const a = arts[k]; if (a) { const t = new THREE.CanvasTexture(pixCanvas(a.p, 8)); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; f.material.map = t; f.material.color.setHex(0xFFFFFF); } else f.material.color.setHex([0xFF9AB8, 0xFFE066, 0x9FD3FF, 0xB8E6A0, 0xFFC08A, 0xD6B8F0][k]); f.material.needsUpdate = true; }); }
+/* ---------- 🎒 1108z69 내 사물함: state/lockr/{1~15} = {u, n 닉네임, s 스티커, c 색} · 비어 있으면 누구나 하나 골라요 (하나만) ---------- */
+const LOCK_ST = ['⭐', '🌈', '🐶', '🐱', '⚽', '🎮', '🌸', '🍀', '🦖', '🎵', '🍓', '🚀'], LOCK_BG = ['#FFFFFF', '#FFE3EC', '#FFF3C4', '#DFF5D8', '#DDEEFF', '#EDE3FF'];
+function hallLocks() { if (!hallW.lockG) return; const L = S.lockr || {}, key = JSON.stringify(L); if (key === hallW.lockKey) return; hallW.lockKey = key; hallW.lockG.clear();
+  for (let i = 1; i <= 15; i++) { const v = L[i]; if (!v) continue; const x = hallW.lockPos[i - 1]; signPlane(hallW.lockG, [`${LOCK_ST[v.s | 0] || '⭐'}`, (v.n || '친구').slice(0, 5)], 0.72, 0.6, x, 0.95, HL.z0 + 0.72, { font: 44, pad: 4, fg: '#3B2F2A', bg: LOCK_BG[v.c | 0] || '#FFFFFF', stroke: false }).rotation.y = 0; } }
+const myLocker = () => { for (const [n, v] of Object.entries(S.lockr || {})) if (v?.u === backend?.uid) return +n; return 0; };
+async function lockPut(n, v) { const r = await backend.lockSet?.(n, v); if (!r?.ok) toast('⚠️ 사물함을 저장하지 못했어요 · 선생님이 새 database.rules.json을 게시했는지 확인해요', 'warn'); return r?.ok; }
+function openLocker(n) {
+  const L = () => S.lockr?.[n], me = backend?.uid;
+  openLife(`🎒 ${n}번 사물함`, (box) => { box.textContent = ''; const v = L();
+    if (!v) { const mine = myLocker(); box.append(el2('p', 'lp-big', '비어 있는 사물함이에요'), el2('p', 'hint', mine ? `지금 내 사물함은 ${mine}번이에요. 이 사물함으로 옮길까요?` : '이 사물함을 내 사물함으로 쓸까요? (한 사람이 하나만)'));
+      const b = el2('button', 'btn', mine ? `🎒 ${n}번으로 옮기기` : '🎒 내 사물함으로 쓰기'); b.style.cssText = 'background:#FFD23C;font-size:19px;display:block;margin:8px auto'; b.onclick = async () => { const old = myLocker(), ov = old ? S.lockr[old] : null; if (await lockPut(n, { u: me, n: (cleanNick(myNick) || '친구').slice(0, 12), s: ov?.s | 0, c: ov?.c | 0 })) { if (old) await lockPut(old, null); playSfx('fanfare'); toast(`🎒 ${n}번 사물함이 내 사물함이 됐어요!`, 'success'); setTimeout(refillLife, 400); } }; box.append(b); return; }
+    const mineL = v.u === me, r = [...remotes.entries()].find(([u]) => u === v.u)?.[1], t = titlePick(v.u, mineL ? null : r?.target), tl = titlesOf(v.u, mineL ? null : r?.target);
+    box.append(el2('p', 'lp-big', `${LOCK_ST[v.s | 0] || '⭐'} ${v.n || '친구'}의 사물함`));
+    const row = (ic, a, b2) => { const d = el2('div', 'lp-row'); d.append(el2('span', 'lp-icon', ic), el2('span', 'lp-name', a), el2('span', 'lp-sub', b2)); box.append(d); };
+    row('🏷️', t ? `칭호 ${t[1]}` : '아직 단 칭호가 없어요', `가진 칭호 ${tl.length}개`);
+    if (mineL) { const k = hpCur(), p = k && bag.hpet.pets[k]; row('🐾', p ? `${HPETS[hpIdx(k)]?.icon || ''} ${p.n || HPETS[hpIdx(k)]?.n || '내 펫'}` : '아직 펫이 없어요', p ? `❤️ ${hpLv(p.a)}단계${p.dzOn ? ' · ✂️ 꾸민 옷' : ''}` : '');
+      const hz = bag.wear?.z | 0, hh = bag.wear?.h | 0; row('👕', `${hh && WEAR.h[hh] ? WEAR.h[hh].icon + ' ' + WEAR.h[hh].name : '모자 없음'}`, hz && WEAR.z[hz] ? `손에 ${WEAR.z[hz].icon} ${WEAR.z[hz].name}` : '');
+      row('🐚', `조개 ${bag.shell | 0}개`, glowWhy() ? '✨ 별빛 오라' : '');
+      box.append(el2('h3', 'lp-sec', '🌟 사물함 스티커 · 색 (친구들 화면에도 보여요)'));
+      const sr = el2('div', 'row-center wrap'); sr.style.gap = '5px'; LOCK_ST.forEach((e, i) => { const b = el2('button', 'btn', e); b.style.cssText = `font-size:22px;padding:4px 8px;background:${(v.s | 0) === i ? '#FFD23C' : '#fff'}`; b.onclick = async () => { if (await lockPut(n, { ...v, s: i })) setTimeout(refillLife, 300); }; sr.append(b); }); box.append(sr);
+      const cr = el2('div', 'row-center wrap'); cr.style.cssText = 'gap:6px;margin-top:6px'; LOCK_BG.forEach((c, i) => { const b = el2('button', 'btn', ''); b.style.cssText = `width:36px;height:36px;padding:0;border-radius:10px;background:${c};${(v.c | 0) === i ? 'outline:4px solid #3B2F2A;outline-offset:2px' : ''}`; b.onclick = async () => { if (await lockPut(n, { ...v, c: i })) setTimeout(refillLife, 300); }; cr.append(b); }); box.append(cr);
+      const out = el2('button', 'btn', '🧹 사물함 비우기'); out.style.cssText = 'background:#fff;margin:10px auto 0;display:block'; out.onclick = async () => { if (await lockPut(n, null)) { toast('🎒 사물함을 비웠어요', 'info'); closeLife(); } }; box.append(out); }
+    else { if (r) { const d = hpDecode(r.target?.e); if (d) row('🐾', `${HPETS[d.k]?.icon || ''} 같이 산책 중`, ''); } else row('💤', '지금은 접속하지 않았어요', '');
+      if (isTeacher) { const out = el2('button', 'btn danger', '🧹 이 사물함 비우기 (선생님)'); out.style.cssText = 'margin:10px auto 0;display:block'; out.onclick = async () => { if (await lockPut(n, null)) closeLife(); }; box.append(out); } } }); }
 async function goClass(inside, quiet) {
   if (hv.travel || !joined) return;
   if (isFrozen() && !quiet) { toast('✋ 지금은 잠깐 멈춤이에요', 'info'); return; }
@@ -20256,6 +20300,7 @@ function renderRooms(force) {
   bld.gymLabel?.userData.set(['🏸 배드민턴장', '코트 2면 · 코트 옆에서 E · 친구나 🤖와 단식 · 복식']);
 }
 function updateRooms(dt) {
+  if (classRegion()) { try { hallTick(); hallLocks(); hallArt(); } catch (e) { console.warn('hall', e); } } /* 🏫 1108z69 */
   if (!bld.group) return;
   const near = (player.pos.x > 1400 && player.pos.x < 1620) || (camera.position.x > 1400 && camera.position.x < 1620);
   bld.group.visible = near;
@@ -20559,6 +20604,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z69', d: '12월 11일', items: ['🏫 복도에 천장과 형광등이 생기고, 계절마다 장식이 바뀌어요 (❄️ 겨울: 눈꽃 · 리스 · 반짝이 줄 / 🎓 마무리 축제: 현수막 · 풍선 · 종이 깃발)', '🎨 복도 작품 게시판에 선생님이 확인한 우리 반 그림이 걸려요', '🎒 사물함 15칸 중 하나를 골라 내 사물함으로! 스티커와 색을 고르면 친구들에게도 보이고, 열면 내 칭호 · 펫 · 꾸미기가 보여요'] },
   { id: '1108z68', d: '12월 11일', items: ['✂️ 펫 옷을 직접 꾸며요! 🐾 펫 가게 → 「✂️ 펫 옷 직접 꾸미기」 · 망토 · 목도리 · 나비넥타이 · 모자 5가지 + 색 12가지 · 친구 화면에도 보여요', '🚴 수학 광산 레일바이크가 5문제에서 끝나지 않고 계속 달려요 (한 바퀴마다 완주 기록 · 「내리기」로 끝)', '🏫 학교 안에 복도가 생겼어요! 학교 문 → 현관 · 사물함 · 게시판 · 정수기 → 「5학년 1반」 문으로 교실에 들어가요'] },
   { id: '1108z67', d: '12월 11일', items: ['🎣 낚싯대는 오른손(✋ 손 소품)에만 들어요 · 🤲 왼손 소품 목록에서 뺐어요'] },
   { id: '1108z66', d: '12월 11일', items: ['🎣 낚싯대 스킨 5가지가 생겼어요! 👕 옷가게 「✋ 손 소품」에서 사요 · 기본 · 🏫 반월 마을 · 🌊 바닷가 파도 · 🎋 뒷산 대나무 · ❄️ 빙어의 밤', '🎣 낚싯대를 들면 평소에도 어깨에 메고 다니고, 낚시할 때도 그 낚싯대로 낚아요'] },
