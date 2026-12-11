@@ -1498,7 +1498,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
   <p class="hint" id="tpRuleResult" style="white-space:pre-line"></p>
   <div id="tpForm">
     <h3>👥 접속한 친구 · 잠수 정리</h3>
-    <p class="hint">오래 아무것도 누르지 않은 친구를 골라 접속을 끝낼 수 있어요. 끝난 친구 화면에는 '다시 들어가기' 버튼이 떠서, 돌아오면 언제든 다시 들어올 수 있어요 (저장된 것은 그대로예요).</p>
+    <p class="hint">🧲 데려오기: 한 친구를 선생님 옆으로 순간 이동시켜요 (마을 화면에서 학생 캐릭터를 톡 눌러도 돼요). 오래 아무것도 누르지 않은 친구를 골라 접속을 끝낼 수도 있어요. 끝난 친구 화면에는 '다시 들어가기' 버튼이 떠서, 돌아오면 언제든 다시 들어올 수 있어요 (저장된 것은 그대로예요).</p>
     <p class="hint" id="tpWhoNow"></p>
     <div class="row-center wrap"><label class="sr-only" for="tpWhoMin">잠수 기준</label><select id="tpWhoMin" class="tinput" style="width:auto"><option value="5">5분</option><option value="10" selected>10분</option><option value="15">15분</option><option value="20">20분</option></select><button class="btn danger" id="tpWhoKick">💤 넘게 가만히 있는 친구 모두 내보내기</button></div>
     <div id="tpWhoList"></div>
@@ -2470,7 +2470,7 @@ function normalize(v) {
     hide: v.hide ? { ...v.hide, in: v.hide.in || {}, f: v.hide.f || {} } : null,
     nick: toObj(v.nick), idea: plainObj(v.idea), badm: Object.fromEntries(['c0', 'c1'].filter(k => plainObj(v.badm)[k]?.s).map(k => [k, v.badm[k]])), eng: toObj(v.eng),
     pots: v.pots || {}, pest: v.pest ? { ...v.pest, got: v.pest.got || {} } : null,
-    hist: { n: Object.fromEntries(Object.entries(toObj(v.hist?.n)).map(([k, x]) => [k, toObj(x)])), b: toObj(v.hist?.b) }, histSrc: v.histSrc || null, kick: toObj(v.kick), upvote: v.upvote ? { ...v.upvote, c: toObj(v.upvote.c), v: toObj(v.upvote.v) } : null, uphist: toObj(v.uphist),
+    hist: { n: Object.fromEntries(Object.entries(toObj(v.hist?.n)).map(([k, x]) => [k, toObj(x)])), b: toObj(v.hist?.b) }, histSrc: v.histSrc || null, kick: toObj(v.kick), pull: Object.fromEntries(Object.entries(toObj(v.pull)).filter(([, p]) => p && Number.isFinite(+p.at) && Number.isFinite(+p.x) && Number.isFinite(+p.z)).map(([u, p]) => [u, { at: +p.at, x: +p.x, z: +p.z }])), /* 🧲 1108z65 */ upvote: v.upvote ? { ...v.upvote, c: toObj(v.upvote.c), v: toObj(v.upvote.v) } : null, uphist: toObj(v.uphist),
     stg: v.stg && typeof v.stg === 'object' ? { dd: /^\d{4}-\d{2}-\d{2}$/.test(String(v.stg.dd || '')) ? v.stg.dd : '', ar: ytId(v.stg.ar), mr: ytId(v.stg.mr) } : null, // 🎤 1101d
     nv: v.nv && typeof v.nv === 'object' && v.nv.on ? { ...v.nv, r: String(v.nv.r || ''), ph: String(v.nv.ph || 'lobby'), t: +v.nv.t || 0, end: +v.nv.end || 0, set: String(v.nv.set || 'three'), n: Math.max(2, Math.min(4, v.nv.n | 0)), team: toObj(v.nv.team), sc: toObj(v.nv.sc), hl: toObj(v.nv.hl), ko: toObj(v.nv.ko), own: toObj(v.nv.own), ct: toObj(v.nv.ct), cp: toObj(v.nv.cp), win: v.nv.win | 0 } : null, // ⚓ 1031g
     siege: v.siege ? { ...v.siege, team: v.siege.team || {}, hp: toObj(v.siege.hp), score: toObj(v.siege.score), down: toObj(v.siege.down), lv: toObj(v.siege.lv), own: toObj(v.siege.own), cap: toObj(v.siege.cap), res: Object.fromEntries(Object.entries(toObj(v.siege.res)).map(([k, x]) => [k, toObj(x)])), buff: Object.fromEntries(Object.entries(toObj(v.siege.buff)).map(([k, x]) => [k, toObj(x)])), role: v.siege.role || {}, php: v.siege.php || {}, arm: v.siege.arm || {}, hurt: v.siege.hurt || {}, safe: v.siege.safe || {}, bar: v.siege.bar || {}, cat: v.siege.cat || {}, shot: v.siege.shot || {}, fx: v.siege.fx || {}, fall: toObj(v.siege.fall), cc: toObj(v.siege.cc), kd: toObj(v.siege.kd) } : null,
@@ -5571,6 +5571,7 @@ function applyState(st) {
   S = st;
   stateLoaded = true;
   if (joined && !kicked && !isTeacher && (st.kick?.[backend?.uid] || 0) > joinedAt) kickMe(); // 💤 선생님이 접속을 끝냈어요
+  { const pl = joined && !isTeacher ? st.pull?.[backend?.uid] : null; if (pl && pl.at > joinedAt && pl.at !== pullW.done) { pullW.done = pl.at; try { pullMe(pl); } catch (e) { console.warn('pull', e); } } } // 🧲 1108z65 선생님이 데려와요
   try { upNotify(prev, first); } catch (e) { console.warn(e); } // 🗳️ 업데이트 투표
   if (prev.coinSpent !== st.coinSpent || prev.coins !== st.coins) renderCoinChip();
   if (!first && joined) for (const k of Object.keys(st.rides || {})) if (!prev.rides?.[k] && RIDE_BY[k]) { const R0 = RIDE_BY[k]; showBanner(`${R0.icon} ${R0.name} 열림!`, '반 동전으로 모두가 탈 수 있게 됐어요 · 🚲 버튼(V)에서 골라 타요', 4500); playSfx('fanfare'); }
@@ -5895,6 +5896,7 @@ const endDrag = e => {
   // 꾸미기 중 짧게 누르면 그 땅을 자리로 고르기
   const tap = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10 && performance.now() - drag.t0 < 350;
   if (tap && placing.active && e.type === 'pointerup') pinPlacing(e.clientX, e.clientY);
+  else if (tap && isTeacher && joined && e.type === 'pointerup') { try { teacherTapPick(e.clientX, e.clientY); } catch (err) { console.warn(err); } } /* 🧲 1108z65 */
   drag = null;
 };
 canvas.addEventListener('pointerup', endDrag);
@@ -6499,7 +6501,8 @@ function fillWhoAdmin() {
     row.append(el2('span', 'who-name', nickOf(u, r.target) || '친구'), el2('span', 'who-idle', m < 1 ? '지금 하는 중' : `${m}분째 가만히${sit ? ' · 🪑 앉아 있음(학습지 공부 중일 수 있어요)' : ''}`));
     const find = el2('button', 'btn', '📍'); find.title = '이 친구 위에 빛기둥 보이기'; find.onclick = () => sgBeam(u);
     const kb = el2('button', 'btn danger', '접속 끝내기'); kb.onclick = async () => { if (!(await confirmAction({ title: `💤 ${nickOf(u, r.target) || '이 친구'}의 접속을 끝낼까요?`, body: '그 친구 화면에 \'다시 들어가기\' 버튼이 떠요. 모은 것은 그대로예요.', okText: '접속 끝내기' }))) return; kickUids([u]); };
-    row.append(find, kb); box.append(row);
+    const pb = el2('button', 'btn', '🧲 데려오기'); pb.style.background = '#FFE9A8'; pb.onclick = () => teacherPull(u, nickOf(u, r.target));
+    row.append(find, pb, kb); box.append(row);
   }
 }
 async function kickUids(uids) {
@@ -13340,6 +13343,25 @@ function syncControl(prev, first) {
   if (!$('teacherPanel').classList.contains('hidden')) fillControlAdmin();
   renderTeachBar(); renderSoundBtn(); renderGfxUI();
 }
+/* ---------- 🧲 1108z65 선생님이 한 명을 데려오기: state/pull/{uid} = {at, x, z} (선생님 자리) → 그 학생 기기가 하던 것을 닫고 선생님 옆으로 ---------- */
+const pullW = { done: 0 };
+function pullMe(p) {
+  if (!joined || isTeacher) return;
+  try { if (ct.run) ctLeave(true); } catch (e) { } try { if (bdm.on) bdmStop(); } catch (e) { } try { if (tbW.sw) tbSwingClose(); if (tbW.fd) tbFdEnd(); } catch (e) { } try { mkEnd(true); } catch (e) { }
+  if (placing.active) stopPlacing(); if (life.fishing) endFishing(); if (kite.active) endKite(null); mtn.view = null;
+  for (const id of ['memGame', 'dropGame', 'patGame']) if (!$(id).classList.contains('hidden')) { try { ({ memGame: closeMemGame, dropGame: closeDropGame, patGame: closePatGame })[id](); } catch (e) { } }
+  if (!$('lifePanel').classList.contains('hidden')) closeLife(); closeModals(); $('emoteBar').classList.add('hidden'); $('mapPanel').classList.add('hidden');
+  const a = Math.random() * Math.PI * 2; player.pos.set(p.x + Math.sin(a) * 2.2, 0.3, p.z + Math.cos(a) * 2.2); player.vy = 0; SEATW.sit = null;
+  player.heading = Math.atan2(p.x - player.pos.x, p.z - player.pos.z); camYaw = player.heading + Math.PI; camPitch = 0.4;
+  burst(player.pos.clone().setY(1.2), [C.gold, 0xFFFFFF, 0x9FD3FF], 30, 4, 2); playSfx('bell'); toast('🧲 선생님이 불렀어요! 선생님 옆으로 왔어요', 'success'); }
+async function teacherPull(u, nick) {
+  if (!isTeacher || !u) return; if (!(await confirmAction({ title: `🧲 ${nick || '이 친구'}를 데려올까요?`, body: '그 친구 화면에서 하던 놀이(게임 창 · 협동 타워 도전 등)가 닫히고, 선생님 옆으로 순간 이동해요.', okText: '데려오기' }))) return;
+  adminDo({ [`pull/${u}`]: { at: backend.now(), x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2) } }, `🧲 ${nick || '친구'}를 선생님 옆으로 불렀어요`); }
+function teacherTapPick(cx, cy) { // 🧑‍🏫 선생님이 화면에서 학생 캐릭터를 톡 → 데려오기
+  if (!isTeacher || tbW?.sw || (typeof bdm !== 'undefined' && bdm.on) || document.querySelector('.modal:not(.hidden)')) return false;
+  let best = null, bd = 48; const v = new V3();
+  for (const [u, r] of remotes) { if (r.target?.t || !r.a?.g?.visible) continue; v.copy(r.a.g.position); v.y += 1.2; v.project(camera); if (v.z > 1) continue; const d = Math.hypot((v.x + 1) / 2 * innerWidth - cx, (1 - v.y) / 2 * innerHeight - cy); if (d < bd) { bd = d; best = [u, r]; } }
+  if (!best) return false; teacherPull(best[0], nickOf(best[0], best[1].target)); return true; }
 function gatherHere() {
   if (!joined) return;
   if (isTeacher) { toast('📣 학생들을 광장으로 불렀어요', 'success'); return; }
@@ -20444,6 +20466,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z65', d: '12월 11일', items: ['🗼 협동 타워 도전 중에도 오른쪽 위 「🚪 타워 나가기」로 나올 수 있어요 · 나가자마자 다시 타워로 끌려가던 문제를 고쳤어요', '🧲 선생님이 한 명을 골라 선생님 옆으로 데려올 수 있어요'] },
   { id: '1108z64', d: '12월 9일', items: ['🏏 꾸미기 「티볼 배트」가 잘 보이게 바꿨어요 · 손에서 앞으로 비스듬히 들고, 더 굵고 밝은 색이에요'] },
   { id: '1108z63', d: '12월 8일', items: ['🌟 오늘의 주인공! 선생님이 고른 친구는 그날 하루 ✨ 별빛 오라로 반짝여요 (🤍 은빛 · 💙 하늘빛 · 🩷 분홍빛 · 💚 초록빛 중에 골라요)', '🎓 마무리 축제 기간에는 모두가 별빛을 켤 수 있어요 · 축제 패스 5단계를 받으면 축제가 끝나도 계속 반짝여요'] },
   { id: '1108z62', d: '12월 8일', items: ['🗑️ 🕵️ 히든 미션과 🏡 예쁜 집 자랑 대회가 없어졌어요'] },
@@ -32012,7 +32035,7 @@ function openCtTeam() {
       const r = el2('div', 'row-center wrap');
       if (!mine && !going && ids.length < 4) { const b = el2('button', 'btn', '🙋 참가'); b.style.background = '#FFE9A8'; b.onclick = () => ctTeamDo(`${h}/m/${me}`, ctName()); r.append(b); }
       if (isMine && h === me && !going) { const ok = ids.length >= L.min, b = el2('button', 'btn', ok ? '🚀 출발!' : `👫 ${L.min - ids.length}명 더 필요해요`); b.disabled = !ok; b.style.cssText = 'font-size:18px;padding:10px 18px;background:' + (ok ? '#C8F0C8' : '#eee'); b.onclick = () => ctTeamDo(`${h}/go`, backend.now()); r.append(b); }
-      if (isMine) { const b = el2('button', 'btn', h === me ? '🗑️ 팀 없애기' : '👋 나가기'); b.style.background = '#FFE0E0'; b.onclick = () => { if (h === me) ctTeamDo(h, null); else ctTeamDo(`${h}/m/${me}`, null); ctAbort(); }; r.append(b); }
+      if (isMine) { const b = el2('button', 'btn', h === me ? '🗑️ 팀 없애기' : '👋 나가기'); b.style.background = '#FFE0E0'; b.onclick = () => { if (T.go) ct.left = T.go; if (h === me) ctTeamDo(h, null); else ctTeamDo(`${h}/m/${me}`, null); ctAbort(); }; r.append(b); } /* 🚪 1108z65 나가자마자 다시 끌려가던 문제 */
       if (isTeacher && !isMine) { const b = el2('button', 'btn', '🗑️ 지우기'); b.style.background = '#FFE0E0'; b.onclick = () => backend.adminUpdate({ [`ctt/${h}`]: null }).then(() => setTimeout(refillLife, 300)); r.append(b); }
       c.append(r); box.append(c); }
     const best = [0, 1].map(lv => bag.ctBest2?.[lv]).map((s, lv) => s ? `${CT_LV[lv].icon} ${Math.floor(s / 60)}분 ${s % 60}초` : '').filter(Boolean); if (best.length) box.append(el2('p', 'hint', `🏅 내 최고 기록: ${best.join(' · ')}`));
@@ -32086,7 +32109,7 @@ function ctBuild() {
     c = ctX(7); plate('1:7m', c - 11, Z - 7.5, 0x4AB0F2, '🗺️ 지도'); plate('1:7e', c + 11.2, Z, 0xFFD23C, '💡 불 켜기'); }
   /* 꼭대기 · 포털 · 팀 게시판 */
   for (let r = 0; r < 2; r++) { const Z = CT.rows[r].z, c = ctX(CT.rows[r].n - 1); cyl(g, 1.2, 1.2, 0xC9A23A, c, 0.6, Z, S0); mesh(WEAR_CONE, g, 0.7, 1.0, 0.7, 0xFFD23C, c, 1.8, Z, { solid: false, emissive: 0.3 }); ball(g, 0.5, 0xFFD23C, c, 2.6, Z, { solid: false, emissive: 0.4 }); }
-  const portal = (bx, bz) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); g.add(ring); makeLabel(g, ['🌀 마을 포털'], 0.8, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => ctRegion() ? ['🌀 포털 타기', '다른 마을 · 우리 마을 광장'] : null, run: () => { ctAbort(); openPortal(() => travelTo('village', true)); } }); };
+  const portal = (bx, bz) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32), new THREE.MeshStandardMaterial({ color: 0x3FB6A8, emissive: 0x3FB6A8, emissiveIntensity: 0.5 })); ring.position.set(bx, 1.9, bz); g.add(ring); makeLabel(g, ['🌀 마을 포털'], 0.8, bx, 4.0, bz); addInteract({ pos: new V3(bx, 1, bz), r: 2.6, text: () => ctRegion() ? ['🌀 포털 타기', '다른 마을 · 우리 마을 광장'] : null, run: () => { if (ct.run && !ct.run.done) ctLeave(true); else ctAbort(); openPortal(() => travelTo('village', true)); } }); };
   portal(ctX(0) - 8, CT.rows[0].z + 5); portal(ctX(6) + 8, CT.rows[0].z + 5); portal(ctX(8) + 8, CT.rows[1].z + 5);
   { const Z = CT.rows[0].z, c = ctX(0); box(g, 4, 2.6, 0.3, 0x5A3A22, c + 4, 1.6, Z - 6, S0); makeLabel(g, ['👫 팀 게시판', '팀 만들기 · 참가 · 출발'], 0.8, c + 4, 3.6, Z - 6);
     addInteract({ pos: new V3(c + 4, 1, Z - 4.5), r: 3, text: () => ctRegion() ? ['👫 팀 만들기 · 참가', `지금 팀 ${ctTeams().length}개`] : null, run: openCtTeam }); }
@@ -32150,11 +32173,18 @@ function ctStart(h, T) { /* 팀 출발: 내 기기에서 탑을 처음 상태로
   closeModals(); try { mkEnd(true); } catch (e) { } player.pos.set(ctX(1) - 10, 0.2, CT.rows[r].z - 4 + i * 2.5); player.vy = 0; player.heading = -Math.PI / 2; camYaw = Math.PI / 2; camPitch = 0.35;
   playSfx('fanfare'); showBanner(`🚀 ${L.icon} ${L.n} 도전 시작!`, `⏱️ ${L.lim / 60}분 안에 꼭대기까지 · 👫 ${ids.length}명`, 4500);
 }
+function ctLeave(silent) { // 🚪 1108z65 도전 중에 나가기: 팀에서 빠지고(방장이면 팀 없애기) 다시 끌려가지 않게 표시
+  const mt = ctMyTeam(), me = backend?.uid; if (mt) { ct.left = mt[1].go || 0; if (mt[0] !== me) backend.cttSet?.(`${mt[0]}/m/${me}`, null); }
+  else if (ct.run) ct.left = ct.run.go; ct.outT = 0; ctAbort(); ctExitBtn(false);
+  if (!silent) { if (ctRegion()) { player.pos.set(ctX(0) - 4, 0.2, CT.rows[0].z + 3); player.vy = 0; } toast('🚪 협동 타워 도전에서 나왔어요 · 🌀 포털로 마을에 갈 수 있어요', 'info'); } }
+function ctExitBtn(on) { let b = ct.exitB; if (!b) { if (!on) return; b = ct.exitB = el2('button', 'btn', '🚪 타워 나가기'); b.style.cssText = 'position:fixed;right:calc(14px + env(safe-area-inset-right, 0px));top:calc(140px + var(--safe-top, 0px));z-index:41;font-size:16px;padding:8px 14px;background:#FFE0E0'; b.onclick = async () => { if (await confirmAction({ title: '🚪 협동 타워에서 나갈까요?', body: '팀에서 빠지고 타워 입구(로비)로 돌아가요. 친구들은 계속 도전할 수 있어요.\n(방장이 나가면 팀이 없어져요)', okText: '나가기' })) ctLeave(); }; document.body.append(b); } b.style.display = on ? '' : 'none'; }
 function ctAbort(msg) { if (!ct.run) return; const r = ct.run; ct.run = null; ctMapShow(false); if (ct.hud) ct.hud.style.display = 'none'; if (r.h === backend.uid) backend.cttSet?.(r.h, null); if (msg) { if (ctRegion()) player.pos.set(ctX(0), 0.2, CT.rows[0].z + 2); toast(msg, 'warn'); } }
 function ctHud(txt) { if (!ct.hud) { const d = document.createElement('div'); d.className = 'sticker'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(140px + var(--safe-top, 0px));z-index:41;padding:6px 14px;font-weight:900;font-size:16px;pointer-events:none'; document.body.append(d); ct.hud = d; } ct.hud.style.display = txt ? '' : 'none'; if (txt) ct.hud.textContent = txt; }
 function ctTick() {
   /* 팀 출발 신호 (어디 있든) */
-  const mt = ctMyTeam(); if (mt && mt[1].go && (!ct.run || ct.run.go !== mt[1].go) && backend.now() - mt[1].go < CT_LV[mt[1].lv | 0].lim * 1000) ctStart(mt[0], mt[1]);
+  const mt = ctMyTeam(); if (mt && mt[1].go && mt[1].go !== ct.left && (!ct.run || ct.run.go !== mt[1].go) && backend.now() - mt[1].go < CT_LV[mt[1].lv | 0].lim * 1000) ctStart(mt[0], mt[1]); /* 🚪 1108z65 스스로 나간 도전(ct.left)은 다시 끌려가지 않아요 */
+  { const t = performance.now(); if (ct.run && !ct.run.done && !ctRegion() && !hv.travel) { if (!ct.outT) ct.outT = t; if (t - ct.outT > 2500) ctLeave(true); } else ct.outT = 0; } /* 🚪 다른 곳으로 이동했으면 도전에서 빠져요 */
+  ctExitBtn(!!(ct.run && !ct.run.done && ctRegion()));
   if (ct.run && !mt && !ct.run.done) ctAbort('👋 팀이 없어졌어요 · 로비로 돌아가요');
   if (!ct.built || !ctRegion()) { if (ct.hud) ct.hud.style.display = 'none'; ctMapShow(false); return; }
   if (player.pos.y > 2.6 && !hv.travel) { const l = ctLoc(player.pos.x, player.pos.z); player.pos.set(ctX(l.k) - 9, 0.2, CT.rows[l.r].z); player.vy = 0; toast('🧱 벽 위로는 못 올라가요! 방 입구로 돌아가요', 'warn'); } /* 🧱 1108z25 벽 넘기 막기 */
