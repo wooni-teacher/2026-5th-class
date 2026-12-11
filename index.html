@@ -4713,10 +4713,24 @@ function motPose(a, dt, moving) {
 }
 
 const easeOut = (u) => 1 - (1 - u) ** 3, easeBack = (u) => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
+/* 🎣 1108z66 낚싯대 스킨: WEAR.z[10~14] · 손에 들고 다니고(어깨에 메기) · 낚시할 때 쓰는 낚싯대도 같은 색 */
+const ROD_SK = {
+  10: { n: '기본 낚싯대', b: 0x8A5A34, g: 0x3B3B46, r: 0xE2584A, c: 0xF29A8C, bands: [], bc: 0, tip: 0 },
+  11: { n: '반월 마을 낚싯대', b: 0x2F5BA8, g: 0x262B42, r: 0xF0B030, c: 0xFFE08A, bands: [0.24, 0.29], bc: 0xF3D58A, tip: 0xF3D58A },
+  12: { n: '바닷가 파도 낚싯대', b: 0x1E7A7E, g: 0x14404E, r: 0xFF7A4E, c: 0x9FE8DC, bands: [0.3, 0.36, 0.41], bc: 0xA8EADF, tip: 0xA8EADF },
+  13: { n: '뒷산 대나무 낚싯대', b: 0x6E8E3A, g: 0x6B4A2E, r: 0xD07A3C, c: 0xF0B07A, bands: [0.28, 0.44, 0.6, 0.76, 0.9], bc: 0xE8C88A, tip: 0 },
+  14: { n: '빙어의 밤 낚싯대', b: 0x4A5588, g: 0x262A48, r: 0x8FD0F0, c: 0xFFFFFF, bands: [0.3, 0.6, 0.8], bc: 0xCDEFFF, tip: 0xCDEFFF },
+};
+function rodModel(p, k, L) { // 손잡이(0) → 끝(L) 이 +y 방향
+  const S = ROD_SK[k] || ROD_SK[10], o = { solid: false }, side = { solid: false, rz: Math.PI / 2 };
+  cyl(p, 0.052, 0.42, S.g, 0, 0.21, 0, o); cyl(p, 0.036, L - 0.4, S.b, 0, 0.4 + (L - 0.4) / 2, 0, o);
+  for (const f of S.bands) cyl(p, 0.043, 0.07, S.bc, 0, L * f, 0, o); if (S.tip) cyl(p, 0.041, 0.18, S.tip, 0, L - 0.09, 0, o);
+  cyl(p, 0.1, 0.08, S.r, 0.09, 0.44, 0, side); cyl(p, 0.05, 0.09, S.c, 0.09, 0.44, 0, side); if (k === 14) { box(p, 0.02, 0.14, 0.02, 0x4A5588, 0.14, 0.44, 0, o); box(p, 0.02, 0.02, 0.14, 0x4A5588, 0.14, 0.44, 0, o); } }
+function rodSkinSet(a, k) { if (!a?.rodSkinG) return; k = ROD_SK[k] ? k : 10; if (a.rodK === k) return; a.rodSkinG.clear(); rodModel(a.rodSkinG, k, 2.4); a.rodK = k; }
 function makeProps(a) { // 손에 드는 도구 (평소엔 숨겨 둬요)
   const o = { solid: false }, hand = new THREE.Group(); hand.position.set(0, -0.5, 0.02); a.armR.add(hand); a.hand = hand;
   const rod = new THREE.Group(); rod.rotation.x = -1.25; hand.add(rod);                     // 낚싯대
-  cyl(rod, 0.035, 2.4, 0x8A5A34, 0, -1.2, 0, o); box(rod, 0.09, 0.34, 0.09, 0x3B3B46, 0, -0.12, 0, o); cyl(rod, 0.09, 0.08, 0xE2584A, 0.08, -0.35, 0, { solid: false, rz: Math.PI / 2 });
+  { const rs = new THREE.Group(); rs.rotation.x = Math.PI; rod.add(rs); rodModel(rs, 10, 2.4); a.rodSkinG = rs; a.rodK = 10; } /* 🎣 1108z66 낚싯대 스킨 (꾸미기 손 소품으로 고르면 낚시할 때도 그 낚싯대) */
   const rodTip = new THREE.Object3D(); rodTip.position.y = -2.4; rod.add(rodTip);
   const net = new THREE.Group(); net.rotation.x = -1.2; hand.add(net);                      // 잠자리채
   cyl(net, 0.03, 1.5, 0xC9A06A, 0, -0.75, 0, o);
@@ -4805,6 +4819,7 @@ function poseAct(a, dt, moving, arms) { // 몸짓 자세 (팔·몸 기울기·�
   // 착지하면 몸이 살짝 눌렸다 펴져요
   if (a.squash > 0) { const s = a.squash; R.scale.set(1 + 0.1 * s, 1 - 0.18 * s, 1 + 0.1 * s); a.squash = Math.max(0, s - dt * 5); }
   for (const [k, p] of Object.entries(a.props)) if (p.isGroup) p.visible = k === prop;
+  if (a.rodCarry) for (const g of a.rodCarry) g.visible = !prop; /* 🎣 1108z66 도구를 쓰는 동안은 메고 있던 낚싯대를 숨겨요 */
   if (prop !== 'can') a.props.can.rotation.x = 0;
 }
 // 작은 효과: 물결, 떨어지는 열매, 날아오는 물고기
@@ -16039,6 +16054,7 @@ WEAR.o[6] = { icon: '🏃', name: '반월 체육복', pe: 5 }; /* 🏃 1108p 체
 WEAR.o[7] = { icon: '🎅', name: '산타 옷', price: 600 }; WEAR.x[7] = { icon: '👢', name: '산타 부츠', price: 350 }; WEAR.b[18] = { icon: '🎁', name: '선물 자루', price: 500 }; /* 🎅 1108z19 산타 세트 */
 WEAR.z = [null, { icon: '🧤', name: '벙어리장갑', price: 250 }, { icon: '🪄', name: '마법봉', price: 500 }, { icon: '☂️', name: '파랑 우산', price: 600 }, { icon: '🍦', name: '아이스크림', price: 300 }, { icon: '🚩', name: '깃발', price: 350 }, { icon: '🌟', name: '응원봉', price: 600 }, { icon: '🔔', name: '산타 종', price: 300 }];
 WEAR.n = [null, { icon: '🎀', name: '나비넥타이', price: 200 }, { icon: '📿', name: '진주 목걸이', price: 350 }, { icon: '🔔', name: '방울 목걸이', price: 250 }, { icon: '🌺', name: '꽃 목걸이', price: 300 }, { icon: '💎', name: '반짝 귀걸이', price: 400 }, { icon: '🏅', name: '금메달 목걸이', price: 600 }, { icon: '⭐', name: '별 귀걸이', price: 300 }]; /* 🎀 1108z20 목·귀 장식 칸 */
+WEAR.z[10] = { icon: '🎣', name: '기본 낚싯대', price: 200 }; WEAR.z[11] = { icon: '🎣', name: '반월 마을 낚싯대', price: 450 }; WEAR.z[12] = { icon: '🎣', name: '바닷가 파도 낚싯대', price: 450 }; WEAR.z[13] = { icon: '🎣', name: '뒷산 대나무 낚싯대', price: 450 }; WEAR.z[14] = { icon: '🎣', name: '빙어의 밤 낚싯대', price: 500 }; /* 🎣 1108z66 낚싯대 스킨 (낚시할 때도 이 색) */
 WEAR.z[9] = { icon: '🏏', name: '티볼 배트', tb: '경기 1번' }; WEAR.h[25] = { icon: '⛑️', name: '타자 헬멧', tb: '경기 안타 3개' }; WEAR.o[8] = { icon: '⚾', name: '반월 티볼 유니폼', tb: '경기 3번' }; /* ⚾ 1108z46 티볼 보상 (살 수 없어요) */
 WEAR.z[8] = { icon: '📖', name: '펼친 동화책', bk: 5 }; WEAR.h[24] = { icon: '🎓', name: '책박사 학사모', bk: 10 }; WEAR.b[19] = { icon: '📚', name: '책탑 가방', bk: 15 }; /* 📗 1108z27 연속 독서 보상 (살 수 없어요) */
 const WEAR_SLOT = { h: '모자', f: '얼굴', n: '목·귀 장식', o: '몸 옷', b: '등·옷', x: '신발', z: '손 소품 (오른손)' }, WEAR_SLOTS = ['h', 'f', 'n', 'o', 'b', 'x', 'z'];
@@ -16053,7 +16069,8 @@ function setWear(a, code) {
   code = Number.isInteger(code) && code >= 0 && (code <= 1100000000 || (code >= 2e9 && code < 2e9 + 32 ** 8)) ? code : 0;
   const key = code * 100 + (a.tcode || 0);
   if (a.wearKey === key) return;
-  if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0;
+  if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0; a.rodCarry = null;
+  try { const d = code ? wearDecode(code) : []; rodSkinSet(a, ROD_SK[d[5]] ? d[5] : ROD_SK[d[7]] ? d[7] : 10); } catch (e) { } /* 🎣 1108z66 */
   if (a.tlHat) a.tlHat.visible = !wearDecode(code)[0]; // 🧑‍🏫 옷장 모자를 쓰면 선생님 모자는 잠깐 벗어요
   a.wearKey = key; a.wearCover = false; a.wearTal = false; if (!code) { if (!a.tcode && a.badge) a.badge.position.y = 2.75; return; }
   const [h, f, bk, ob, sx, hz, nk = 0, lh = 0] = wearDecode(code), o = { solid: false }, objs = [], GOLD = 0xFFC93C; if (!WEAR.h[h] && h) return; 
@@ -16193,6 +16210,8 @@ function setWear(a, code) {
     else if (hz === 5) { cyl(g, 0.025, 1.3, 0xD9D9D9, 0, 0.1, 0.15, o); box(g, 0.5, 0.32, 0.02, 0xE2584A, 0.26, 0.58, 0.15, o); box(g, 0.1, 0.1, 0.025, 0xFFD23C, 0.26, 0.58, 0.16, o); } // 🚩
     else if (hz === 7) { cyl(g, 0.02, 0.2, 0x8A5A34, 0, -0.42, 0.18, o); mesh(WEAR_CONE, g, 0.16, 0.2, 0.16, 0xFFC93C, 0, -0.6, 0.18, { solid: false, emissive: 0.3 }); ball(g, 0.05, 0xC9962A, 0, -0.71, 0.18, o); box(g, 0.2, 0.06, 0.04, 0xD62E2E, 0, -0.46, 0.2, o); } // 🔔 1108z19 산타 종
     else if (hz === 8) { for (const s2 of [-1, 1]) { box(g, 0.26, 0.34, 0.03, 0xFFFBEE, s2 * 0.13, -0.5, 0.36, { solid: false, ry: -s2 * 0.35 }); box(g, 0.28, 0.36, 0.02, 0xC0392B, s2 * 0.14, -0.5, 0.345, { solid: false, ry: -s2 * 0.35 }); for (const y of [-0.42, -0.48, -0.54, -0.6]) box(g, 0.18, 0.015, 0.01, 0x9A8A7A, s2 * 0.13, y, 0.38, { solid: false, ry: -s2 * 0.35 }); } } // 📖 1108z27 펼친 동화책
+    else if (ROD_SK[hz]) { /* 🎣 1108z66 낚싯대를 어깨에 메고 다녀요 (위 · 뒤로 비스듬히) */
+      const sub = new THREE.Group(); sub.position.set(0.04, -0.8, 0.12); sub.quaternion.setFromUnitVectors(new V3(0, 1, 0), new V3(0.3, 0.86, -0.4).normalize()); sub.scale.set(1.35, 1, 1.35); g.add(sub); rodModel(sub, hz, 2.1); (a.rodCarry ||= []).push(g); }
     else if (hz === 9) { /* 🏏 1108z64 티볼 배트: 예전엔 팔 안쪽으로 겹쳐 안 보였어요 → 손에서 앞 · 위 · 바깥으로 비스듬히 들고, 더 굵고 밝게 (뒤에서도 보여요) */
       const sub = new THREE.Group(); sub.position.set(0.02, -0.6, 0.18); sub.quaternion.setFromUnitVectors(new V3(0, 1, 0), new V3(0.5, 0.72, 0.5).normalize()); g.add(sub);
       ball(sub, 0.075, 0x2B2B36, 0, -0.06, 0, o); cyl(sub, 0.05, 0.42, 0x2B2B36, 0, 0.2, 0, o); cyl(sub, 0.075, 0.08, 0xE2584A, 0, 0.43, 0, o); cyl(sub, 0.11, 0.62, 0xF0C068, 0, 0.72, 0, o); ball(sub, 0.11, 0xF0C068, 0, 1.03, 0, o); }
@@ -20466,6 +20485,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z66', d: '12월 11일', items: ['🎣 낚싯대 스킨 5가지가 생겼어요! 👕 옷가게 「✋ 손 소품」에서 사요 · 기본 · 🏫 반월 마을 · 🌊 바닷가 파도 · 🎋 뒷산 대나무 · ❄️ 빙어의 밤', '🎣 낚싯대를 들면 평소에도 어깨에 메고 다니고, 낚시할 때도 그 낚싯대로 낚아요'] },
   { id: '1108z65', d: '12월 11일', items: ['🗼 협동 타워 도전 중에도 오른쪽 위 「🚪 타워 나가기」로 나올 수 있어요 · 나가자마자 다시 타워로 끌려가던 문제를 고쳤어요', '🧲 선생님이 한 명을 골라 선생님 옆으로 데려올 수 있어요'] },
   { id: '1108z64', d: '12월 9일', items: ['🏏 꾸미기 「티볼 배트」가 잘 보이게 바꿨어요 · 손에서 앞으로 비스듬히 들고, 더 굵고 밝은 색이에요'] },
   { id: '1108z63', d: '12월 8일', items: ['🌟 오늘의 주인공! 선생님이 고른 친구는 그날 하루 ✨ 별빛 오라로 반짝여요 (🤍 은빛 · 💙 하늘빛 · 🩷 분홍빛 · 💚 초록빛 중에 골라요)', '🎓 마무리 축제 기간에는 모두가 별빛을 켤 수 있어요 · 축제 패스 5단계를 받으면 축제가 끝나도 계속 반짝여요'] },
