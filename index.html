@@ -16070,7 +16070,7 @@ function setWear(a, code) {
   const key = code * 100 + (a.tcode || 0);
   if (a.wearKey === key) return;
   if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0; a.rodCarry = null;
-  try { const d = code ? wearDecode(code) : []; rodSkinSet(a, ROD_SK[d[5]] ? d[5] : ROD_SK[d[7]] ? d[7] : 10); } catch (e) { } /* 🎣 1108z66 */
+  try { const d = code ? wearDecode(code) : []; rodSkinSet(a, ROD_SK[d[5]] ? d[5] : 10); } catch (e) { } /* 🎣 1108z66 */
   if (a.tlHat) a.tlHat.visible = !wearDecode(code)[0]; // 🧑‍🏫 옷장 모자를 쓰면 선생님 모자는 잠깐 벗어요
   a.wearKey = key; a.wearCover = false; a.wearTal = false; if (!code) { if (!a.tcode && a.badge) a.badge.position.y = 2.75; return; }
   const [h, f, bk, ob, sx, hz, nk = 0, lh = 0] = wearDecode(code), o = { solid: false }, objs = [], GOLD = 0xFFC93C; if (!WEAR.h[h] && h) return; 
@@ -16217,7 +16217,7 @@ function setWear(a, code) {
       ball(sub, 0.075, 0x2B2B36, 0, -0.06, 0, o); cyl(sub, 0.05, 0.42, 0x2B2B36, 0, 0.2, 0, o); cyl(sub, 0.075, 0.08, 0xE2584A, 0, 0.43, 0, o); cyl(sub, 0.11, 0.62, 0xF0C068, 0, 0.72, 0, o); ball(sub, 0.11, 0xF0C068, 0, 1.03, 0, o); }
     else if (hz === 6) { cyl(g, 0.045, 0.3, 0x2B2B36, 0, -0.45, 0.15, o); cyl(g, 0.07, 0.36, 0x9AF0FF, 0, -0.12, 0.15, { solid: false, emissive: 0.9 }); } // 🌟
   };
-  if (hz && hz !== 1 && a.armR) add(a.armR, g => handFx(g, hz)); if (lh && a.armL) { if (lh === 1) { if (hz !== 1) add(a.armL, g => { box(g, 0.3, 0.2, 0.44, 0xD93A3A, 0, -0.48, 0.05, o); box(g, 0.31, 0.06, 0.42, 0xFFFFFF, 0, -0.37, 0.03, o); }); } else add(a.armL, g => handFx(g, lh)); }
+  if (hz && hz !== 1 && a.armR) add(a.armR, g => handFx(g, hz)); if (lh && a.armL) { if (lh === 1) { if (hz !== 1) add(a.armL, g => { box(g, 0.3, 0.2, 0.44, 0xD93A3A, 0, -0.48, 0.05, o); box(g, 0.31, 0.06, 0.42, 0xFFFFFF, 0, -0.37, 0.03, o); }); } else if (!ROD_SK[lh]) add(a.armL, g => handFx(g, lh)); } /* 🎣 1108z67 왼손 낚싯대는 그리지 않아요 */
   if (nk) add(nk === 5 || nk === 7 ? (a.head || a.rig) : a.rig, g => { /* 🎀 1108z20 목·귀 장식 */
     if (nk === 1) { for (const s2 of [-1, 1]) box(g, 0.16, 0.14, 0.05, 0xD93A3A, s2 * 0.1, 1.2, 0.3, { solid: false, rz: s2 * 0.35 }); box(g, 0.07, 0.07, 0.06, 0xA82020, 0, 1.2, 0.31, o); }
     else if (nk === 2 || nk === 4) { for (let k = 0; k < 11; k++) { const t = (k / 10 - 0.5) * Math.PI * 1.1; ball(g, nk === 2 ? 0.045 : 0.075, nk === 2 ? 0xFFFBF0 : [0xFF6B9A, 0xFFD23C, 0xFFFFFF, 0xFF9F43][k % 4], Math.sin(t) * 0.36, 1.24 - Math.cos(t) * 0.12 + 0.12, Math.cos(t) * 0.28 + 0.02, o); } }
@@ -16256,7 +16256,8 @@ function wearCodyBox(box) { /* 👗 1108z20 내 코디 3칸: 지금 입은 옷�
     r.append(sv, on); c.append(r); row.append(c); }
 }
 function wearLeftBox(box) { /* 🤲 1108z20 왼손 소품: 손 소품 중 내가 가진 것을 왼손에도 들어요 */
-  const L = WEAR.z.map((it, i) => [it, i]).filter(([it, i]) => it && i && wearOwn('z', i)), cur = bag.wear.l | 0;
+  if (ROD_SK[bag.wear.l | 0]) { bag.wear.l = 0; saveBag(); } /* 🎣 1108z67 낚싯대는 왼손에 못 들어요 */
+  const L = WEAR.z.map((it, i) => [it, i]).filter(([it, i]) => it && i && !ROD_SK[i] && wearOwn('z', i)), cur = bag.wear.l | 0;
   box.append(el2('h3', 'lp-sec', `🤲 왼손 소품 ${cur && WEAR.z[cur] ? `· 지금: ${WEAR.z[cur].icon} ${WEAR.z[cur].name}` : ''}`), el2('p', 'hint', '✋ 손 소품 칸에서 산 것 중에 골라 왼손에도 들어요 (오른손과 따로 · 같은 것도 돼요)'));
   if (!L.length) { box.append(el2('p', 'vempty', '아직 손 소품이 없어요 · 아래 ✋ 손 소품 칸에서 사요')); return; }
   const grid = el2('div', 'lp-grid'); for (const [it, i] of L) { const worn = cur === i, c = el2('div', 'lp-card' + (worn ? ' done' : '')), b = el2('button', 'btn lp-btn', worn ? '빼기' : '왼손에 들기'); c.append(el2('div', 'lp-icon', it.icon), el2('div', 'lp-name', it.name)); b.onclick = () => { bag.wear.l = worn ? 0 : i; saveBag(); playSfx('pick'); refillLife(); }; c.append(b); grid.append(c); }
@@ -20485,6 +20486,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z67', d: '12월 11일', items: ['🎣 낚싯대는 오른손(✋ 손 소품)에만 들어요 · 🤲 왼손 소품 목록에서 뺐어요'] },
   { id: '1108z66', d: '12월 11일', items: ['🎣 낚싯대 스킨 5가지가 생겼어요! 👕 옷가게 「✋ 손 소품」에서 사요 · 기본 · 🏫 반월 마을 · 🌊 바닷가 파도 · 🎋 뒷산 대나무 · ❄️ 빙어의 밤', '🎣 낚싯대를 들면 평소에도 어깨에 메고 다니고, 낚시할 때도 그 낚싯대로 낚아요'] },
   { id: '1108z65', d: '12월 11일', items: ['🗼 협동 타워 도전 중에도 오른쪽 위 「🚪 타워 나가기」로 나올 수 있어요 · 나가자마자 다시 타워로 끌려가던 문제를 고쳤어요', '🧲 선생님이 한 명을 골라 선생님 옆으로 데려올 수 있어요'] },
   { id: '1108z64', d: '12월 9일', items: ['🏏 꾸미기 「티볼 배트」가 잘 보이게 바꿨어요 · 손에서 앞으로 비스듬히 들고, 더 굵고 밝은 색이에요'] },
