@@ -20609,6 +20609,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z71', d: '12월 13일', items: ['🔐 숫자 금고: 틀리면 이제 내 금고에서 열 조각을 직접 골라요', '🧩 숫자 조각: 탁자 줄이 옆으로 나란히 놓이고, 「＋ 새 줄」도 맨 끝 옆에 생겨요 · 시작 전에 ⏱️ 차례 시간(30초 · 60초 · 90초 · 2분)을 고를 수 있어요 (시간이 다 되면 한 장 가져가요)'] },
   { id: '1108z70', d: '12월 13일', items: ['🔐 히로의 보드게임 카페에 「숫자 금고 방」이 생겼어요! 친구의 숨은 숫자를 순서 단서로 맞혀요 (다빈치 코드 규칙 · 탁자마다 2~4명)', '🧩 「숫자 조각 방」도 생겼어요! 같은 색 이어진 수 · 같은 수 다른 색으로 조각을 내려놓아요 (루미큐브 규칙 · 첫 줄은 합 30 이상)', '🏆 이기면 🐚 3개 (게임마다 하루 한 번)'] },
   { id: '1108z69', d: '12월 11일', items: ['🏫 복도에 천장과 형광등이 생기고, 계절마다 장식이 바뀌어요 (❄️ 겨울: 눈꽃 · 리스 · 반짝이 줄 / 🎓 마무리 축제: 현수막 · 풍선 · 종이 깃발)', '🎨 복도 작품 게시판에 선생님이 확인한 우리 반 그림이 걸려요', '🎒 사물함 15칸 중 하나를 골라 내 사물함으로! 스티커와 색을 고르면 친구들에게도 보이고, 열면 내 칭호 · 펫 · 꾸미기가 보여요'] },
   { id: '1108z68', d: '12월 11일', items: ['✂️ 펫 옷을 직접 꾸며요! 🐾 펫 가게 → 「✂️ 펫 옷 직접 꾸미기」 · 망토 · 목도리 · 나비넥타이 · 모자 5가지 + 색 12가지 · 친구 화면에도 보여요', '🚴 수학 광산 레일바이크가 5문제에서 끝나지 않고 계속 달려요 (한 바퀴마다 완주 기록 · 「내리기」로 끝)', '🏫 학교 안에 복도가 생겼어요! 학교 문 → 현관 · 사물함 · 게시판 · 정수기 → 「5학년 1반」 문으로 교실에 들어가요'] },
@@ -35769,18 +35770,18 @@ function bxOpen(g, k) {
 (() => { const st2 = document.createElement('style'); st2.textContent = '#bxPlay .hint{color:#E8DCC8}#bxPlay .btn:disabled{opacity:.5}'; document.head.append(st2); })();
 function bxClose() { bxw.on = false; bxw.t = -1; bxw.el?.classList.add('hidden'); }
 async function bxJoin() { const { g, t } = bxw, me = bxMe(), nm = bxNm();
-  await bxTx(g, t, (c, e) => { c ||= { p: [], st: 'wait' }; if (bxSeat(c, me) >= 0) return undefined; if (c.st === 'play') { e('지금은 게임 중이에요. 구경하다가 다음 판에 앉아요'); return undefined; } if (c.p.length >= 4) { e('자리가 다 찼어요 (4명)'); return undefined; } if (c.st === 'end') c = { p: c.p, st: 'wait' }; c.p.push({ u: me, n: nm }); return c; }); }
+  await bxTx(g, t, (c, e) => { c ||= { p: [], st: 'wait' }; if (bxSeat(c, me) >= 0) return undefined; if (c.st === 'play') { e('지금은 게임 중이에요. 구경하다가 다음 판에 앉아요'); return undefined; } if (c.p.length >= 4) { e('자리가 다 찼어요 (4명)'); return undefined; } if (c.st === 'end') c = { p: c.p, st: 'wait', tl: c.tl | 0 }; c.p.push({ u: me, n: nm }); return c; }); }
 async function bxLeave() { const { g, t } = bxw, me = bxMe();
   await bxTx(g, t, (c) => { if (!c) return undefined; const i = bxSeat(c, me); if (i < 0) return undefined; if (c.st !== 'play') { c.p.splice(i, 1); return c.p.length ? c : null; }
     (c.out ||= []).includes(me) || c.out.push(me); if (g === 'rk') delete c.h[me]; c.lg = `🚶 ${c.p[i].n} 일어났어요`; const A = bxAlive(c); if (A.length <= 1) { c.st = 'end'; c.win = A[0] ? { u: A[0].u, n: A[0].n, at: backend.now() } : null; return c; } if (c.tn === i) g === 'dv' ? dvNext(c) : rkNext(c); return c; }); bxClose(); }
 async function bxStart() { const { g, t } = bxw; await bxTx(g, t, (c, e) => { if (!c || c.st === 'play') return undefined; if (c.p.length < 2) { e('2명 이상 앉아야 시작해요'); return undefined; } return g === 'dv' ? dvDeal(c) : rkDeal(c); }); playSfx('fanfare'); }
 async function bxSkip() { const { g, t } = bxw; await bxTx(g, t, (c) => { if (!c || c.st !== 'play' || backend.now() - (c.at || 0) < BX_SKIP) return undefined; const who = c.p[c.tn]; if (g === 'dv') { dvMiss(c); c.lg = `⏭️ ${who.n} 차례를 넘겼어요`; } else { if (c.pl.length) c.h[who.u].push(c.pl.pop()); c.lg = `⏭️ ${who.n} 차례를 넘겼어요 (한 장 가져갔어요)`; rkNext(c); } return c; }); }
-async function bxNewGame() { const { g, t } = bxw; await bxTx(g, t, (c) => { if (!c || c.st !== 'end') return undefined; const p = c.p.filter(x => !!x.u); return p.length >= 2 ? (g === 'dv' ? dvDeal({ p }) : rkDeal({ p })) : { p, st: 'wait' }; }); }
+async function bxNewGame() { const { g, t } = bxw; await bxTx(g, t, (c) => { if (!c || c.st !== 'end') return undefined; const p = c.p.filter(x => !!x.u); return p.length >= 2 ? (g === 'dv' ? dvDeal({ p }) : rkDeal({ p, tl: c.tl | 0 })) : { p, st: 'wait', tl: c.tl | 0 }; }); }
 const bxBtn = (H, t, bg, f, dis) => { const b = el2('button', 'btn', t); b.style.cssText = `background:${bg};color:#3B2F2A;font-size:16px;padding:6px 12px`; b.onclick = f; if (dis) b.disabled = true; H.append(b); return b; };
 function bxRender() {
   if (!bxw.on) return; const { g, t } = bxw, raw = bxRaw(g, t), c = bxGet(g, t), now = backend.now(), slow = c?.st === 'play' && now - (c.at || 0) > BX_SKIP;
-  const key = JSON.stringify([raw?.j, bxw.sel, bxw.wk && [bxw.wk.tb, bxw.wk.h, bxw.wk.tr, [...(bxw.wk.sel || [])]], slow, innerWidth > innerHeight]); if (key === bxw.key) return; bxw.key = key;
-  const H = bxw.el.querySelector('#bxHead'), M = bxw.el.querySelector('#bxMsg'), B = bxw.el.querySelector('#bxBody'), me = bxMe(), mine = bxSeat(c) >= 0; H.textContent = ''; B.textContent = '';
+  const key = JSON.stringify([raw?.j, bxw.sel, bxw.wk && [bxw.wk.tb, bxw.wk.h, bxw.wk.tr, [...(bxw.wk.sel || [])]], slow, innerWidth > innerHeight, g === 'rk' ? rkLeft(c) : 0]); if (key === bxw.key) return; bxw.key = key;
+  const H = bxw.el.querySelector('#bxHead'), M = bxw.el.querySelector('#bxMsg'), B = bxw.el.querySelector('#bxBody'), me = bxMe(), mine = bxSeat(c) >= 0; H.textContent = ''; B.textContent = ''; M.style.color = '';
   H.append(el2('b', '', `${BX[g].icon} ${BX[g].n} · 탁자 ${t + 1}`)); const sp = el2('span', ''); sp.style.flex = '1'; H.append(sp);
   if (!mine && (!c || c.st !== 'play') && (c?.p.length || 0) < 4) bxBtn(H, '🙋 앉기', '#FFD23C', bxJoin);
   if (mine && c && c.st !== 'play') bxBtn(H, c.st === 'end' ? '🔄 같은 친구들과 새 판' : `▶ 시작 (${c.p.length}명)`, '#FFD23C', c.st === 'end' ? bxNewGame : bxStart, c.st !== 'end' && c.p.length < 2);
@@ -35790,6 +35791,7 @@ function bxRender() {
   const plRow = el2('div', ''); plRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'; (c?.p || []).forEach((x, i) => { const on = c.st === 'play' && c.tn === i, out = (c.out || []).includes(x.u), ch = el2('span', '', `${x.n}${x.u === me ? ' (나)' : ''}${out ? ' ❌' : ''}${on ? ' 👉' : ''}${c.win?.u === x.u ? ' 🏆' : ''}${g === 'rk' && c.st === 'play' && !out ? ` · ${c.h[x.u]?.length || 0}개` : ''}`); ch.style.cssText = `padding:4px 10px;border-radius:999px;font-weight:${on ? 800 : 600};background:${on ? '#FFE27A' : out ? '#666' : '#fff'};color:#3B2F2A;${out ? 'text-decoration:line-through' : ''}`; plRow.append(ch); });
   if (!c?.p.length) plRow.append(el2('span', '', '👥 아직 아무도 앉지 않았어요'));
   B.append(plRow);
+  if (g === 'rk' && c && c.st !== 'play') { const tr = el2('div', ''); tr.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center'; tr.append(el2('span', '', '⏱️ 차례 시간')); for (const v of RK_TL) { const b = bxBtn(tr, v ? `${v}초` : '없음', (c.tl | 0) === v ? '#FFD23C' : '#fff', () => rkSetTl(v), bxSeat(c) < 0); b.style.minWidth = '64px'; } B.append(tr); } /* ⏱️ 1108z71 */
   if (!c || c.st === 'wait') { M.textContent = !c?.p.length ? '탁자에 앉으면 시작할 수 있어요 (2~4명)' : c.p.length < 2 ? '👥 한 명 더 앉으면 시작할 수 있어요' : `▶ ${c.p.length}명이 앉았어요! 앉은 사람 누구나 「시작」을 눌러요`; B.append(el2('p', '', g === 'dv' ? DV_HOW : RK_HOW)); return; }
   if (c.st === 'end') { M.textContent = c.win ? `🏆 ${c.win.n} 승리!${c.win.u === me ? ' 축하해요!' : ''}` : '🏁 판이 끝났어요'; }
   g === 'dv' ? dvRender(c, M, B) : rkRender(c, M, B);
@@ -35800,7 +35802,7 @@ function bxReward(g, c) { /* 🏆 이긴 사람 기기에서 한 번 · 게임�
 function bxTick() {
   try { bxSweep(); } catch (e) { }
   if (!bxw.on) return; if (roomNow() !== BX[bxw.g].room) { bxClose(); return; } const c = bxGet(bxw.g, bxw.t);
-  if (bxw.g === 'rk') rkSyncWork(c); bxRender(); if (c?.st === 'end') bxReward(bxw.g, c);
+  if (bxw.g === 'rk') { rkSyncWork(c); if (c?.st === 'play' && c.tl && bxSeat(c) >= 0) { const over = backend.now() - (c.at || 0) - c.tl * 1000, mineT = c.p[c.tn]?.u === bxMe(); if ((mineT ? over > 300 : over > 4000) && bxw.tlAt !== c.at) { bxw.tlAt = c.at; rkTimeUp(); } } } bxRender(); if (c?.st === 'end') bxReward(bxw.g, c);
   const turnKey = c?.st === 'play' ? `${c.at}|${c.tn}` : ''; if (turnKey && turnKey !== bxw.tk) { const first = !bxw.tk; bxw.tk = turnKey; if (!first && c.p[c.tn]?.u === bxMe() && c.st === 'play') { playSfx('pick'); toast(`👉 내 차례예요!`, 'info'); } }
 }
 function bxSweep() { /* 오래 멈춘 탁자 (게임 중 10분 · 기다리기 5분) → 그 방에 있는 기기나 선생님 기기가 비워요 */
@@ -35809,7 +35811,7 @@ function bxSweep() { /* 오래 멈춘 탁자 (게임 중 10분 · 기다리기 5
     if (!c || idle > (c.st === 'play' ? 600000 : 300000)) backend.bgTx?.(g, 't' + k, (x) => !x || now - (x.at || 0) > (c?.st === 'play' ? 600000 : 300000) ? null : undefined); } } }
 
 /* ---------- 🔐 숫자 금고 ---------- */
-const DV_HOW = '🔐 숫자 금고: 0~11 숫자 조각이 ⚫ 검정 · ⚪ 흰색으로 한 벌씩 있어요. 각자 조각을 받아 작은 수부터 순서대로 세워요(같은 수면 검정이 왼쪽 · 내 수는 나만 보여요). 내 차례에는 더미에서 조각을 하나 가져오고, 친구의 숨은 조각 하나를 골라 숫자를 맞혀요. 맞히면 그 조각이 열리고 → 더 맞히거나 「멈추기」(가져온 조각은 숨긴 채 내 금고로). 틀리면 가져온 조각이 열린 채 내 금고로 들어가요. 조각이 모두 열리면 탈락 · 끝까지 남은 사람이 이겨요!';
+const DV_HOW = '🔐 숫자 금고: 0~11 숫자 조각이 ⚫ 검정 · ⚪ 흰색으로 한 벌씩 있어요. 각자 조각을 받아 작은 수부터 순서대로 세워요(같은 수면 검정이 왼쪽 · 내 수는 나만 보여요). 내 차례에는 더미에서 조각을 하나 가져오고, 친구의 숨은 조각 하나를 골라 숫자를 맞혀요. 맞히면 그 조각이 열리고 → 더 맞히거나 「멈추기」(가져온 조각은 숨긴 채 내 금고로). 틀리면 가져온 조각을 내 금고에 넣고, 내 조각 중 하나를 골라 열어요. 조각이 모두 열리면 탈락 · 끝까지 남은 사람이 이겨요!';
 const dvN = (id) => id >> 1, dvW = (id) => id & 1;
 function dvDeal(c0) { const dk = bxShuffle([...Array(24).keys()]), p = c0.p.slice(0, 4), per = p.length >= 4 ? 3 : 4, h = {}; for (const x of p) h[x.u] = dk.splice(0, per).sort((a, b) => a - b);
   const c = { p, st: 'play', dk, h, op: [], out: [], tn: Math.floor(Math.random() * p.length), dr: -1, ph: 'guess', lg: '🎲 새 판! 조각을 나눠 받았어요', win: null }; c.dr = c.dk.length ? c.dk.pop() : -1; return c; }
@@ -35821,25 +35823,29 @@ async function dvGuess(tu, id, n) { const me = bxMe(); bxw.sel = null;
   let res = ''; await bxTx('dv', bxw.t, (c, e) => { if (!c || c.st !== 'play' || c.p[c.tn]?.u !== me) { e('내 차례가 아니에요'); return undefined; } if (tu === me || !(c.h[tu] || []).includes(id) || c.op.includes(id)) { e('그 조각은 고를 수 없어요'); return undefined; }
     const tn = c.p.find(x => x.u === tu)?.n || '친구', nm = c.p[c.tn].n, col = dvW(id) ? '⚪' : '⚫';
     if (dvN(id) === n) { c.op.push(id); c.ph = 'cont'; c.lg = `⭕ ${nm}: ${tn}의 ${col} 조각은 ${n}! 맞혔어요`; res = 'ok'; dvEndCheck(c); }
-    else { c.lg = `❌ ${nm}: ${tn}의 ${col} 조각이 ${n}… 아니었어요`; res = 'no'; dvMiss(c); } return c; });
+    else { c.lg = `❌ ${nm}: ${tn}의 ${col} 조각이 ${n}… 아니었어요 → ${nm}이(가) 열 조각을 골라요`; res = 'no'; if (c.dr >= 0) { c.h[me].push(c.dr); c.h[me].sort((a, b) => a - b); c.dr = -1; } if (c.h[me].some(id => !c.op.includes(id))) c.ph = 'pick'; else if (!dvEndCheck(c)) dvNext(c); } return c; }); /* 🔐 1108z71 틀리면 내가 고른 조각을 열어요 */
   if (res === 'ok') playSfx('right'); else if (res === 'no') playSfx('wrong'); }
+async function dvPick(id) { const me = bxMe(); await bxTx('dv', bxw.t, (c, e) => { if (!c || c.st !== 'play' || c.p[c.tn]?.u !== me || c.ph !== 'pick') return undefined; if (!(c.h[me] || []).includes(id) || c.op.includes(id)) { e('내 숨은 조각을 골라요'); return undefined; }
+  c.op.push(id); c.lg = `🔓 ${c.p[c.tn].n} 자기 조각 하나를 열었어요 (${dvW(id) ? '⚪' : '⚫'} ${dvN(id)})`; if (!dvEndCheck(c)) dvNext(c); return c; }); playSfx('pick'); }
 async function dvStop() { const me = bxMe(); await bxTx('dv', bxw.t, (c) => { if (!c || c.st !== 'play' || c.p[c.tn]?.u !== me || c.ph !== 'cont') return undefined; if (c.dr >= 0) { c.h[me].push(c.dr); c.h[me].sort((a, b) => a - b); } c.dr = -1; c.lg = `🛑 ${c.p[c.tn].n} 멈췄어요 (가져온 조각은 숨긴 채 금고로)`; dvNext(c); return c; }); }
 function dvTile(id, show, o = {}) { const b = el2('button', 'btn', show ? String(dvN(id)) : '?'), w = dvW(id); b.style.cssText = `width:46px;height:64px;min-height:0;padding:0;border-radius:9px;font-size:24px;font-weight:800;flex:none;position:relative;background:${w ? '#F7F3EA' : '#26221E'};color:${w ? '#26221E' : '#F7F3EA'};border:3px solid ${o.sel ? '#FFD23C' : o.open ? '#E2584A' : 'transparent'};${o.sel ? 'transform:translateY(-6px);' : ''}${o.open ? 'opacity:.8' : ''}`;
   if (o.open) { const s = el2('small', '', '열림'); s.style.cssText = 'position:absolute;bottom:1px;left:0;right:0;font-size:10px;color:#E2584A'; b.append(s); } if (o.on) b.onclick = o.on; else b.style.cursor = 'default'; return b; }
 function dvRender(c, M, B) {
   const me = bxMe(), myTurn = c.st === 'play' && c.p[c.tn]?.u === me, end = c.st === 'end';
   if (!myTurn) bxw.sel = null;
-  if (c.st === 'play') M.textContent = myTurn ? (c.ph === 'cont' ? '⭕ 맞혔어요! 다른 조각을 골라 또 맞히거나 「🛑 멈추기」' : '👉 내 차례! 맞힐 친구의 숨은 조각(?)을 톡 눌러요') : `⏳ ${c.p[c.tn]?.n || '친구'} 차례예요${bxSeat(c) < 0 ? ' (구경 중)' : ''}`;
+  if (c.st === 'play' && c.ph === 'pick') M.textContent = myTurn ? '❌ 틀렸어요! 내 금고에서 열 조각을 하나 골라 톡 눌러요 (방금 가져온 조각도 들어 있어요)' : `⏳ ${c.p[c.tn]?.n || '친구'}이(가) 열 조각을 고르는 중이에요`;
+  else if (c.st === 'play') M.textContent = myTurn ? (c.ph === 'cont' ? '⭕ 맞혔어요! 다른 조각을 골라 또 맞히거나 「🛑 멈추기」' : '👉 내 차례! 맞힐 친구의 숨은 조각(?)을 톡 눌러요') : `⏳ ${c.p[c.tn]?.n || '친구'} 차례예요${bxSeat(c) < 0 ? ' (구경 중)' : ''}`;
   if (c.lg) { const l = el2('div', '', c.lg); l.style.cssText = 'background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;font-size:17px'; B.append(l); }
   const order = [...c.p].sort((a, b) => (a.u === me) - (b.u === me)); /* 내 금고는 맨 아래 */
   for (const x of order) { const sec = el2('div', ''), on = c.p[c.tn]?.u === x.u && !end; sec.style.cssText = `background:${x.u === me ? 'rgba(255,214,90,.14)' : 'rgba(255,255,255,.07)'};border-radius:14px;padding:8px 10px;${on ? 'outline:3px solid #FFE27A' : ''}`;
     sec.append(el2('div', '', `${x.u === me ? '🙂 내 금고' : `🔐 ${x.n}의 금고`}${(c.out || []).includes(x.u) ? ' · ❌ 모두 열림' : ''}${on ? ' · 👉 차례' : ''}`));
     const row = el2('div', ''); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;min-height:68px;align-items:flex-end';
-    for (const id of c.h[x.u] || []) { const open = c.op.includes(id), show = x.u === me || open || end, can = myTurn && x.u !== me && !open && !(c.out || []).includes(x.u);
-      row.append(dvTile(id, show, { open, sel: bxw.sel?.id === id, on: can ? () => { bxw.sel = { u: x.u, id }; bxw.key = ''; bxRender(); } : null })); }
+    for (const id of c.h[x.u] || []) { const open = c.op.includes(id), show = x.u === me || open || end, can = myTurn && c.ph !== 'pick' && x.u !== me && !open && !(c.out || []).includes(x.u), pick = myTurn && c.ph === 'pick' && x.u === me && !open;
+      row.append(dvTile(id, show, { open, sel: bxw.sel?.id === id || pick, on: can ? () => { bxw.sel = { u: x.u, id }; bxw.key = ''; bxRender(); } : pick ? () => dvPick(id) : null })); }
     if (on && c.dr >= 0) { const s = el2('span', '', '← 가져온 조각:'); s.style.cssText = 'margin-left:8px;font-size:14px;opacity:.85'; row.append(s, dvTile(c.dr, x.u === me, {})); }
     sec.append(row); B.append(sec); }
   { const info = el2('div', '', `🎴 더미 ${c.dk.length}개 남았어요`); info.style.cssText = 'font-size:14px;opacity:.8'; B.append(info); }
+  if (myTurn && c.ph === 'pick') bxw.sel = null;
   if (myTurn && bxw.sel) { const tgt = c.p.find(x => x.u === bxw.sel.u); const box = el2('div', ''); box.style.cssText = 'background:#FFF8E8;color:#3B2F2A;border-radius:14px;padding:10px';
     box.append(el2('div', '', `🔍 ${tgt?.n || '친구'}의 ${dvW(bxw.sel.id) ? '⚪ 흰색' : '⚫ 검정'} 조각은 몇일까요?`)); const pad = el2('div', ''); pad.style.cssText = 'display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px;max-width:460px';
     for (let n = 0; n <= 11; n++) { const b = el2('button', 'btn', String(n)); b.style.cssText = 'font-size:22px;font-weight:800;padding:8px 0;background:#fff'; b.onclick = () => dvGuess(bxw.sel.u, bxw.sel.id, n); pad.append(b); } box.append(pad);
@@ -35861,8 +35867,12 @@ function rkCheck(ids) { /* 줄 검사 → {ok, val 합, order 보기 좋은 순�
   if (sameC && new Set(ns).size === ns.length && set.length <= 13) { const lo = ns[0], hi = ns[ns.length - 1], len = set.length;
     if (hi - lo + 1 - N.length <= J.length) { const s = Math.max(1, Math.min(lo, 14 - len)); if (s <= lo && s + len - 1 >= hi) { const js = [...J], order = []; let val = 0; for (let v = s; v < s + len; v++) { val += v; const t = N.find(x => x.n === v); order.push((t || js.pop()).id); } return { ok: true, val, order }; } } }
   return { ok: false, why: sameC ? '같은 색이면 수가 빈틈없이 이어져야 해요' : sameN ? '같은 수면 색이 모두 달라야 해요 (3~4개)' : '같은 색 이어진 수, 또는 같은 수 다른 색이어야 해요' }; }
+const RK_TL = [0, 30, 60, 90, 120]; /* ⏱️ 1108z71 차례 시간(초) · 0 = 없음 */
 function rkDeal(c0) { const pl = bxShuffle([...Array(106).keys()]), p = c0.p.slice(0, 4), h = {}, md = {}; for (const x of p) { h[x.u] = pl.splice(0, 14); md[x.u] = 0; }
-  return { p, st: 'play', pl, h, tb: [], md, out: [], tn: Math.floor(Math.random() * p.length), ps: 0, lg: '🎲 새 판! 14개씩 받았어요', win: null }; }
+  return { p, st: 'play', pl, h, tb: [], md, out: [], tn: Math.floor(Math.random() * p.length), ps: 0, tl: c0.tl | 0, lg: `🎲 새 판! 14개씩 받았어요${c0.tl ? ` · ⏱️ 차례마다 ${c0.tl}초` : ''}`, win: null }; }
+const rkLeft = (c) => c?.st === 'play' && c.tl ? Math.max(0, Math.ceil((c.tl * 1000 - (backend.now() - (c.at || 0))) / 1000)) : -1;
+async function rkSetTl(v) { await bxTx('rk', bxw.t, (c) => { if (!c || c.st === 'play' || bxSeat(c) < 0) return undefined; c.tl = v; return c; }); }
+async function rkTimeUp() { const at0 = bxGet('rk', bxw.t)?.at; bxw.wk = null; await bxTx('rk', bxw.t, (c) => { if (!c || c.st !== 'play' || !c.tl || c.at !== at0 || backend.now() - (c.at || 0) < c.tl * 1000) return undefined; const who = c.p[c.tn]; if (c.pl.length) { c.h[who.u].push(c.pl.pop()); c.ps = 0; c.lg = `⏰ ${who.n} 시간이 다 됐어요 → 한 장 가져갔어요`; } else { c.ps = (c.ps | 0) + 1; c.lg = `⏰ ${who.n} 시간이 다 됐어요 → 넘겨요`; if (c.ps >= bxAlive(c).length) { rkEndByPass(c); return c; } } rkNext(c); return c; }); }
 function rkNext(c) { bxNextTurn(c); }
 const rkSum = (ids) => ids.reduce((a, id) => a + (id >= 104 ? 30 : id % 13 + 1), 0);
 function rkEndByPass(c) { let best = null; for (const x of bxAlive(c)) { const s = rkSum(c.h[x.u] || []); if (!best || s < best.s) best = { x, s }; } c.st = 'end'; c.win = best ? { u: best.x.u, n: best.x.n, at: backend.now() } : null; c.lg = `🎴 더미가 비고 모두 넘겼어요 → 남은 조각 합이 가장 작은 ${best?.x.n || ''} 승리`; }
@@ -35889,13 +35899,16 @@ function rkTile(id, o = {}) { const t = rkT(id), b = el2('button', 'btn', t.j ? 
 function rkRender(c, M, B) {
   const me = bxMe(), W = bxw.wk, my = !!W && c.st === 'play', tb = my ? W.tb : c.tb, end = c.st === 'end';
   if (c.st === 'play') M.textContent = my ? (c.md[me] ? '👉 내 차례! 조각을 골라 「새 줄」이나 탁자 줄의 「＋」 · 다 했으면 「✅ 차례 끝내기」' : '👉 내 차례! 첫 줄은 내 조각으로만, 합 30 이상 · 낼 게 없으면 「🎴 한 장 가져오기」') : `⏳ ${c.p[c.tn]?.n || '친구'} 차례예요${bxSeat(c) < 0 ? ' (구경 중)' : ''}`;
+  { const left = rkLeft(c); if (left >= 0) { M.textContent = `⏱️ ${left}초 · ` + M.textContent; M.style.color = left <= 10 ? '#FF8A7A' : ''; } else M.style.color = ''; }
   if (c.lg) { const l = el2('div', '', c.lg); l.style.cssText = 'background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;font-size:17px'; B.append(l); }
   const felt = el2('div', ''); felt.style.cssText = 'background:#2F6B4F;border-radius:16px;padding:8px'; felt.append(el2('div', '', `🟩 탁자 · 🎴 더미 ${c.pl.length}개${my && c.md[me] ? ' · 탁자 조각을 톡 누르면 들어 올려요' : ''}`));
-  if (!tb.length) felt.append(el2('p', 'hint', '아직 탁자가 비어 있어요'));
-  tb.forEach((set, si) => { const r = rkCheck(set), row = el2('div', ''); row.style.cssText = `display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px;margin-top:6px;border-radius:12px;background:${r.ok ? 'rgba(255,255,255,.08)' : 'rgba(226,88,74,.45)'}`;
+  if (!tb.length && !(my && W.sel.length)) felt.append(el2('p', 'hint', '아직 탁자가 비어 있어요'));
+  const wrap = el2('div', ''); wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-top:6px'; felt.append(wrap); /* 🧩 1108z71 줄을 옆으로 나란히 (빈칸 줄이고 · 새 줄은 맨 끝 옆에) */
+  tb.forEach((set, si) => { const r = rkCheck(set), row = el2('div', ''); row.style.cssText = `display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;padding:5px;border-radius:12px;max-width:100%;background:${r.ok ? 'rgba(255,255,255,.1)' : 'rgba(226,88,74,.5)'}`;
     for (const id of (r.ok ? r.order : set)) row.append(rkTile(id, { on: my ? () => rkLift(si, id) : null }));
-    if (my && W.sel.length) { const p = el2('button', 'btn', '＋ 여기에'); p.style.cssText = 'min-height:58px;background:#FFD23C;color:#2B2118;font-size:15px;padding:0 10px'; p.onclick = () => rkPlace(si); row.append(p); }
-    if (!r.ok) row.append(el2('span', '', ' ⚠️ ' + r.why)); felt.append(row); });
+    if (my && W.sel.length) { const p = el2('button', 'btn', '＋'); p.title = '여기에 붙이기'; p.style.cssText = 'min-height:58px;width:38px;background:#FFD23C;color:#2B2118;font-size:22px;padding:0'; p.onclick = () => rkPlace(si); row.append(p); }
+    if (!r.ok) { const w2 = el2('span', '', '⚠️ ' + r.why); w2.style.cssText = 'font-size:13px;max-width:180px'; row.append(w2); } wrap.append(row); });
+  if (my && W.sel.length) { const nb = el2('button', 'btn', `＋ 새 줄\n(${W.sel.length}개)`); nb.style.cssText = 'min-height:68px;min-width:86px;white-space:pre-line;background:rgba(255,210,60,.25);color:#FFE9A8;border:3px dashed #FFD23C;font-size:15px;line-height:1.2'; nb.onclick = () => rkPlace(-1); wrap.append(nb); }
   B.append(felt);
   if (my && W.tr.length) { const tr = el2('div', ''); tr.style.cssText = 'background:rgba(255,214,90,.18);border-radius:14px;padding:8px'; tr.append(el2('div', '', '✋ 탁자에서 들어 올린 조각 (모두 다시 놓아야 해요)')); const row = el2('div', ''); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px'; for (const id of W.tr) row.append(rkTile(id, { sel: W.sel.includes(id), on: () => rkSelToggle(id) })); tr.append(row); B.append(tr); }
   if (bxSeat(c) >= 0 && !(c.out || []).includes(me)) { const hand = my ? W.h : (c.h[me] || []), srt = bxw.rkSort || 'c', ord = [...hand].map(rkT).sort(srt === 'c' ? (a, b) => (a.j ? 9 : a.c) - (b.j ? 9 : b.c) || (a.n || 0) - (b.n || 0) : (a, b) => (a.j ? 99 : a.n) - (b.j ? 99 : b.n) || (a.c || 0) - (b.c || 0));
