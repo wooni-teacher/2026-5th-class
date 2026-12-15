@@ -20695,6 +20695,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z76', d: '12월 15일', items: ['⚾ 티볼: 루에 남아 있던 친구가 자기 타순이 되면 루를 비우고 타석으로 가요 (한 사람이 두 곳에 있던 문제 고침)', '⚾ 새 경기를 열면 지난 경기 주자 기록을 지워요'] },
   { id: '1108z75', d: '12월 15일', items: ['👑 오늘의 주인공은 머리 위에 왕관과 「⭐ 오늘의 주인공」 이름표가 생겨요', '🎉 주인공이 마을에 들어오면 모두에게 등장 알림과 꽃가루!', '💌 화면 위 🌟 주인공 칩이나 주인공 캐릭터를 톡 눌러 축하 쪽지를 보내요', '🎁 주인공은 그날 하루 탈것·옷·펫을 모두 쓰고, 📋 할 일을 다 못 해도 놀이 시설에서 놀 수 있어요'] },
   { id: '1108z74', d: '12월 15일', items: ['🚀 로켓으로 위로 올라갈 때는 로켓을 세로로 세워 두 손으로 꼭 잡고 슝 올라가요!'] },
   { id: '1108z73', d: '12월 15일', items: ['🚀 우주 비행사 훈련: 오늘(12/15 화)부터 금요일(12/18)까지 4일 동안 매일 📋 오늘의 할 일을 모두 끝내면 로켓을 받아요!', '🏃 티볼 체육력을 더 많이 줘요 (하루 50점까지)'] },
@@ -36435,6 +36436,7 @@ function tbAdvance(G) {
       tbJ.busy = true; tbPut(upd).finally(() => { tbJ.busy = false; }); return; }
     msg = `🔄 공수 교대! ${inn + 1}회 ${hf ? '말' : '초'} · ${TB_TEAM[hf].n} 공격`; }
   Object.assign(upd, { ph: 'bat', bi, hf, inn, sq: (G.sq | 0) + 1, at: now, h: null, rb: 0, rn: null }); if (msg) { upd.msg = msg; upd.mt = now; }
+  { const nb = (G['o' + hf] || [])[bi], Bk = [...(G['b' + hf] || ['-', '-', '-'])].map(x => x || '-'), ix = nb ? Bk.indexOf(nb) : -1; if (ix >= 0) { Bk[ix] = '-'; upd['b' + hf] = Bk; if (!msg) { upd.msg = `🏏 ${tbNm(G, nb)}은(는) ${ix + 1}루에서 나와 타석으로!`; upd.mt = now; } } } /* 🐞 1108z76 남아 있던 주자가 자기 타순이 되면 루를 비우고 타석으로 (한 사람이 두 자리에 있지 않게) */
   tbJ.busy = true; tbPut(upd).finally(() => { tbJ.busy = false; });
 }
 function tbJudge() {
@@ -36561,7 +36563,7 @@ function openTbT() {
     if (!C2.length) box.append(el2('p', 'hint', '지금 접속한 학생이 없어요.'));
     row(btn('🎲 다시 나누기 (체육력 고르게)', () => tbSplit()), ...[2, 3, 4].map(n => btn(`${n}회${tbDraft.n === n ? ' ✔' : ''}`, () => { tbDraft.n = n; }, tbDraft.n === n ? '#FFD23C' : '#eee')), btn(`땅볼 1루 아웃 ${tbDraft.g1 ? '켬 ✔' : '끔'}`, () => { tbDraft.g1 = tbDraft.g1 ? 0 : 1; }, '#eee'), btn(`🧑‍🏫 선생님도 참가 ${tbDraft.me ? '✔' : ''}`, () => { tbDraft.me = tbDraft.me ? 0 : 1; if (!tbDraft.me && tbDraft.T) delete tbDraft.T[backend.uid]; }, tbDraft.me ? '#FFD23C' : '#eee'));
     row(btn('▶ 경기 시작 (모두 구장으로)', async () => { const T = {}, nm = {}, o = [[], []]; for (const [u, n] of C2) { const t = tbDraft.T[u] | 0; T[u] = t; nm[u] = n; o[t].push(u); } if (!o[0].length || !o[1].length) { toast('두 팀 모두 한 명 이상 있어야 해요', 'warn'); return; }
-      o.forEach(a => a.sort(() => Math.random() - 0.5)); const now = backend.now(); const r = await backend.adminUpdate({ tb: { on: true, id: now, n: tbDraft.n, g1: tbDraft.g1, T, nm, o0: o[0], o1: o[1], inn: 0, hf: 0, bi: 0, b0: ['-', '-', '-'], b1: ['-', '-', '-'], s0: 0, s1: 0, ph: 'bat', sq: 1, msg: `⚾ 경기 시작! 1회 초 ${TB_TEAM[0].n} 공격`, mt: now, rk: '', rb: 0, j: backend.uid, at: now }, tbs: null, tbc: null });
+      o.forEach(a => a.sort(() => Math.random() - 0.5)); const now = backend.now(); const r = await backend.adminUpdate({ tb: { on: true, id: now, n: tbDraft.n, g1: tbDraft.g1, T, nm, o0: o[0], o1: o[1], inn: 0, hf: 0, bi: 0, b0: ['-', '-', '-'], b1: ['-', '-', '-'], s0: 0, s1: 0, ph: 'bat', sq: 1, msg: `⚾ 경기 시작! 1회 초 ${TB_TEAM[0].n} 공격`, mt: now, rk: '', rb: 0, j: backend.uid, at: now }, tbs: null, tbc: null, tbr: null }); /* 🐞 1108z76 지난 경기 주자 기록(tbr)도 지워요 */
       if (!r?.ok) toast('⚠️ 경기를 열지 못했어요 (database.rules.json 게시 필요)', 'warn'); else toast('⚾ 경기를 열었어요! 이 기기가 심판이에요', 'success'); }, '#9BE08A'));
   }; draw(); });
 }
