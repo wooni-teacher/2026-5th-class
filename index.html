@@ -1629,7 +1629,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <div class="tl-row"><span class="tl-lab">발자국</span><div id="tlTrail" class="tl-opts"></div></div>
 
     <h3>📚 우리 반 자료실</h3>
-    <p class="hint">광장 동쪽 📚 게시판이에요. 수업 자료 링크(구글 드라이브·문서·유튜브·패들렛 등)와 작은 그림을 올리면 학생들이 E로 열어 봐요.</p>
+    <p class="hint">광장 동쪽과 서쪽 📚 게시판이에요. 수업 자료 링크(구글 드라이브·문서·유튜브·패들렛 등)와 작은 그림을 올리면 학생들이 E로 열어 봐요.</p>
     <div class="row-center wrap"><button class="btn" id="tpLib" type="button" style="background:#BFE3F7">📚 자료실 열기 · 자료 올리기</button></div>
 
     <h3>🖌️ 함께 그리는 벽화</h3>
@@ -20695,6 +20695,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z77', d: '12월 15일', items: ['📚 우리 반 자료실 게시판이 광장 서쪽에도 하나 더 생겼어요! 사람이 많으면 반대쪽 게시판을 이용해요 (자료는 똑같아요)'] },
   { id: '1108z76', d: '12월 15일', items: ['⚾ 티볼: 루에 남아 있던 친구가 자기 타순이 되면 루를 비우고 타석으로 가요 (한 사람이 두 곳에 있던 문제 고침)', '⚾ 새 경기를 열면 지난 경기 주자 기록을 지워요'] },
   { id: '1108z75', d: '12월 15일', items: ['👑 오늘의 주인공은 머리 위에 왕관과 「⭐ 오늘의 주인공」 이름표가 생겨요', '🎉 주인공이 마을에 들어오면 모두에게 등장 알림과 꽃가루!', '💌 화면 위 🌟 주인공 칩이나 주인공 캐릭터를 톡 눌러 축하 쪽지를 보내요', '🎁 주인공은 그날 하루 탈것·옷·펫을 모두 쓰고, 📋 할 일을 다 못 해도 놀이 시설에서 놀 수 있어요'] },
   { id: '1108z74', d: '12월 15일', items: ['🚀 로켓으로 위로 올라갈 때는 로켓을 세로로 세워 두 손으로 꼭 잡고 슝 올라가요!'] },
@@ -33478,30 +33479,31 @@ addEventListener('keydown', e => { if (!jmpW.in || e.repeat || e.target instance
 
 // ================= 📚 1105j 우리 반 자료실 (메인 마을 광장 동쪽 · 선생님이 링크 + 작은 그림을 올려요) =================
 /* state/lib/{m숫자} {t 제목, u 링크(http/https), d 설명, s 과목, img 작은 그림(data:image/jpeg · 9만 자까지), at, pin 1} · 쓰기는 선생님만 (adminUpdate) */
-const LIB_POS = [15, -6], LIB_SUB = { kor: '📖 국어', math: '➗ 수학', soc: '🏯 사회', sci: '🔬 과학', eng: '🔤 영어', etc: '📎 기타' }, LIB_MAX = 60;
+const LIB_POS = [15, -6], LIB_SPOTS = [[15, -6, -1, 0.4], [-15, -6, 1, 0.4]], LIB_SUB = { kor: '📖 국어', math: '➗ 수학', soc: '🏯 사회', sci: '🔬 과학', eng: '🔤 영어', etc: '📎 기타' }, LIB_MAX = 60;
 const libW = { board: null, f: 'all', seen: null, draft: { t: '', u: '', d: '', s: 'kor', img: '', pin: 0 }, edit: '' };
 const libItems = () => Object.entries(S.lib || {}).map(([k, x]) => ({ k, ...x })).sort((a, b) => (b.pin | 0) - (a.pin | 0) || (b.at || 0) - (a.at || 0));
 const libHost = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const libIcon = (u) => /youtu/.test(u) ? '▶️' : /docs\.google|drive\.google/.test(u) ? '📄' : /padlet/.test(u) ? '🧱' : /canva/.test(u) ? '🎨' : '🔗';
-function buildLibBoard() {
-  const [x, z] = LIB_POS, g = frame(x, z, -1, 0.4), o = { solid: false };
+function buildLibBoard() { for (const [x, z, fx, fz] of LIB_SPOTS) buildLibBoard1(x, z, fx, fz); } /* 📚 1108z77 광장 동쪽 + 서쪽 두 곳 (한 곳에 몰리지 않게) */
+function buildLibBoard1(x, z, fx, fz) {
+  const g = frame(x, z, fx, fz), o = { solid: false };
   for (const sx of [-1.9, 1.9]) box(g, 0.35, 3.4, 0.35, 0x7A4A2A, sx, 1.7, 0);
   box(g, 4.4, 2.6, 0.25, 0xEAF4FF, 0, 2.9, 0, o);
   for (const [w, h, bx, by] of [[4.7, 0.18, 0, 4.25], [4.7, 0.18, 0, 1.55], [0.18, 2.8, -2.3, 2.9], [0.18, 2.8, 2.3, 2.9]]) box(g, w, h, 0.32, 0x5C8FD6, bx, by, 0, o);
   mesh(GABLE, g, 1.0, 0.7, 5.3, 0x5C8FD6, 0, 4.34, 0, { solid: false, ry: Math.PI / 2 });
   [0xE2584A, 0xF2C230, 0x5FBE5A, 0x3E8FE8, 0x8A4FC8, 0xFF8A3D].forEach((c, i) => box(g, 0.28, 0.55 + (i % 3) * 0.08, 0.4, c, -1.0 + i * 0.36, 4.75, 0, o)); /* 지붕 위 책 */
   signPlane(g, ['📚 우리 반 자료실'], 4.2, 0.9, 0, 3.75, -0.14, { font: 70, pad: 6, fg: '#23406E', stroke: false });
-  libW.board = makeLabel(g, [''], 1.1, 0, 5.6, 0);
+  (libW.boards ||= []).push(makeLabel(g, [''], 1.1, 0, 5.6, 0));
   for (const [px, c] of [[-1.3, 0xFFFFFF], [0, 0xFFF6C8], [1.3, 0xDDF3FF]]) { box(g, 1.0, 0.8, 0.03, c, px, 2.6, -0.15, o); box(g, 0.6, 0.06, 0.02, 0x23406E, px, 2.75, -0.17, o); box(g, 0.45, 0.06, 0.02, 0x23406E, px, 2.55, -0.17, o); }
-  registerSolids(g, 'lib'); batchStatic(g);
+  registerSolids(g, 'lib' + (libW.boards.length > 1 ? libW.boards.length : '')); batchStatic(g);
   addInteract({ pos: g.localToWorld(new V3(0, 1, -1.4)), r: 3.2, text: () => ['📚 우리 반 자료실', `수업 자료 ${libItems().length}개 · 링크를 열어 봐요`], run: openLib });
 }
 function libTick() {
   const L = libItems(), key = L.map(x => x.k + (x.at || 0)).join(',');
-  if (libW.board && libW.boardK !== key) { libW.boardK = key; libW.board.userData.set([L.length ? `📚 새 자료: ${L.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0].t}` : '📚 자료 준비 중']); }
+  if (libW.boards && libW.boardK !== key) { libW.boardK = key; for (const b of libW.boards) b.userData.set([L.length ? `📚 새 자료: ${L.slice().sort((a, b) => (b.at || 0) - (a.at || 0))[0].t}` : '📚 자료 준비 중']); }
   if (!stateLoaded) return; const newest = Math.max(0, ...L.map(x => x.at || 0));
   if (libW.seen == null) { libW.seen = Math.max(newest, bag.libSeen || 0); return; }
-  if (newest > libW.seen) { const it = L.find(x => x.at === newest); libW.seen = newest; if (!isTeacher && it && newest > (bag.libSeen || 0)) toast(`📚 자료실에 새 자료: ${it.t} (광장 동쪽 📚 게시판)`, 'info'); }
+  if (newest > libW.seen) { const it = L.find(x => x.at === newest); libW.seen = newest; if (!isTeacher && it && newest > (bag.libSeen || 0)) toast(`📚 자료실에 새 자료: ${it.t} (광장 동쪽·서쪽 📚 게시판)`, 'info'); }
   if (!$('lifePanel').classList.contains('hidden') && $('lpTitle').textContent === '📚 우리 반 자료실' && libW.panelK !== key) { libW.panelK = key; refillLife(); }
 }
 async function libPickImg(file) { /* 📷 작은 그림으로 줄여요 (긴 쪽 480px · JPEG) */
