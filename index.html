@@ -12177,7 +12177,12 @@ function poseRide(a, moving, dt) { // 탈것 위 자세 + 탈것 움직임 (anim
   for (const [q, sd] of R0.wings) q.rotation.z = sd * (0.25 + Math.sin(ph * 0.7) * (0.35 + 0.25 * mv));
   for (const t of R0.tails) t.rotation.y = Math.sin(ph * 0.6) * 0.25;
   if (R0.g.userData.ufo) ufoTick(R0.g, dt, moving); /* 🛸 */
-  if (R0.g.userData.rocketF) { const t = a.idle, k2 = 0.7 + 0.6 * moving + Math.abs(Math.sin(t * 19)) * 0.25; R0.g.userData.rocketF.scale.set(1 + Math.sin(t * 23) * 0.08, 1 + Math.sin(t * 29) * 0.08, k2); R0.g.userData.rocket.rotation.z = Math.sin(t * 1.3) * 0.05; } /* 🚀 불꽃 */
+  if (R0.g.userData.rocketF) { const t = a.idle, k2 = 0.7 + 0.6 * moving + Math.abs(Math.sin(t * 19)) * 0.25; R0.g.userData.rocketF.scale.set(1 + Math.sin(t * 23) * 0.08, 1 + Math.sin(t * 29) * 0.08, k2); R0.g.userData.rocket.rotation.z = Math.sin(t * 1.3) * 0.05;
+    /* 🚀 1108z74 위로 오를 때는 로켓을 세로로 세워 두 손으로 잡고 올라가요 (높이 변화로 판단 → 친구 화면에서도 똑같이) */
+    const gy = a.g.position.y, vy = a.rkY == null ? 0 : (gy - a.rkY) / Math.max(dt, 1e-3); a.rkY = gy; a.rkV = (a.rkV || 0) + (vy - (a.rkV || 0)) * Math.min(1, dt * 8);
+    a.rkU = (a.rkU || 0) + ((a.rkV > 0.8 ? 1 : 0) - (a.rkU || 0)) * Math.min(1, dt * 6); const u = a.rkU, r = R0.g.userData.rocket;
+    r.rotation.x = -Math.PI / 2 * u; r.position.set(0, 1.05 + 0.75 * u, 0.85 * u);
+    if (u > 0.02) { const sw = Math.sin(t * 3) * 0.1; a.legL.rotation.x = -0.55 * (1 - u) + (0.1 + sw) * u; a.legR.rotation.x = -0.55 * (1 - u) + (0.1 - sw) * u; a.legL.rotation.z = -0.55 * (1 - u) - 0.05 * u; a.legR.rotation.z = 0.55 * (1 - u) + 0.05 * u; if (!a.act) { a.armL.rotation.x = a.armR.rotation.x = -1.3 + (-1.75) * u; a.armL.rotation.z = -0.25 * u; a.armR.rotation.z = 0.25 * u; } } } /* 🚀 불꽃 */
   if (R0.g.userData.prop) R0.g.userData.prop.rotation.y += dt * (6 + 14 * moving); if (R0.g.userData.flag) R0.g.userData.flag.rotation.y = Math.sin(a.idle * 5) * 0.25; /* 🛠️ 1108z4 */
   if (R0.g.userData.plane) { const pl = R0.g.userData.plane, t = a.idle; pl.rotation.z = Math.sin(t * 1.1) * 0.06; pl.rotation.x = -0.06 * mv + Math.sin(t * 1.7) * 0.02; } /* ✈️ 살랑살랑 */
   if (R0.g.userData.balloon) { const fl = R0.g.userData.flame, t = a.idle; if (fl) { const k = 0.85 + Math.abs(Math.sin(t * 11)) * 0.35 + Math.sin(t * 17) * 0.08; fl.scale.set(1, k, 1); } R0.g.userData.balloon.rotation.y += dt * 0.15; R0.g.userData.balloon.parent.rotation.z = Math.sin(t * 0.9) * 0.02; } /* 🎈 불꽃 · 천천히 빙글 */
@@ -20634,6 +20639,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z74', d: '12월 15일', items: ['🚀 로켓으로 위로 올라갈 때는 로켓을 세로로 세워 두 손으로 꼭 잡고 슝 올라가요!'] },
   { id: '1108z73', d: '12월 15일', items: ['🚀 우주 비행사 훈련: 오늘(12/15 화)부터 금요일(12/18)까지 4일 동안 매일 📋 오늘의 할 일을 모두 끝내면 로켓을 받아요!', '🏃 티볼 체육력을 더 많이 줘요 (하루 50점까지)'] },
   { id: '1108z72', d: '12월 15일', items: ['🎅 하늘을 나는 용에게 산타 옷을 입혀요! 🚲 탈것 가게 → 🎨 하늘 용 꾸미기 → ✨ 장식 「🎅 산타 옷」 (🐚80)', '🏃 티볼을 하면 체육력이 올라요 (연습 타격 · 수비 연습 아웃 · 반 경기 안타 · 홈런 · 잡아낸 아웃 · 하루 30점까지)', '🚀 새 탈것 로켓! 하늘을 날아요'] },
   { id: '1108z71', d: '12월 13일', items: ['🔐 숫자 금고: 틀리면 이제 내 금고에서 열 조각을 직접 골라요', '🧩 숫자 조각: 탁자 줄이 옆으로 나란히 놓이고, 「＋ 새 줄」도 맨 끝 옆에 생겨요 · 시작 전에 ⏱️ 차례 시간(30초 · 60초 · 90초 · 2분)을 고를 수 있어요 (시간이 다 되면 한 장 가져가요)'] },
