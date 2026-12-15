@@ -3611,3 +3611,12 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - `poseRide` 로켓 블록: 아바타 높이 변화(`a.rkY`→`a.rkV`, 부드럽게)로 오르는 중인지 판단 → `a.rkU`(0~1)로 로켓 몸통(`userData.rocket`)을 `rotation.x = -π/2·u`로 세우고 앞쪽(z 0.85)·위(+0.75)로 옮김.
 - 세로일 때 아바타는 두 팔을 위로 뻗어 로켓을 잡고 다리는 살짝 흔들며 매달림. 앞으로 갈 때·멈출 때는 원래처럼 눕혀 올라탐.
 - 높이 변화로 판단하므로 친구 화면에서도 똑같이 보임. 규칙 변경 없음.
+
+## §482 1108z75 오늘의 주인공 혜택 (왕관·등장 알림·축하 쪽지·하루 모두 사용·놀이 허용)
+- `heroMe()`(오늘의 주인공 = 내 기기)를 소유 확인에 끼움: rideOpen(myr·pegs·gmh·bhh 제외) · rocket/sky/drone/balloon/plane Have · rideItemHave · skyHas · boatHave · wearOwn · petOwOwn · ssOwn · hpLv(10). 펫 입양은 주인공이면 공짜로 빌려요(`hl` 표시).
+- `dqLocked()`에 heroMe → 📋 할 일을 다 못 해도 놀이 시설 이용 (할 일 칩은 "👑놀이 OK").
+- 다음 날 `heroReturn()`: `bag.heroLoan`이 남아 있으면 가지지 않은 옷 벗기 · 탈것 내리기 · 빌린 펫(hl) 돌려놓기(원래 펫으로).
+- 👑 `heroDeco`: 머리 위 금빛 왕관 + 「⭐ 오늘의 주인공」 이름표 (titleTick, 이름표 위에 차곡차곡 · 친구 화면에도).
+- 🎉 `heroTick`(1초 setInterval): 주인공이 마을에 들어오면 모두에게 등장 토스트 + 꽃가루 (내가 막 들어온 4초 제외 · 1분 1번). 주인공 본인도 들어올 때 꽃가루.
+- 💌 축하 쪽지: `state/heroc/{보낸 기기} {h, d, m 0~7, n, at}` · `backend.heroCheer` · 화면 위 `#heroChip`(🌟 주인공 ○○ · 💌 축하하기 / 보냄 ✔ / 받은 수) 또는 주인공 캐릭터 톡 → `openHeroCheer`. 주인공은 받을 때마다 알림, 칩에서 받은 쪽지 목록.
+- 규칙 변경: `state/heroc` 추가 (본인 칸만 쓰기, 선생님은 모두).

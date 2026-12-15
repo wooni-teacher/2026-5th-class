@@ -1133,6 +1133,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
 
 <div id="toast" class="hide" role="status" aria-live="polite"></div>
 
+<button id="heroChip" class="btn hidden" style="position:fixed;left:50%;transform:translateX(-50%);top:104px;z-index:30;font-size:15px;padding:6px 14px;background:#FFF6C8;border:3px solid #FFC83A;border-radius:999px;box-shadow:0 2px 6px #0003">🌟</button>
 <button id="miniBtn" class="hidden" aria-label="지도 크게 보기 (M)" title="지도 크게 보기 (M)"><canvas id="miniMap" width="150" height="150" aria-hidden="true"></canvas></button>
 <div id="guideChip" class="sticker hidden" role="status">
   <div><span id="guideStep"></span><button id="guideClose" aria-label="첫걸음 안내 끄기">✕</button></div>
@@ -2471,7 +2472,7 @@ function normalize(v) {
     hide: v.hide ? { ...v.hide, in: v.hide.in || {}, f: v.hide.f || {} } : null,
     nick: toObj(v.nick), idea: plainObj(v.idea), badm: Object.fromEntries(['c0', 'c1'].filter(k => plainObj(v.badm)[k]?.s).map(k => [k, v.badm[k]])), eng: toObj(v.eng),
     pots: v.pots || {}, pest: v.pest ? { ...v.pest, got: v.pest.got || {} } : null,
-    hist: { n: Object.fromEntries(Object.entries(toObj(v.hist?.n)).map(([k, x]) => [k, toObj(x)])), b: toObj(v.hist?.b) }, histSrc: v.histSrc || null, kick: toObj(v.kick), lockr: Object.fromEntries(Object.entries(toObj(v.lockr)).filter(([n, x]) => /^([1-9]|1[0-5])$/.test(n) && x && typeof x.u === 'string').map(([n, x]) => [n, { u: x.u, n: cleanNick(x.n || '').slice(0, 12), s: (x.s | 0) % 12, c: (x.c | 0) % 6 }])), /* 🎒 1108z69 */ pull: Object.fromEntries(Object.entries(toObj(v.pull)).filter(([, p]) => p && Number.isFinite(+p.at) && Number.isFinite(+p.x) && Number.isFinite(+p.z)).map(([u, p]) => [u, { at: +p.at, x: +p.x, z: +p.z }])), /* 🧲 1108z65 */ upvote: v.upvote ? { ...v.upvote, c: toObj(v.upvote.c), v: toObj(v.upvote.v) } : null, uphist: toObj(v.uphist),
+    hist: { n: Object.fromEntries(Object.entries(toObj(v.hist?.n)).map(([k, x]) => [k, toObj(x)])), b: toObj(v.hist?.b) }, histSrc: v.histSrc || null, kick: toObj(v.kick), lockr: Object.fromEntries(Object.entries(toObj(v.lockr)).filter(([n, x]) => /^([1-9]|1[0-5])$/.test(n) && x && typeof x.u === 'string').map(([n, x]) => [n, { u: x.u, n: cleanNick(x.n || '').slice(0, 12), s: (x.s | 0) % 12, c: (x.c | 0) % 6 }])), /* 🎒 1108z69 */ heroc: Object.fromEntries(Object.entries(toObj(v.heroc)).filter(([u, x]) => x && typeof x.h === 'string' && Number.isInteger(x.m)).map(([u, x]) => [u, { h: x.h, d: x.d | 0, m: x.m | 0, n: cleanNick(x.n || '').slice(0, 12), at: +x.at || 0 }])), /* 💌 1108z75 */ pull: Object.fromEntries(Object.entries(toObj(v.pull)).filter(([, p]) => p && Number.isFinite(+p.at) && Number.isFinite(+p.x) && Number.isFinite(+p.z)).map(([u, p]) => [u, { at: +p.at, x: +p.x, z: +p.z }])), /* 🧲 1108z65 */ upvote: v.upvote ? { ...v.upvote, c: toObj(v.upvote.c), v: toObj(v.upvote.v) } : null, uphist: toObj(v.uphist),
     stg: v.stg && typeof v.stg === 'object' ? { dd: /^\d{4}-\d{2}-\d{2}$/.test(String(v.stg.dd || '')) ? v.stg.dd : '', ar: ytId(v.stg.ar), mr: ytId(v.stg.mr) } : null, // 🎤 1101d
     nv: v.nv && typeof v.nv === 'object' && v.nv.on ? { ...v.nv, r: String(v.nv.r || ''), ph: String(v.nv.ph || 'lobby'), t: +v.nv.t || 0, end: +v.nv.end || 0, set: String(v.nv.set || 'three'), n: Math.max(2, Math.min(4, v.nv.n | 0)), team: toObj(v.nv.team), sc: toObj(v.nv.sc), hl: toObj(v.nv.hl), ko: toObj(v.nv.ko), own: toObj(v.nv.own), ct: toObj(v.nv.ct), cp: toObj(v.nv.cp), win: v.nv.win | 0 } : null, // ⚓ 1031g
     siege: v.siege ? { ...v.siege, team: v.siege.team || {}, hp: toObj(v.siege.hp), score: toObj(v.siege.score), down: toObj(v.siege.down), lv: toObj(v.siege.lv), own: toObj(v.siege.own), cap: toObj(v.siege.cap), res: Object.fromEntries(Object.entries(toObj(v.siege.res)).map(([k, x]) => [k, toObj(x)])), buff: Object.fromEntries(Object.entries(toObj(v.siege.buff)).map(([k, x]) => [k, toObj(x)])), role: v.siege.role || {}, php: v.siege.php || {}, arm: v.siege.arm || {}, hurt: v.siege.hurt || {}, safe: v.siege.safe || {}, bar: v.siege.bar || {}, cat: v.siege.cat || {}, shot: v.siege.shot || {}, fx: v.siege.fx || {}, fall: toObj(v.siege.fall), cc: toObj(v.siege.cc), kd: toObj(v.siege.kd) } : null,
@@ -2899,6 +2900,7 @@ function createLocalBackend(storage = createBrowserStorage(), { onWarning = () =
     async upVote(k) { const u = st.upvote; if (!u?.open || !u.c?.[k]) return { ok: false }; (u.v ||= {}).me = k; emit(); return { ok: true }; },
     async rankSet(wk, d) { ((st.rank ||= {})[wk] ||= {}).me = { ...d }; emit(); return { ok: true }; },
     async tbPut(k, v) { (st[k] ||= {}).me = v ? { ...v } : null; emit(); return { ok: true }; }, /* ⚾ 1108z46 */
+    async heroCheer(v) { (st.heroc ||= {}).me = v ? { ...v } : null; emit(); return { ok: true }; }, /* 💌 1108z75 */
     async lockSet(n, v) { st.lockr ||= {}; if (v) st.lockr[n] = { ...v }; else delete st.lockr[n]; emit(); return { ok: true }; }, /* 🎒 1108z69 */
     async mhThanks(h, key, v) { (((st.mhty ||= {})[h] ||= {}).me ||= {})[key] = { ...v }; emit(); return { ok: true }; }, /* 💌 1108z53 */
     async attrClaim(k) { const c = (st.attr ||= {})[k]; if (c && c.u !== 'me' && Date.now() - c.t < ATTR_STALE) return { ok: false }; st.attr[k] = { u: 'me', t: Date.now() }; emit(); return { ok: true }; },
@@ -3423,6 +3425,7 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
     async clvSet(d, v) { try { await D.set(R(`state/clv/${uid}/${d}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🍀 1108v */
     async bkSet(d, v) { try { await D.set(R(`state/bk/${uid}/${d}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📗 1108z27 */
     async mhThanks(h, key, v) { try { await D.set(R(`state/mhty/${h}/${uid}/${key}`), v); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 💌 1108z53 */
+    async heroCheer(v) { try { await D.set(R(`state/heroc/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 💌 1108z75 */
     async lockSet(n, v) { if (!/^([1-9]|1[0-5])$/.test(String(n))) return { ok: false }; try { await D.set(R(`state/lockr/${n}`), v || null); return { ok: true }; } catch (e) { console.warn(e); return { ok: false }; } }, /* 🎒 1108z69 */
     async tbPut(k, v) { if (k !== 'tbs' && k !== 'tbc' && k !== 'tbr') return { ok: false }; try { await D.set(R(`state/${k}/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* ⚾ 1108z46 티볼 스윙 · 수비 */
     async tcapSet(v) { try { await D.set(R(`state/tcap/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📦 1108z29 */
@@ -5917,6 +5920,7 @@ const endDrag = e => {
   const tap = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10 && performance.now() - drag.t0 < 350;
   if (tap && placing.active && e.type === 'pointerup') pinPlacing(e.clientX, e.clientY);
   else if (tap && isTeacher && joined && e.type === 'pointerup') { try { teacherTapPick(e.clientX, e.clientY); } catch (err) { console.warn(err); } } /* 🧲 1108z65 */
+  else if (tap && !isTeacher && joined && e.type === 'pointerup') { try { heroTapPick(e.clientX, e.clientY); } catch (err) { console.warn(err); } } /* 💌 1108z75 */
   drag = null;
 };
 canvas.addEventListener('pointerup', endDrag);
@@ -11557,7 +11561,7 @@ const RIDE_PLANE = { k: 'plane', icon: '✈️', name: '종이 비행기', mul: 
 const RIDE_RUDOLPH = { k: 'rudolph', icon: '🦌', name: '루돌프 썰매', mul: 1.45, v: 29, ss: '❄️ 시즌 2 패스 10단계', duo: { seats: [[-0.32, -0.9], [0.32, -0.9], [0, -1.7]], pseat: 0.82, ppose: 'sit' }, desc: '👫 친구 3명까지 썰매에 같이 타요 (모두 4명) · 빨간 코 루돌프가 하늘을 날아요! 스페이스·⬆️ 오르기 · Shift·⬇️ 내리기 · 빠르기 +45%' }; /* 🦌 1108h 시즌 2 패스 10단계 */
 const RIDE_ROCKET = { k: 'rocket', icon: '🚀', name: '로켓', mul: 1.75, v: 39, ss: '🚀 우주 비행사 훈련', desc: '🚀 꼬리에서 불꽃을 뿜으며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +75%' }; /* 🚀 1108z72 오늘의 할 일을 모두 끝낸 날이 ROCKET_DAYS일이면 계속 */
 const ROCKET_D0 = Date.UTC(2026, 11, 15) / 864e5, ROCKET_D1 = Date.UTC(2026, 11, 18) / 864e5, ROCKET_DAYS = ROCKET_D1 - ROCKET_D0 + 1; /* 🚀 1108z73 우주 비행사 훈련: 12/15(화) ~ 12/18(금) 4일 모두 오늘의 할 일 완료 */
-const rocketHave = () => isTeacher || !!bag.ssOwn?.rocket;
+const rocketHave = () => isTeacher || heroMe() || !!bag.ssOwn?.rocket;
 const rocketDone = () => (bag.rktD || []).filter(d => d >= ROCKET_D0 && d <= ROCKET_D1).length;
 setInterval(() => { try { if (!joined || isTeacher || bag.ssOwn?.rocket) return; const d = dayNum(); if (d < ROCKET_D0 || d > ROCKET_D1 || !bag.dq?.all || bag.dq.d !== d) return; bag.rktD ||= []; if (bag.rktD.includes(d)) return; bag.rktD.push(d); const n = rocketDone();
   if (n >= ROCKET_DAYS) { (bag.ssOwn ||= {}).rocket = 1; saveBag(); playSfx('fanfare'); showBanner('🚀 로켓을 받았어요!', '우주 비행사 훈련 4일 완주! 🚲 탈것 가게에서 타요 (하늘을 날아요!)', 6000); } else { saveBag(); toast(`🚀 우주 비행사 훈련 ${n}/${ROCKET_DAYS}일 · 금요일까지 매일 오늘의 할 일을 모두 끝내요!`, 'success'); } } catch (e) { } }, 4000);
@@ -11569,20 +11573,20 @@ const DUO_BY_V = Object.fromEntries(RIDES.filter(r => r.duo).map(r => [r.v, r]))
 const RIDE_ROYAL = { k: 'royal', icon: '🐎', name: '왕의 말', mul: 1.3 }; // 👑 공성전 왕만 (사지 않아요)
 const RIDE_SKY = { k: 'sky', icon: '🐲', name: '하늘을 나는 용', mul: 1.7, v: 11, duo: { seats: [[0, -1.75]], pseat: 2.32, ppose: 'straddle' } /* 👫 1107x 친구 1명이 뒤에 타요 */, desc: '하늘을 훨훨! 스페이스·⬆️로 오르고 Shift·⬇️로 내려요 · 빠르기 +70%' }; // 🐲 지난주 능력치 합계 1등 보상 (이 기기 · 선생님은 늘)
 DUO_BY_V[11] = RIDE_SKY; DUO_BY_V[29] = RIDE_RUDOLPH; /* 🦌 1108h */ /* 👫 1107x 용 뒷자리 */
-const RIDE_SKY_V = 11, skyHave = () => isTeacher || !!bag.skyOwn || bag.rx?.sky === weekNum() || bag.skyDay === dayNum(); // 🥚 1102i 알에서 부화하면 계속 // 🐲 + 반 기부함 선물: 받은 날 하루 // 🐲 받은 주(월~일)에만 · 다음 월요일에 초기화 (예전에 1로 받은 것도 끝나요)
-const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
-const droneHave = () => isTeacher || !!bag.ssOwn?.drone || bag.rx?.drone === weekNum(); /* 🚁 1107p 능력치 합계 1등(그 주) · 1107x 시즌 2 패스 8단계에서 고르면 계속 */
-const balloonHave = () => isTeacher || !!bag.ssOwn?.balloon; /* 🎈 1107x */
-const planeHave = () => isTeacher || !!bag.ssOwn?.plane; /* ✈️ 1108a */
+const RIDE_SKY_V = 11, skyHave = () => isTeacher || heroMe() || !!bag.skyOwn || bag.rx?.sky === weekNum() || bag.skyDay === dayNum(); // 🥚 1102i 알에서 부화하면 계속 // 🐲 + 반 기부함 선물: 받은 날 하루 // 🐲 받은 주(월~일)에만 · 다음 월요일에 초기화 (예전에 1로 받은 것도 끝나요)
+const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15, nohero: 1 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3, nohero: 1 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3, nohero: 1 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
+const droneHave = () => isTeacher || heroMe() || !!bag.ssOwn?.drone || bag.rx?.drone === weekNum(); /* 🚁 1107p 능력치 합계 1등(그 주) · 1107x 시즌 2 패스 8단계에서 고르면 계속 */
+const balloonHave = () => isTeacher || heroMe() || !!bag.ssOwn?.balloon; /* 🎈 1107x */
+const planeHave = () => isTeacher || heroMe() || !!bag.ssOwn?.plane; /* ✈️ 1108a */
 const airPicked = () => !!(bag.ssOwn?.drone || bag.ssOwn?.balloon || bag.ssOwn?.plane);
-const rideOpen = (k) => k === 'rocket' ? rocketHave() : k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k];
+const rideOpen = (k) => (k !== 'myr' && RIDE_BY[k] && !RIDE_BY[k].nohero && heroMe()) || k === 'rocket' ? rocketHave() : k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k];
 // 🎨 탈것 꾸미기: 색·장식은 🐚로 한 번 열면 모든 탈것에 쓸 수 있어요 (⭐표는 주간 랭킹 보상으로만) · 친구 화면엔 players/{uid}/q = 색×10 + 장식
 const RIDE_COLORS = [{ n: '기본' }, { n: '빨강', c: 0xE2584A }, { n: '주황', c: 0xF08A24 }, { n: '노랑', c: 0xFFD23C }, { n: '초록', c: 0x5FBE5A }, { n: '파랑', c: 0x4A9AE8 }, { n: '보라', c: 0x9A5AD8 }, { n: '분홍', c: 0xF29BB8 }, { n: '검정', c: 0x3B3F46 }, { n: '하양', c: 0xF7F4EE }, { n: '금색', c: 0xE8C547, star: 1 }];
 const RIDE_ACC = [{ icon: '·', n: '없음' }, { icon: '🚩', n: '깃발' }, { icon: '🎈', n: '풍선' }, { icon: '🌸', n: '꽃 화환' }, { icon: '🔔', n: '방울' }, { icon: '⭐', n: '별 반짝이', star: 1 }, { icon: '👑', n: '왕관', star: 1 }, { icon: '🌈', n: '무지개 꼬리', star: 1 }, { icon: '💎', n: '보석 장식', gem: 2 }, { icon: '💫', n: '오로라 고리', star: 1 }];
 const RIDE_COLOR_PRICE = 40, RIDE_ACC_PRICE = 80;
 const RIDE_MAIN = { plane: 0xEDEDEA, /* ✈️ 1108b 색 바꾸기 */ skate: 0xE2584A, kick: 0x4A9AE8, turtle: 0x4E8B3A, bike: 0x2FA36B, pony: 0x9A6233, scoot: 0xF29BB8, car: 0xE2584A, cloud: 0xFFFFFF, dino: 0x5BAF4A, dragon: 0x7A4BC2, puffer: 0xF5C83C, dolph: 0x6EA8D8, shark: 0x7E8A96, whale: 0x3E6EB8, frog: 0x5FBE5A, bear: 0x8A5A34, eleph: 0x9AA3AD };
 const RIDE_ANCHOR = { skate: [0.15, 0.22, -0.55], kick: [0.36, 1.38, 0.52], turtle: [0.2, 0.8, -0.55], bike: [0.15, 0.95, -0.6], pony: [0.18, 1.35, -0.65], scoot: [0.2, 0.8, -0.65], car: [0.35, 0.95, -0.7], cloud: [0.3, 0.55, -0.55], dino: [0.25, 2.1, -0.85], dragon: [0.22, 1.4, -0.85], puffer: [0.3, 1.5, -0.55], dolph: [0.22, 1.3, -0.8], shark: [0.22, 1.35, -0.85], whale: [0.3, 2.1, -1.0], frog: [0.25, 1.0, -0.6], bear: [0.3, 1.75, -0.9], eleph: [0.45, 2.55, -1.1] };
-const rideItemHave = (kind, i) => i === 0 || !!bag.rdh?.[kind + i] || (kind === 'c' ? RIDE_COLORS[i]?.star : RIDE_ACC[i]?.star) && (isTeacher || !!bag.rx?.[kind + i]); // 🧑‍🏫 선생님은 ⭐ 랭킹 보상 꾸미기를 모두 써요
+const rideItemHave = (kind, i) => i === 0 || heroMe() || !!bag.rdh?.[kind + i] || (kind === 'c' ? RIDE_COLORS[i]?.star : RIDE_ACC[i]?.star) && (isTeacher || !!bag.rx?.[kind + i]); // 🧑‍🏫 선생님은 ⭐ 랭킹 보상 꾸미기를 모두 써요
 const rideDecoOf = (k) => { const d = bag.rdeco?.[k] || [0, 0]; return [rideItemHave('c', d[0]) ? d[0] : 0, rideItemHave('a', d[1]) ? d[1] : 0]; };
 const myRideQ = () => { const k = bag.ride; if (!k || !RIDE_MAIN[k]) return 0; const [c, a] = rideDecoOf(k); return c * 10 + a; };
 function openRideDeco(k) {
@@ -11623,7 +11627,7 @@ const SKY_WING = [{ n: '구름 날개', cs: [0xE6F6FF, 0xBFE6FF, 0x9AD4FF, 0x6EC
 const SKY_ACC = [{ icon: '·', n: '없음' }, { icon: '🪑', n: '가죽 안장' }, { icon: '👑', n: '뿔 왕관' }, { icon: '🧣', n: '빨간 목도리' }, { icon: '🎅', n: '산타 옷' }]; /* 🎅 1108z72 */
 const SKY_TRAIL = [{ icon: '·', n: '없음' }, { icon: '🌈', n: '무지개', cs: [0xFF5A5A, 0xFFA040, 0xFFE066, 0x7FD36A, 0x6EC1EC, 0x9A72D8] }, { icon: '✨', n: '별가루', cs: [0xFFE066, 0xFFFFFF, 0xBFE6FF] }, { icon: '🔥', n: '불꽃', cs: [0xFF7A2A, 0xFFB040, 0xE2443A] }, { icon: '🌸', n: '벚꽃', cs: [0xFFB7D0, 0xFFFFFF, 0xF29BB8] }];
 const SKY_PR = { b: 40, w: 80, a: 80, t: 120 };
-const skyHas = (kind, i) => !i || isTeacher || !!bag.skyH?.[kind + i];
+const skyHas = (kind, i) => !i || isTeacher || heroMe() || !!bag.skyH?.[kind + i];
 const skyDecoMe = () => { const d = bag.skyDeco || [0, 0, 0, 0]; return [skyHas('b', d[0]) ? d[0] | 0 : 0, skyHas('w', d[1]) ? d[1] | 0 : 0, skyHas('a', d[2]) ? d[2] | 0 : 0, skyHas('t', d[3]) ? d[3] | 0 : 0]; };
 const skyQ = () => { const [b, w, a, t] = skyDecoMe(); return b + 10 * w + 100 * a + 1000 * t; };
 const skyEggHave = () => !isTeacher && (bag.dEgg || bag.skyOwn);
@@ -12668,7 +12672,7 @@ const BOAT_NM1 = ['번개', '무지개', '반짝', '용감한', '푸른', '해�
 const BOAT_COL_PR = 20, BOAT_FLAG_PR = 30;
 const partName = (k) => BOAT_PARTS.find(p => p.k === k);
 function boatBag() { const b = bag.boat ||= {}; b.h ||= {}; b.p ||= {}; b.cl ||= {}; b.fl ||= {}; b.dl ||= {}; if (b.cur == null) b.cur = -1; b.c |= 0; b.f |= 0; b.sc |= 0; b.dc |= 0; if (b.nm == null) b.nm = -1; if (b.wip === undefined) b.wip = null; return b; }
-const boatHave = (h) => isTeacher || !!boatBag().h[h]; // 🧑‍🏫 선생님은 모든 배
+const boatHave = (h) => isTeacher || heroMe() || !!boatBag().h[h]; // 🧑‍🏫 선생님은 모든 배
 const boatColHave = (i) => i === 0 || isTeacher || !!boatBag().cl[i], boatFlagHave = (i) => i === 0 || isTeacher || !!boatBag().fl[i], boatDecoHave = (i) => i === 0 || isTeacher || (BOAT_DECO[i]?.ss ? !!bag.ssOwn?.bdwin : !!boatBag().dl[i]);
 function boatCur() { const b = boatBag(); if (b.cur >= 0 && boatHave(b.cur)) return b.cur; for (let h = 3; h >= 0; h--) if (boatHave(h)) return h; for (let h = BOAT_H.length - 1; h > 3; h--) if (boatHave(h)) return h; return -1; }
 const boatQ = (h = boatCur()) => { const b = boatBag(), c = boatColHave(b.c) ? b.c : 0, f = boatFlagHave(b.f) ? b.f : 0; return boatBase(Math.max(0, h)) * 25 + (c < 5 ? c : 0) * 5 + (f < 5 ? f : 0); }; // 옛 배 번호 (해전 · q ≤ 99)
@@ -15131,6 +15135,57 @@ function openHeroT() { // 🧑‍🏫 오늘의 주인공 고르기: 접속한 �
     for (const [u, n] of L) { const b = el2('button', 'btn', `${pick?.[0] === u ? '✔ ' : ''}${n}`); b.style.background = pick?.[0] === u ? '#FFD23C' : '#fff'; b.onclick = () => { pick = [u, n]; draw(); }; row.append(b); }
     if (!pick) return; box.append(el2('p', '', `🌟 ${pick[1]} — 이유를 골라요 (모두에게 보여요)`)); const r2 = el2('div', 'row-center wrap'); r2.style.gap = '6px'; box.append(r2);
     HERO_R.forEach((t, i) => { const b = el2('button', 'btn', t); b.style.background = '#FFE7A8'; b.onclick = async () => { await adminDo({ hero: { u: pick[0], n: pick[1], d: dayNum(), r: i, at: Date.now() } }, `🌟 오늘의 주인공: ${pick[1]}`); closeLife(); }; r2.append(b); }); }; draw(); }); }
+/* ---------- 🌟 1108z75 오늘의 주인공 혜택: 👑 왕관 + 「⭐ 오늘의 주인공」 이름표 · 🎉 마을에 들어오면 모두에게 등장 알림 · 💌 친구들의 축하 쪽지
+   · 그날 하루 탈것·옷·펫·꾸미기 모두 사용 (heroMe) · 📋 할 일을 다 못 해도 놀이 시설 이용 · 다음 날 빌린 것은 돌려놔요 (bag.heroLoan)
+   저장: state/heroc/{보낸 기기} = {h 주인공 기기, d 날짜, m 문구 번호, n 닉네임, at} (한 사람 하루 1장 · 바꿀 수 있어요) ---------- */
+function heroMe() { try { return !isTeacher && !!backend?.uid && !!S?.hero && S.hero.d === dayNum() && S.hero.u === backend.uid; } catch (e) { return false; } }
+const HERO_MSG = ['🎉 주인공이 된 걸 축하해!', '👏 오늘 정말 멋졌어!', '🌟 너는 우리 반의 별이야!', '🤝 늘 도와줘서 고마워!', '😊 너랑 같은 반이라 좋아!', '💪 앞으로도 화이팅!', '🎂 행복한 하루 보내!', '🏆 최고의 주인공!'];
+const heroW = { here: false, hereAt: 0, cSeen: 0, chip: '', t0: 0 };
+const heroCheers = () => { const H = heroToday(); if (!H) return []; return Object.entries(S.heroc || {}).filter(([u, x]) => x.h === H.u && x.d === H.d && u !== H.u && HERO_MSG[x.m]).sort((a, b) => a[1].at - b[1].at); };
+function heroCrown() { const g = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xFFC83A, emissive: 0x6A4A00, roughness: 0.35, metalness: 0.6 });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.16, 16, 1, true), gold); band.material.side = THREE.DoubleSide; g.add(band);
+  const gemC = [0xFF4A6A, 0x3FB0FF, 0x3FD86A, 0xFF4A6A, 0x9A7BFF];
+  for (let i = 0; i < 5; i++) { const an = i / 5 * Math.PI * 2, sp = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 6), gold); sp.position.set(Math.cos(an) * 0.28, 0.18, Math.sin(an) * 0.28); g.add(sp);
+    const gm = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: gemC[i] })); gm.position.set(Math.cos(an) * 0.31, 0, Math.sin(an) * 0.31); g.add(gm); }
+  g.scale.setScalar(1.15); return g; }
+function heroDeco(a, on) {
+  if (on && !a.heroLab) { a.heroLab = makeLabel(a.g, ['⭐ 오늘의 주인공'], 0.34, 0, 3.2, 0, { font: 50, pad: 10, bg: '#FFD23C', fg: '#6A3E00' }); a.heroCr = heroCrown(); a.g.add(a.heroCr); }
+  if (a.heroLab) { a.heroLab.visible = on; a.heroCr.visible = on; } }
+function heroTick() {
+  const H = heroToday(), me = backend?.uid; if (!joined || !me) return; if (!heroW.t0) heroW.t0 = performance.now();
+  /* 🎉 주인공이 마을에 들어오면 모두에게 등장 알림 (내가 막 들어온 4초 동안은 이미 있던 거라 건너뛰어요 · 1분에 한 번까지) */
+  const here = !!H && H.u !== me && remotes.has(H.u);
+  if (here && !heroW.here && performance.now() - heroW.t0 > 4000 && Date.now() - heroW.hereAt > 60000) { heroW.hereAt = Date.now(); const r = remotes.get(H.u);
+    toast(`⭐ 오늘의 주인공 ${H.n || '친구'} 등장! 👑 💌 축하 쪽지를 보내 봐요`, 'success'); playSfx('pick'); if (r?.a?.g) { const p = r.a.g.position; burst(new V3(p.x, p.y + 2.6, p.z), RAINBOW, 50, 5, 2.5); } }
+  heroW.here = here;
+  if (H && H.u === me && !heroW.selfShown && performance.now() - heroW.t0 > 2500) { heroW.selfShown = 1; burst(player.pos.clone().setY(2.6), RAINBOW, 50, 5, 2.5); toast('👑 오늘의 주인공 등장! 오늘 하루 탈것·옷·펫을 모두 쓸 수 있고, 📋 할 일을 다 못 해도 놀 수 있어요', 'success'); }
+  /* 💌 받은 축하 알림 */
+  if (H && H.u === me) { const L = heroCheers(); bag.hcSeen ||= 0; const nw = L.filter(([, x]) => x.at > bag.hcSeen); if (nw.length) { bag.hcSeen = Math.max(...L.map(([, x]) => x.at)); saveBag(); const [, x] = nw[nw.length - 1]; toast(`💌 ${x.n || '친구'}: ${HERO_MSG[x.m]}${nw.length > 1 ? ` 외 ${nw.length - 1}장` : ''}`, 'success'); playSfx('coin'); burst(player.pos.clone().setY(2.2), [0xFF8AB8, 0xFFFFFF, 0xFFD23C], 18, 2.5, 1.2); } }
+  /* 🎁 하루 동안 빌려 쓰기 · 다음 날 돌려놓기 */
+  if (stateLoaded && !isTeacher) { if (heroMe()) { if (!bag.heroLoan) { bag.heroLoan = { d: dayNum(), cur: bag.hpet?.cur || '' }; saveBag(); } } else if (bag.heroLoan) heroReturn(); }
+  /* 💌 화면 위 주인공 칩 */
+  const c = $('heroChip'); if (c) { let t = ''; if (H) { const n = heroCheers().length; t = H.u === me ? `👑 나는 오늘의 주인공 · 💌 ${n}` : isTeacher ? `🌟 주인공 ${H.n || ''} · 💌 ${n}` : `🌟 주인공 ${H.n || ''} · 💌 ${S.heroc?.[me]?.h === H.u && S.heroc[me].d === H.d ? '보냄 ✔' : '축하하기'}`; }
+    if (heroW.chip !== t) { heroW.chip = t; c.textContent = t; c.classList.toggle('hidden', !t); } } }
+setInterval(() => { try { heroTick(); } catch (e) { console.warn('hero', e); } }, 1000);
+function heroReturn() { const L = bag.heroLoan; delete bag.heroLoan; let n = 0;
+  try { for (const sl of WEAR_DEC) { const i = bag.wear[sl] | 0; if (i && !wearOwn(sl, i)) { bag.wear[sl] = 0; n++; } } } catch (e) { }
+  try { if (bag.ride && !rideOpen(bag.ride)) { bag.ride = ''; n++; } } catch (e) { }
+  try { const P = bag.hpet?.pets || {}; for (const [k, p] of Object.entries(P)) if (p?.hl) { delete P[k]; n++; } if (!P[bag.hpet.cur]) bag.hpet.cur = P[L?.cur] ? L.cur : (Object.keys(P)[0] || ''); hpetSync?.(); } catch (e) { }
+  saveBag(); if (n) toast('🌟 주인공 하루가 끝났어요 · 빌려 쓴 탈것·옷·펫을 돌려놓았어요', 'info'); }
+function heroTapPick(cx, cy) { const H = heroToday(); if (!H || H.u === backend?.uid || document.querySelector('.modal:not(.hidden)')) return false; const r = remotes.get(H.u); if (!r?.a?.g?.visible) return false;
+  const v = new V3().copy(r.a.g.position); v.y += 1.2; v.project(camera); if (v.z > 1) return false; if (Math.hypot((v.x + 1) / 2 * innerWidth - cx, (1 - v.y) / 2 * innerHeight - cy) > 56) return false; openHeroCheer(); return true; }
+function openHeroCheer() { const H = heroToday(); if (!H) { toast('오늘은 아직 주인공이 없어요', 'info'); return; } const me = backend?.uid;
+  openLife(H.u === me || isTeacher ? '💌 주인공이 받은 축하' : `💌 ${H.n || '주인공'}에게 축하 쪽지`, (box) => { box.textContent = ''; const L = heroCheers();
+    if (H.u === me || isTeacher) { box.append(el2('p', 'lp-big', `👑 ${H.u === me ? '오늘 받은' : (H.n || '주인공') + '이(가) 받은'} 축하 ${L.length}장`), el2('p', 'hint', `${HERO_R[H.r] || ''} · 친구들이 보낸 쪽지예요`));
+      if (!L.length) box.append(el2('p', 'hint', '아직 쪽지가 없어요. 곧 올 거예요!'));
+      for (const [, x] of L.slice().reverse()) { const d = el2('div', 'lp-card done'); d.style.cssText = 'display:block;text-align:left;padding:10px 14px;margin:6px 0;font-size:17px'; d.append(el2('b', '', `💌 ${x.n || '친구'}`), el2('div', '', HERO_MSG[x.m])); box.append(d); }
+      if (H.u === me) { const b = el2('button', 'btn', '✨ 별빛 오라 색 고르기'); b.style.marginTop = '8px'; b.onclick = () => { closeLife(); openGlow(); }; const r2 = el2('div', 'row-center'); r2.append(b); box.append(r2); } return; }
+    const mine = S.heroc?.[me], sent = mine?.h === H.u && mine.d === H.d ? mine.m : -1;
+    box.append(el2('p', 'lp-big', `🌟 오늘의 주인공 ${H.n || '친구'}`), el2('p', 'hint', `${HERO_R[H.r] || ''} · 축하 문구를 하나 골라 보내요 (하루 1장 · 다시 고르면 바뀌어요)`));
+    const g = el2('div', 'row-center wrap'); g.style.gap = '8px'; box.append(g);
+    HERO_MSG.forEach((t, i) => { const b = el2('button', 'btn', `${sent === i ? '✔ ' : ''}${t}`); b.style.cssText = `font-size:17px;padding:10px 14px;background:${sent === i ? '#FFD23C' : '#FFF1F6'}`;
+      b.onclick = async () => { const r = await backend.heroCheer?.({ h: H.u, d: H.d, m: i, n: cleanNick(myNick || '').slice(0, 12), at: Date.now() }); if (!r?.ok) { toast('⚠️ 쪽지를 보내지 못했어요 · 선생님이 새 database.rules.json을 게시했는지 확인해요', 'warn'); return; }
+        playSfx('coin'); toast(`💌 ${H.n || '주인공'}에게 축하 쪽지를 보냈어요!`, 'success'); heroW.chip = ''; closeLife(); }; g.append(b); }); }); }
 function fillHeroAdmin() { const el = $('tpHeroNow'); if (!el) return; const H = heroToday(), t = H ? `오늘의 주인공: 🌟 ${H.n || '친구'} · ${HERO_R[H.r] || ''}` : '오늘은 아직 주인공이 없어요'; if (el.textContent !== t) el.textContent = t; }
 function updateTeachLooks(dt) {
   if (!joined) return;
@@ -15784,6 +15839,7 @@ function initTpTabs() {
   $('tpMhBig')?.addEventListener('click', async () => { closeModals(); await mhLoad(); await mhCfg(); mhBig(kws.mt || 1); }); /* 📺 1108s */
   if ($('tpWalk')) { $('tpWalk').value = String(bag.tWalk || 1); $('tpWalk').onchange = () => { bag.tWalk = +$('tpWalk').value || 1; saveBag(); toast(`🏃 선생님 걷기 속도: ${bag.tWalk === 1 ? '기본' : bag.tWalk === 2 ? '2배' : `+${Math.round((bag.tWalk - 1) * 100)}%`}`, 'success'); }; } /* 🏃 1108r */
   $('tpEgOpen')?.addEventListener('click', () => { closeModals(); openEgAdmin(); });
+  $('heroChip')?.addEventListener('click', () => { try { openHeroCheer(); } catch (e) { console.warn(e); } }); /* 💌 1108z75 */
   $('tpHeroOpen')?.addEventListener('click', () => { closeModals(); openHeroT(); }); $('tpHeroOff')?.addEventListener('click', () => adminDo({ hero: null }, '🌟 오늘의 주인공을 해제했어요')); /* 🌟 1108z63 */
   $('tpMrOpen')?.addEventListener('click', () => { closeModals(); if (!inMrc(player.pos.x, player.pos.z)) { mrcTravel(true); setTimeout(openMrcMenu, 800); } else openMrcMenu(); }); /* 🏃 1108z32 새 달리기장 */
   $('tpPollOpen')?.addEventListener('click', () => { closeModals(); openPoll(); });
@@ -16185,7 +16241,7 @@ WEAR.z[9] = { icon: '🏏', name: '티볼 배트', tb: '경기 1번' }; WEAR.h[2
 WEAR.z[8] = { icon: '📖', name: '펼친 동화책', bk: 5 }; WEAR.h[24] = { icon: '🎓', name: '책박사 학사모', bk: 10 }; WEAR.b[19] = { icon: '📚', name: '책탑 가방', bk: 15 }; /* 📗 1108z27 연속 독서 보상 (살 수 없어요) */
 const WEAR_SLOT = { h: '모자', f: '얼굴', n: '목·귀 장식', o: '몸 옷', b: '등·옷', x: '신발', z: '손 소품 (오른손)' }, WEAR_SLOTS = ['h', 'f', 'n', 'o', 'b', 'x', 'z'];
 const WEAR_DEC = ['h', 'f', 'b', 'o', 'x', 'z', 'n', 'l']; /* 👕 1108z20 wearDecode 순서 (l = 왼손 소품 · 손 소품 중 가진 것) */
-const wearOwn = (slot, i) => slot === 'l' ? wearOwn('z', i) : !!bag.own[slot + i] || (!!WEAR[slot][i]?.kk && (isTeacher || kkHas(backend?.uid) || !!tgOf(backend?.uid)?.kkw)) || (isTeacher && !!(WEAR[slot][i]?.star || WEAR[slot][i]?.badge || WEAR[slot][i]?.ss || WEAR[slot][i]?.pe || WEAR[slot][i]?.bk)); // 🧑‍🏫 선생님은 ⭐ 랭킹 보상 · 🏅 배지 옷을 모두 입어 봐요
+const wearOwn = (slot, i) => slot === 'l' ? wearOwn('z', i) : !!bag.own[slot + i] || heroMe() || (!!WEAR[slot][i]?.kk && (isTeacher || kkHas(backend?.uid) || !!tgOf(backend?.uid)?.kkw)) || (isTeacher && !!(WEAR[slot][i]?.star || WEAR[slot][i]?.badge || WEAR[slot][i]?.ss || WEAR[slot][i]?.pe || WEAR[slot][i]?.bk)); // 🧑‍🏫 선생님은 ⭐ 랭킹 보상 · 🏅 배지 옷을 모두 입어 봐요
 bag.own ||= {}; bag.wear ||= { h: 0, f: 0, b: 0 }; bag.seen ||= {}; bag.badges ||= {};
 for (const id of Object.keys(bag.c || {})) bag.seen[id] ||= 1; // 이미 가진 생물은 '잡아 본 생물'로
 const myWearCode = (full = true) => { const [h, f, b, o2, x, z, n2, l2] = WEAR_DEC.map(k => Math.min(31, bag.wear[k] | 0)); if (full && (n2 || l2)) return 2e9 + [h, f, b, o2, x, z, n2, l2].reduce((a, v) => a * 32 + v, 0); /* 🎀 1108z20 8칸 */ if (!o2 && !x && !z && h < 22 && f < 20 && b < 20) return h < 10 && f < 10 && b < 10 ? h * 100 + f * 10 + b : 1000 + h * 400 + f * 20 + b; return 10000 + ((((h * 32 + f) * 32 + b) * 32 + o2) * 32 + x) * 32 + z; }; /* 👕 1108c 새 칸이 있으면 10000 + 32진법 6칸 */ // 1028n: 10번째 옷부터는 1000 + 20진법
@@ -17069,7 +17125,7 @@ const pdzEnc = (D) => ((((((D.bt | 0) * 12 + (D.bc | 0)) * 12 + (D.b2 | 0)) * 3 
 const pdzDec = (c) => { c = Math.max(0, c | 0); const r = (n) => { const v = c % n; c = Math.floor(c / n); return v; }; const hc = r(12), ht = r(6), nc = r(12), nt = r(3), b2 = r(12), bc = r(12), bt = r(4); return { bt, bc, b2, nt, nc, ht, hc }; };
 const PDZ_MAX = 4 * 12 * 12 * 3 * 12 * 6 * 12;
 const petMonth = () => new Date((backend?.now ? backend.now() : Date.now()) + 9 * 3600000).getUTCMonth() + 1;
-const petOwOwn = (i) => isTeacher || !!bag.hpet?.own?.[i] || (PET_OUTFITS[i]?.ss && !!bag.ssOwn?.[PET_OUTFITS[i].k]);
+const petOwOwn = (i) => isTeacher || heroMe() || !!bag.hpet?.own?.[i] || (PET_OUTFITS[i]?.ss && !!bag.ssOwn?.[PET_OUTFITS[i].k]);
 const petOwOf = (p) => { if (p?.dzOn) return 0; const i = p?.ow | 0; return i && PET_OUTFITS[i] && petOwOwn(i) ? i : 0; };
 const petDzOf = (p) => p?.dzOn && Number.isInteger(p.dz) && p.dz >= 0 && p.dz < PDZ_MAX ? p.dz + 1 : 0; /* ✂️ 1108z68 */
 const HPET_REWARD = [ // 친밀도 단계마다 생기는 것
@@ -17080,7 +17136,7 @@ const HPET_REWARD = [ // 친밀도 단계마다 생기는 것
 const HPET_NEW = 300; // 두 번째 펫부터 입양비 🐚
 bag.hpet ||= { cur: '', pets: {} }; if (bag.hpet.walk === undefined) bag.hpet.walk = true; // 🚶 처음부터 같이 산책 (1017m)
 const hpCur = () => bag.hpet.pets[bag.hpet.cur] ? bag.hpet.cur : '';
-const hpLv = (a) => { if (isTeacher) return 10; let l = 0; HPET_LV.forEach((t, i) => { if (a >= t) l = i; }); return l; }; // 🧑‍🏫 선생님은 모든 보상이 열려 있어요
+const hpLv = (a) => { if (isTeacher || heroMe()) return 10; let l = 0; HPET_LV.forEach((t, i) => { if (a >= t) l = i; }); return l; }; // 🧑‍🏫 선생님은 모든 보상이 열려 있어요
 const hpIdx = (k) => HPETS.findIndex(h => h.k === k);
 const hpDay = (p) => { if (p.day?.d !== dayNum()) p.day = { d: dayNum() }; return p.day; };
 const hpMood = (p) => { const d = dayNum() - (p.last ?? dayNum()); return d <= 0 ? ['😊', '신나요!'] : d <= 2 ? ['🙂', '오늘도 놀아 줘요'] : ['😢', '보고 싶었어요…']; };
@@ -17271,15 +17327,15 @@ function openHomePet() {
     for (const [l, t] of HPET_REWARD) box.append(el2('div', 'ride-row' + (lv >= l ? ' on' : ''), `${lv >= l ? '✅' : '🔒'} Lv${l} · ${t}`));
     box.append(el2('h3', 'lp-sec', '🐾 다른 펫'));
     const gd = el2('div', 'lp-grid'); HPETS.forEach(H2 => { const own = bag.hpet.pets[H2.k], c = el2('div', 'lp-card' + (H2.k === k ? ' done' : '')); c.append(el2('div', 'lp-icon', H2.icon), el2('div', 'lp-name', own ? `${own.n || H2.n} ❤️${hpLv(own.a)}` : H2.n));
-      const lk2 = H2.ss && !ssOwn(H2.k), fr2 = H2.free || H2.ss; const b = el2('button', 'btn lp-btn', H2.k === k ? '함께 사는 중' : own ? '집에 데려오기' : lk2 ? `🔒 ${H2.ss}` : fr2 ? '🆓 데려오기' : `🐚 ${HPET_NEW}`); b.disabled = H2.k === k || (!own && (lk2 || (!fr2 && (bag.shell || 0) < HPET_NEW))); b.onclick = () => own ? (bag.hpet.cur = H2.k, saveBag(), hpetSync(), refillLife()) : hpetAdopt(H2.k); c.append(b); gd.append(c); });
+      const lk2 = H2.ss && !ssOwn(H2.k), fr2 = H2.free || H2.ss || heroMe(); /* 🌟 1108z75 주인공은 오늘 하루 공짜로 빌려요 */ const b = el2('button', 'btn lp-btn', H2.k === k ? '함께 사는 중' : own ? '집에 데려오기' : lk2 ? `🔒 ${H2.ss}` : fr2 ? (heroMe() && !H2.free && !H2.ss ? '🌟 오늘 빌리기' : '🆓 데려오기') : `🐚 ${HPET_NEW}`); b.disabled = H2.k === k || (!own && (lk2 || (!fr2 && (bag.shell || 0) < HPET_NEW))); b.onclick = () => own ? (bag.hpet.cur = H2.k, saveBag(), hpetSync(), refillLife()) : hpetAdopt(H2.k); c.append(b); gd.append(c); });
     box.append(gd, el2('p', 'hint', '돌보지 않아도 친밀도는 줄지 않아요. 며칠 못 보면 조금 시무룩할 뿐이에요.'));
   });
 }
 function hpetAdopt(k) {
   const first = !Object.keys(bag.hpet.pets).length; if (bag.hpet.pets[k]) return;
   { const H0 = HPETS[hpIdx(k)]; if (H0?.ss && !ssOwn(k)) { toast(`🔒 ${H0.ss} 보상이에요`, 'info'); return; } }
-  if (!first && !HPETS[hpIdx(k)].free && !HPETS[hpIdx(k)].ss) { if ((bag.shell || 0) < HPET_NEW) { toast(`🐚 입양비 ${HPET_NEW}이 모자라요`, 'warn'); return; } bag.shell -= HPET_NEW; }
-  bag.hpet.pets[k] = { n: '', a: 0, acc: 0, last: dayNum() }; bag.hpet.cur = k; saveBag(); updateHUD(null); hpetSync(); playSfx('fanfare');
+  const loan = heroMe(); if (!loan && !first && !HPETS[hpIdx(k)].free && !HPETS[hpIdx(k)].ss) { if ((bag.shell || 0) < HPET_NEW) { toast(`🐚 입양비 ${HPET_NEW}이 모자라요`, 'warn'); return; } bag.shell -= HPET_NEW; }
+  bag.hpet.pets[k] = { n: '', a: 0, acc: 0, last: dayNum(), ...(loan ? { hl: dayNum() } : {}) }; bag.hpet.cur = k; /* 🌟 1108z75 주인공은 오늘 하루 공짜로 빌려요 (내일 돌려놔요) */ saveBag(); updateHUD(null); hpetSync(); playSfx('fanfare');
   showBanner(`${HPETS[hpIdx(k)].icon} ${HPETS[hpIdx(k)].n}이(가) 우리 집에 왔어요!`, k === 'gecko' ? '우리 반 도마뱀 히로와 함께 산책해요 · 가끔 혀로 눈을 핥아요 👅' : '간식·쓰다듬기·공놀이·목욕으로 친해져요', 5000); refillLife();
 }
 function updateHome(dt) {
@@ -20639,6 +20695,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z75', d: '12월 15일', items: ['👑 오늘의 주인공은 머리 위에 왕관과 「⭐ 오늘의 주인공」 이름표가 생겨요', '🎉 주인공이 마을에 들어오면 모두에게 등장 알림과 꽃가루!', '💌 화면 위 🌟 주인공 칩이나 주인공 캐릭터를 톡 눌러 축하 쪽지를 보내요', '🎁 주인공은 그날 하루 탈것·옷·펫을 모두 쓰고, 📋 할 일을 다 못 해도 놀이 시설에서 놀 수 있어요'] },
   { id: '1108z74', d: '12월 15일', items: ['🚀 로켓으로 위로 올라갈 때는 로켓을 세로로 세워 두 손으로 꼭 잡고 슝 올라가요!'] },
   { id: '1108z73', d: '12월 15일', items: ['🚀 우주 비행사 훈련: 오늘(12/15 화)부터 금요일(12/18)까지 4일 동안 매일 📋 오늘의 할 일을 모두 끝내면 로켓을 받아요!', '🏃 티볼 체육력을 더 많이 줘요 (하루 50점까지)'] },
   { id: '1108z72', d: '12월 15일', items: ['🎅 하늘을 나는 용에게 산타 옷을 입혀요! 🚲 탈것 가게 → 🎨 하늘 용 꾸미기 → ✨ 장식 「🎅 산타 옷」 (🐚80)', '🏃 티볼을 하면 체육력이 올라요 (연습 타격 · 수비 연습 아웃 · 반 경기 안타 · 홈런 · 잡아낸 아웃 · 하루 30점까지)', '🚀 새 탈것 로켓! 하늘을 날아요'] },
@@ -30211,7 +30268,7 @@ const dqDone = (m) => Math.min(m.goal, m.cur() | 0) >= m.goal;
 const DQ_PLAY = /티볼 연습|티볼 수비|점프맵|놀이동산|바이킹|드롭|회전목마|관람차|배드민턴|수영|아쿠아|방탈출|보드게임|오목|끝말잇기|숫자 금고|숫자 조각|협동 타워|메이커|펫|캡슐|가게|구매소|교환소|페인트|조선소|⛵|나무 줍기|낚시|눈싸움|눈덩이|썰매|보물|망원경|야호|경치|짓기|레이스|얼음|살펴보기|스케이트|기부함/;
 const DQ_STUDYW = /영어|수학|역사|사회|국어|한글|독서|부기|클로버|퀴즈|광산|학당|서당|계산|박물관|과거시험|연표|훈련소|교실|Lesson/;
 const dqStudyHere = () => hvRegion() || mathRegion() || evRegion() || kvRegion() || classRegion() || siegeRegion() || trRegion() || spgRegion();
-function dqLocked() { if (!joined || isTeacher || !stateLoaded || evOff('dqg') || bag.dq?.d !== dayNum() || !bkWk(dayNum())) return false; /* 🎈 1108z40 토·일은 놀이 자유 */ return !dqList().filter(m => !m.bonus && !m.opt).every(m => bag.dq.done?.[m.id] || dqDone(m)); }
+function dqLocked() { if (!joined || isTeacher || heroMe() || !stateLoaded || evOff('dqg') || bag.dq?.d !== dayNum() || !bkWk(dayNum())) return false; /* 🎈 1108z40 토·일은 놀이 자유 */ return !dqList().filter(m => !m.bonus && !m.opt).every(m => bag.dq.done?.[m.id] || dqDone(m)); }
 function dqGate(t) { if (!dqLocked() || dqStudyHere()) return false; const s = (t || []).join(' '); return DQ_PLAY.test(s) && !DQ_STUDYW.test(s); }
 function dqGateMsg() { const n = dqList().filter(m => !m.bonus && !m.opt && !(bag.dq?.done?.[m.id] || dqDone(m))).length; toast(`🔒 오늘의 할 일 ${n}개를 먼저 끝내면 놀이가 열려요! (📖 독서 + 공부)`, 'warn'); playSfx('pick'); }
 function dqTick() {
@@ -30225,7 +30282,7 @@ function dqTick() {
   if (!bag.dq.all && base.every(m => bag.dq.done[m.id])) { bag.dq.all = 1; bag.repDa = (bag.repDa | 0) + 1; /* 📊 1108z39 */ earnShell(15, 'm'); ssnStar(1); saveBag(); renderCoinChip(); playSfx('fanfare'); burst(player.pos.clone().setY(2.2), RAINBOW, 50, 5, 3); showBanner('📋 오늘의 할 일 모두 완료!', `${evOff('dqg') || !bkWk(dayNum()) ? '' : '🔓 놀이가 열렸어요! · '}🐚 +15 더 · 이번 주 ⭐ ${bag.dqw.s}개`, 5000); }
   for (const [n, sh] of [[10, 30], [15, 60]]) if ((bag.dqw.s | 0) >= n && !bag.dqw.got[n]) { bag.dqw.got[n] = 1; earnShell(sh, 'm'); saveBag(); renderCoinChip(); setTimeout(() => showBanner(`⭐ 이번 주 별 ${n}개!`, `주간 보상 🐚 +${sh} · 월요일에 새로 모아요`, 5000), 1500); }
   { const c = dqCode() + '|' + (bag.dqw.s | 0); if (c !== dqW.sent) { dqW.sent = c; elogW.dirty = true; } } // 바뀌면 15초 안에 선생님 현황판으로
-  const n = base.filter(m => bag.dq.done[m.id]).length, bon = L.find(m => m.bonus), lab = `📋 오늘의 할 일 ${n}/${base.length}${bon && !bag.dq.done.wrap ? ' +📝' : ''}${n < base.length && !evOff('dqg') && bkWk(dayNum()) ? ' · 🔒놀이' : ''}`;
+  const n = base.filter(m => bag.dq.done[m.id]).length, bon = L.find(m => m.bonus), lab = `📋 오늘의 할 일 ${n}/${base.length}${bon && !bag.dq.done.wrap ? ' +📝' : ''}${n < base.length && !evOff('dqg') && bkWk(dayNum()) ? (heroMe() ? ' · 👑놀이 OK' : ' · 🔒놀이') : ''}`;
   dqBtn(!(pb3.on || cart.on || sled.on || mrail.on), lab, n >= base.length && (!bon || bag.dq.done.wrap));
   if (!$('lifePanel').classList.contains('hidden') && $('lpTitle').textContent === '📋 오늘의 할 일') { const k = JSON.stringify([bag.dq, L.map(m => m.cur())]); if (k !== dqW.key) { dqW.key = k; refillLife(); } }
 }
@@ -30502,7 +30559,7 @@ function ssnNow() { const o = S.ssnc; if (o && o !== 'auto' && ssnById(o)) retur
 const ssnLeft = (Z) => Math.max(0, Z.to - dayNum());
 const ssnMD = (d) => { const t = new Date(d * 864e5); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}`; };
 const sspLv = (u, sid) => u === backend?.uid && bag.ssn?.id === sid ? bag.ssn.lv | 0 : +S.ssp?.[u]?.[sid === 'fin' ? 's3' : sid] || 0;
-const ssOwn = (k) => isTeacher || !!bag.ssOwn?.[k];
+const ssOwn = (k) => isTeacher || heroMe() || !!bag.ssOwn?.[k];
 const SSN_TITLE = { ssa: ['🍂수확꾼', 's1', 2], ssb: ['🎭꿈끼스타', 's1', 7], ssc: ['👑수확제왕', 's1', 10], ssd: ['❄️눈송이', 's2', 2], sse: ['⛄눈사람장인', 's2', 7], ssf: ['👑겨울왕', 's2', 10], ssg: ['🎉축제손님', 'fin', 1], ssh: ['🎓멋진5학년', 'fin', 3] }; // 키: [글, 시즌, 단계]
 const ssnTitles = (u) => Object.entries(SSN_TITLE).filter(([, [, sid, lv]]) => sspLv(u, sid) >= lv).map(([k, [t]]) => [k, t, '']).reverse();
 function ssnStar(n = 1) { // ⭐ 시즌 별 (시즌이 열려 있을 때만 · 마무리 축제 때는 안 모아요)
@@ -30964,9 +31021,11 @@ function titleTick(dt) {
     ttFx(a, a.ttOn && (me ? joined : !!data) && a.g.visible !== false, dt);
     if (a.badge) { let top = a.badge.position.y + a.badge.scale.y / 2; // 🏷️ 이름표 위로 차곡차곡 (선생님 표시 · 골든벨 도전 표시가 이름표와 겹치지 않게)
       if (a.tlLab?.parent) { a.tlLab.position.y = top + 0.07 + a.tlLab.scale.y / 2; top = a.tlLab.position.y + a.tlLab.scale.y / 2; }
+      if (a.heroLab?.visible) { a.heroLab.position.y = top + 0.07 + a.heroLab.scale.y / 2; top = a.heroLab.position.y + a.heroLab.scale.y / 2; if (a.heroCr) { a.heroCr.position.y = top + 0.32 + Math.sin(time * 2.2) * 0.06; a.heroCr.rotation.y += dt * 1.2; } } /* 🌟 1108z75 */
       if (a.egM?.visible) a.egM.position.y = top + 0.07 + a.egM.scale.y / 2; }
-    for (const cb of [a.chatB, a.bubble]) if (cb?.visible && cb.parent === a.g) { let top = 0; for (const L of [a.badge, a.tlLab?.parent ? a.tlLab : null, a.egM?.visible ? a.egM : null]) if (L?.parent === a.g) top = Math.max(top, L.position.y + L.scale.y / 2); cb.position.y = Math.max(cb === a.chatB ? 3.4 : 3.75, top + 0.12 + cb.scale.y / 2); } } // 💬 1101n 말풍선은 이름표·칭호·선생님 표시 맨 위로
+    for (const cb of [a.chatB, a.bubble]) if (cb?.visible && cb.parent === a.g) { let top = 0; for (const L of [a.badge, a.tlLab?.parent ? a.tlLab : null, a.heroLab?.visible ? a.heroLab : null, a.heroCr?.visible ? a.heroCr : null, a.egM?.visible ? a.egM : null]) if (L?.parent === a.g) top = Math.max(top, L.position.y + L.scale.y / 2); cb.position.y = Math.max(cb === a.chatB ? 3.4 : 3.75, top + 0.12 + cb.scale.y / 2); } } // 💬 1101n 말풍선은 이름표·칭호·선생님 표시 맨 위로
   if ((mrun.tt = (mrun.tt || 0) - dt) > 0) return; mrun.tt = 1.0; tgTick();
+  { const H = heroToday(); for (const [u, a] of all) if (a) heroDeco(a, !!H && !!u && u === H.u); } /* 🌟 1108z75 */
   for (const [u, a, data, me] of all) { if (!a) continue; const t = (me ? joined && u : data) ? titlePick(u, data) : null; a.ttOn = !!t;
     titleWear(a, t?.[2] ? t[2] + (a.gwKind ? ':n' : '') : '');
     if (a.wearHatG) a.wearHatG.visible = !a.ttHead; if (a.tlHat) a.tlHat.visible = !a.ttHead && !a.wearHatG; /* 🧑‍🏫 칭호 머리 장식을 쓰면 선생님 모자는 잠깐 벗어요 */ if (a.ttHead && a.badge && a.badge.position.y < 3.15) { a.ttBy ??= a.badge.position.y; a.badge.position.y = 3.15; } }
