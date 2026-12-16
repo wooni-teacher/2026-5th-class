@@ -4995,7 +4995,7 @@ function updatePlayer(dt) {
   let iz = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) + joy.y;
   if (spec.on) { specPan(clamp(ix, -1, 1), clamp(iz, -1, 1), dt); ix = iz = 0; jumpBuffer = 0; } // 👁️ 관전: 화면만 날아다녀요
   if (attr.on && jumpBuffer > 0) { jumpBuffer = 0; attrExit(); } // 🎠 놀이기구: 점프하면 내려요
-  if (isFrozen() || kite.active || hv.travel || hideBlind() || hideLocked() || sgFrozen() || attr.on || cart.on || mrail.on || mrc.on || sbt.on || SZW.ride || lift.on || bgOpen() || boardW.on || sgFerry.on || sled.on || swim.on || slideW.on || swFrozenMe()) { ix = iz = 0; jumpBuffer = 0; } // ✋ 선생님 잠깐 멈춤 · 연날리기 · 배 타는 중
+  if (isFrozen() || kite.active || hv.travel || hideBlind() || hideLocked() || sgFrozen() || attr.on || cart.on || mrail.on || mrc.on || sbt.on || SZW.ride || lift.on || bgOpen() || boardW.on || sgFerry.on || sled.on || swim.on || slideW.on || swFrozenMe() || tbW.bench) { ix = iz = 0; jumpBuffer = 0; } // ✋ 선생님 잠깐 멈춤 · 연날리기 · 배 타는 중
   const il = Math.hypot(ix, iz);
   if (il > 1) { ix /= il; iz /= il; }
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
@@ -20709,6 +20709,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z79', d: '12월 16일', items: ['⚾ 티볼 팀 조끼! 파랑 팀·빨강 팀이 몸통 조끼와 머리띠 색으로 확실히 구분돼요', '🪑 공격 팀은 타자·주자가 아니면 우리 팀 더그아웃 벤치에 앉아 기다려요', '🚲 경기에 나가는 친구는 탈것에서 내려요', '🧑‍🏫 선생님: 팀 나누기에서 이름을 누르면 파랑 → 빨강 → 🚫 빠짐 (안 하는 친구는 경기에 안 들어가요)'] },
   { id: '1108z78', d: '12월 16일', items: ['🧹 새 탈것 「마녀 빗자루」! 반짝이 가루를 날리며 하늘을 날아요', '📚 마법 도서관: 국어 공부방 「쑥쑥 문해력」 학습지에서 70점 이상을 5장 받으면 빗자루를 받아요 (이미 푼 학습지도 세요!) · 🚲 탈것 가게에서 진행 상황을 볼 수 있어요'] },
   { id: '1108z77', d: '12월 15일', items: ['📚 우리 반 자료실 게시판이 광장 서쪽에도 하나 더 생겼어요! 사람이 많으면 반대쪽 게시판을 이용해요 (자료는 똑같아요)'] },
   { id: '1108z76', d: '12월 15일', items: ['⚾ 티볼: 루에 남아 있던 친구가 자기 타순이 되면 루를 비우고 타석으로 가요 (한 사람이 두 곳에 있던 문제 고침)', '⚾ 새 경기를 열면 지난 경기 주자 기록을 지워요'] },
@@ -36208,8 +36209,8 @@ function buildTbField() {
   // 더그아웃 (🔵 3루 쪽 · 🔴 1루 쪽) · 벤치에 앉을 수 있어요
   const dug = (x, z, ry, col) => { const d = new THREE.Group(); d.position.set(x, Y, z); d.rotation.y = ry; g.add(d);
     box(d, 9.4, 0.12, 0.55, 0xB07C50, 0, 0.45, 0, o); for (const lx of [-4.4, -1.5, 1.5, 4.4]) box(d, 0.14, 0.42, 0.45, 0x5A3A22, lx, 0.21, 0, o);
-    box(d, 9.8, 1.8, 0.16, 0xE9E2D0, 0, 0.9, 0.62, { solid: true }); box(d, 10.2, 0.14, 2.0, col, 0, 2.35, 0.1, o); for (const lx of [-4.9, 4.9]) box(d, 0.14, 2.3, 0.14, 0x4A4F5A, lx, 1.15, -0.8, o);
-    for (let k = 0; k < 8; k++) seatAdd(d, -4.03 + k * 1.15, 0.51, 0, 'back', '더그아웃 벤치'); }; /* 🏟️ 1108z57 팀마다 8자리 */
+    const tmw = col === TB_TEAM[0].c ? 0 : 1; ((tbW.dugM ||= [[], []])[tmw]).push(box(d, 9.8, 1.8, 0.16, 0xE9E2D0, 0, 0.9, 0.62, { solid: true }), box(d, 10.2, 0.14, 2.0, col, 0, 2.35, 0.1, o)); for (const m of tbW.dugM[tmw].slice(-2)) m.userData.keep = true; /* 👀 1108z79 벤치에 앉으면 내 화면에서 벽·지붕을 숨겨 경기장이 보이게 */ for (const lx of [-4.9, 4.9]) box(d, 0.14, 2.3, 0.14, 0x4A4F5A, lx, 1.15, -0.8, o);
+    const tm = col === TB_TEAM[0].c ? 0 : 1; for (let k = 0; k < 8; k++) { seatAdd(d, -4.03 + k * 1.15, 0.51, 0, 'back', '더그아웃 벤치'); ((tbW.dugS ||= [[], []])[tm]).push(SEATW.L[SEATW.L.length - 1]); } }; /* 🪑 1108z79 팀 벤치 자리 기억 */ /* 🏟️ 1108z57 팀마다 8자리 */
   dug(hx - 10, hz + 3.3, 0, TB_TEAM[0].c); dug(hx + 3.3, hz - 10, Math.PI / 2, TB_TEAM[1].c);
   // 관중석 (3줄 · 앉을 수 있어요)
   const stand = (x, z, ry) => { const d = new THREE.Group(); d.position.set(x, Y, z); d.rotation.y = ry; g.add(d);
@@ -36503,6 +36504,13 @@ function tbRunner(G, k, dt) { // 🏃 1108z57 내가 주자일 때: 「🏃 달�
   const [ax, az] = tbBasePos(k), [bx, bz] = tbBasePos(k + 1), x = ax + (bx - ax) * R.p, z = az + (bz - az) * R.p, mv = R.m === 'go' || R.m === 'back';
   return [x + 0.6, z + 0.6, mv ? Math.atan2((R.m === 'go' ? bx - ax : ax - bx), (R.m === 'go' ? bz - az : az - bz)) : Math.atan2(TB.hx - TB.B / 2 - ax, TB.hz - TB.B / 2 - az)]; }
 function tbGo(x, z, h) { if (Math.hypot(player.pos.x - x, player.pos.z - z) < 1.2) return; ctfTeleport(x, z, h); player.pos.y = TB.y + 0.3; }
+function tbDugSee(t) { if (tbW.dugSee === t) return; tbW.dugSee = t; (tbW.dugM || []).forEach((L, k) => L.forEach(m => { m.visible = k !== t; })); }
+function tbBib(a, t) { /* 👕 1108z79 팀 조끼: 몸통을 팀 색으로 덮고 등·가슴에 흰 줄 · 머리에 팀 색 띠 (친구 화면에도 똑같이) */
+  if (!a.tbBib) { const g = new THREE.Group(), o = { solid: false }; a.rig.add(g); a.tbBib = g; g.userData.mats = [];
+    const m1 = box(g, 0.88, 0.6, 0.58, 0xFFFFFF, 0, 0.93, 0, o); const m2 = box(g, 0.9, 0.1, 0.6, 0xFFFFFF, 0, 1.0, 0, o); m2.material = m2.material.clone(); m2.material.color.setHex(0xFFFFFF);
+    const band = box(a.head || g, 0.98, 0.15, 0.98, 0xFFFFFF, 0, 1.97, 0, o); m1.material = m1.material.clone(); band.material = band.material.clone(); a.tbBand = band; g.userData.mats = [m1.material, band.material]; }
+  if (a.tbBib.userData.t !== t) { a.tbBib.userData.t = t; for (const m of a.tbBib.userData.mats) m.color.setHex(TB_TEAM[t].c); }
+  a.tbBib.visible = true; if (a.tbBand) a.tbBand.visible = true; }
 function tbBtn(txt, fn) {
   let b = tbW.act; if (!txt) { if (b) { b.remove(); tbW.act = null; } return; }
   if (!b) { b = tbW.act = el2('button', 'btn'); b.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:60;font-size:28px;padding:16px 38px;border-radius:22px;background:#FFD23C;box-shadow:0 6px 20px rgba(0,0,0,.3);font-weight:800'; document.body.append(b); }
@@ -36532,12 +36540,15 @@ function tbFrame() {
   tbBoard(); tbSwingTick(); tbSbDraw();
   { const bat = !!tbW.sw || tn < (tbW.camUntil || 0); if (document.body.classList.contains('tb-bat') !== bat) document.body.classList.toggle('tb-bat', bat); if (tbW.ui) { const show = bat; tbW.ui.sb.style.display = show ? '' : 'none'; } }
   // 팀 고리
-  const ids = G ? Object.keys(G.T || {}) : []; let ri = 0;
+  const ids = G ? Object.keys(G.T || {}) : [], bibs = new Set(); let ri = 0;
   for (const u of ids) { const gg = u === me ? player.avatar?.g : remotes.get(u)?.a?.g; if (!gg || Math.hypot(gg.position.x - TB.hx + 18, gg.position.z - TB.hz + 18) > 70) continue;
     let r = tbW.rings[ri]; if (!r) { r = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 24), new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; scene.add(r); tbW.rings.push(r); }
-    r.material.color.setHex(TB_TEAM[G.T[u] | 0].c); r.position.set(gg.position.x, gg.position.y + 0.08, gg.position.z); r.visible = true; ri++; }
+    r.material.color.setHex(TB_TEAM[G.T[u] | 0].c); r.position.set(gg.position.x, gg.position.y + 0.08, gg.position.z); r.visible = true; ri++;
+    const av = u === me ? player.avatar : remotes.get(u)?.a; if (av?.rig) { tbBib(av, G.T[u] | 0); bibs.add(av); } }
   for (let k = ri; k < tbW.rings.length; k++) tbW.rings[k].visible = false;
+  for (const av of tbW.bibs || []) if (!bibs.has(av) && av.tbBib) { av.tbBib.visible = false; if (av.tbBand) av.tbBand.visible = false; } tbW.bibs = bibs; /* 👕 1108z79 */
   if (!tbW.fd) tbHud(G, !!G && (near || G.T?.[me] != null));
+  if (!G || G.T?.[me] == null || G.ph === 'end') { tbW.bench = false; tbDugSee(-1); } /* 🪑 1108z79 */
   if (!G) { tbW.lock = null; if (tbW.fd) tbFdTick(); else tbBtn(null); if (tbW.sw && tbW.sw.mode !== 'pr') tbSwingClose(); tbW.half = ''; if (tbW.sw) { player.pos.x = TB_BOX[0]; player.pos.z = TB_BOX[1]; player.heading = TB_BOX[2]; player.avatar.g.rotation.y = TB_BOX[2]; } return; }
   // 안내 문구
   if (G.mt && G.mt !== tbW.mt) { const first = !tbW.mt; tbW.mt = G.mt; if (!first && (near || G.T?.[me] != null) && G.msg) { if (G.rk === 'hr' || G.ph === 'end') showBanner(G.msg, G.ph === 'end' ? '⚾ 모두 수고했어요!' : '⚾ 반월 티볼', 4000); else toast(G.msg, 'info'); if (G.rk === 'fly' || G.rk === 'gout') playSfx('pick'); } }
@@ -36545,11 +36556,17 @@ function tbFrame() {
   const bt = G.hf | 0, O = G['o' + bt] || [], bat = O[G.bi], Bs = G['b' + bt] || [], hk = `${G.id}:${G.inn}:${G.hf}`;
   if (hk !== tbW.half && G.ph !== 'end') { tbW.half = hk; // 회가 바뀌면 내 자리로
     if ((myT | 0) !== bt) { const i = Math.max(0, (G['o' + (1 - bt)] || []).indexOf(me)), f = TB_FP[i % TB_FP.length], [x, z] = tbAt(f[0] + Math.floor(i / TB_FP.length) * 3, f[1]); tbGo(x, z, Math.atan2(TB.hx - x, TB.hz - z)); toast('🧤 수비! 노란 원으로 달려가 공을 잡아요', 'info'); }
-    else if (!Bs.includes(me)) { const [x, z, h] = TB_DUG[myT | 0]; tbGo(x + (Math.random() - 0.5) * 3, z + (Math.random() - 0.5) * 1, h); toast('🏏 공격! 더그아웃에서 내 차례를 기다려요', 'info'); } }
+  }
   // 타자 · 주자는 제자리
   let L = null; tbW.rbtn = null; if ((myT | 0) === bt && G.ph !== 'end') { if (bat === me && (G.ph === 'bat' || G.ph === 'fly')) L = TB_BOX; else { const k = Bs.indexOf(me); if (k >= 0) L = tbRunner(G, k, dt); } } /* 🏃 1108z57 주자는 버튼으로 달리고 돌아와요 */
   if (L) { const dx = L[0] - player.pos.x, dz = L[1] - player.pos.z, d = Math.hypot(dx, dz); if (d > 20) tbGo(L[0], L[1], L[2]); else if (d > 0.05) { const s = Math.min(d, 9 * dt) / d; player.pos.x += dx * s; player.pos.z += dz * s; player.heading = Math.atan2(dx, dz); player.avatar.g.rotation.y = player.heading; } else { player.heading = L[2]; player.avatar.g.rotation.y = L[2]; } }
   tbW.lock = L;
+  /* 🪑 1108z79 공격 팀: 타자·주자가 아니면 우리 팀 더그아웃 벤치에 앉아 기다려요 (타순 = 자리 번호 · 못 움직여요) · 🚲 경기 중에는 탈것에서 내려요 */
+  if (bag.ride && G.ph !== 'end') { bag.ride = ''; saveBag(); if (tn - (tbW.rideT || 0) > 4000) { tbW.rideT = tn; toast('⚾ 티볼 경기 중에는 탈것에서 내려요', 'info'); } }
+  { const bench = (myT | 0) === bt && G.ph !== 'end' && bat !== me && !Bs.includes(me); tbDugSee(bench ? bt : -1); const _b = bench, e = bench ? tbW.dugS?.[bt]?.[Math.max(0, O.indexOf(me)) % 8] : null, sp = e ? seatWPos(e) : null;
+    if (_b && sp) { if ((!isSeated(player.avatar) || Math.hypot(player.pos.x - sp.x, player.pos.z - sp.z) > 0.3) && tn - (tbW.benchT || 0) > 500) { tbW.benchT = tn; const h = sp.ry + Math.PI; player.pos.set(sp.x, Math.max(0, sp.y - 0.33), sp.z); SEATW.sit = player.pos.clone(); player.vy = 0; player.heading = h; player.avatar.g.rotation.y = h;
+        if (!tbW.bench) { camYaw = h + Math.PI; camPitch = 0.3; toast(`🪑 ${TB_TEAM[bt].n} 공격! 더그아웃 벤치에서 응원해요 · 내 차례가 되면 타석으로 가요`, 'info'); } playAct(player.avatar, 'sit'); } tbW.bench = true; }
+    else if (tbW.bench) { tbW.bench = false; if (isSeated(player.avatar)) playAct(player.avatar, null); SEATW.sit = null; } }
   if (bat === me && G.ph === 'bat' && (myT | 0) === bt) { if (!tbW.sw && tbW.swSq !== G.sq && Math.hypot(player.pos.x - TB_BOX[0], player.pos.z - TB_BOX[1]) < 1) { tbW.swSq = G.sq; camYaw = TB.C + Math.PI; camPitch = 0.32; tbSwingOpen('g', G.sq); playSfx('pick'); } }
   else if (tbW.sw && tbW.sw.mode === 'g') tbSwingClose();
   // 수비: 잡기 버튼
@@ -36570,7 +36587,7 @@ const tbTitles = (u) => { const s = S.tbst?.[u]; if (!s) return []; const out = 
 /* ---------- 선생님: 경기 열기 · 팀 나누기 · 진행 ---------- */
 const tbDraft = { T: null, n: 3, g1: 1, me: 0 }; /* me 1 = 🧑‍🏫 선생님도 한 팀으로 참가 (심판도 그대로) */
 function tbCands() { const L = []; for (const [u, r] of remotes) if (!r.target?.t) L.push([u, cleanNick(r.target?.n) || '친구']); if (backend && (!isTeacher || tbDraft.me)) L.push([backend.uid, isTeacher ? '선생님' : cleanNick(myNick) || '나']); return L; }
-function tbSplit() { const L = tbCands().map(([u]) => u).sort(() => Math.random() - 0.5).sort((a, b) => (S.pelv?.[b] | 0) - (S.pelv?.[a] | 0)); tbDraft.T = {}; L.forEach((u, i) => { tbDraft.T[u] = [0, 1, 1, 0][i % 4]; }); } // 체육력 순서로 지그재그
+function tbSplit() { const out = Object.entries(tbDraft.T || {}).filter(([, v]) => v === 2).map(([u]) => u); const L = tbCands().map(([u]) => u).filter(u => !out.includes(u)).sort(() => Math.random() - 0.5).sort((a, b) => (S.pelv?.[b] | 0) - (S.pelv?.[a] | 0)); tbDraft.T = {}; L.forEach((u, i) => { tbDraft.T[u] = [0, 1, 1, 0][i % 4]; }); for (const u of out) tbDraft.T[u] = 2; } /* 🚫 빠진 친구는 그대로 */ // 체육력 순서로 지그재그
 function openTbT() {
   if (!isTeacher) return; if (!tbDraft.T) tbSplit();
   openLife('⚾ 뒷산 티볼 경기', (box) => { const draw = () => { box.textContent = ''; const G = S.tb?.on ? S.tb : null, row = (...b) => { const d = el2('div', 'row-center wrap'); d.style.gap = '6px'; d.append(...b); box.append(d); return d; }, btn = (t, f, bg = '#FFE7A8') => { const b = el2('button', 'btn', t); b.style.background = bg; b.onclick = async () => { await f(); setTimeout(draw, 250); }; return b; };
@@ -36580,10 +36597,10 @@ function openTbT() {
       const add = tbCands().filter(([u]) => G.T?.[u] == null); if (add.length) { box.append(el2('p', 'hint', '➕ 늦게 온 친구 넣기 (팀 타순 맨 뒤로)')); row(...add.flatMap(([u, n]) => [0, 1].map(t => btn(`${t ? '🔴' : '🔵'} ${n}`, () => tbPut({ [`T/${u}`]: t, [`nm/${u}`]: n, [`o${t}`]: [...(G['o' + t] || []), u] }), t ? '#F7D0CB' : '#CFE3F7')))); }
       return; }
     const C2 = tbCands(); for (const [u] of C2) if (tbDraft.T[u] == null) tbDraft.T[u] = Object.values(tbDraft.T).filter(v => v === 0).length <= Object.values(tbDraft.T).filter(v => v === 1).length ? 0 : 1;
-    for (const t of [0, 1]) { const m = C2.filter(([u]) => tbDraft.T[u] === t); box.append(el2('p', '', `${TB_TEAM[t].n} ${m.length}명 (이름을 누르면 팀이 바뀌어요)`)); row(...m.map(([u, n]) => btn(n, () => { tbDraft.T[u] = 1 - t; }, t ? '#F7D0CB' : '#CFE3F7'))); }
+    for (const t of [0, 1, 2]) { const m = C2.filter(([u]) => tbDraft.T[u] === t); box.append(el2('p', '', t === 2 ? `🚫 안 하는 친구 ${m.length}명 (경기에 안 들어가요 · 누르면 🔵 팀으로)` : `${TB_TEAM[t].n} ${m.length}명 (이름을 누르면 ${t ? '🚫 빠짐' : '🔴 팀'}으로 바뀌어요)`)); if (m.length) row(...m.map(([u, n]) => btn(n, () => { tbDraft.T[u] = (t + 1) % 3; }, ['#CFE3F7', '#F7D0CB', '#E4E4E4'][t]))); } /* 🚫 1108z79 이름을 누르면 파랑 → 빨강 → 빠짐 */
     if (!C2.length) box.append(el2('p', 'hint', '지금 접속한 학생이 없어요.'));
     row(btn('🎲 다시 나누기 (체육력 고르게)', () => tbSplit()), ...[2, 3, 4].map(n => btn(`${n}회${tbDraft.n === n ? ' ✔' : ''}`, () => { tbDraft.n = n; }, tbDraft.n === n ? '#FFD23C' : '#eee')), btn(`땅볼 1루 아웃 ${tbDraft.g1 ? '켬 ✔' : '끔'}`, () => { tbDraft.g1 = tbDraft.g1 ? 0 : 1; }, '#eee'), btn(`🧑‍🏫 선생님도 참가 ${tbDraft.me ? '✔' : ''}`, () => { tbDraft.me = tbDraft.me ? 0 : 1; if (!tbDraft.me && tbDraft.T) delete tbDraft.T[backend.uid]; }, tbDraft.me ? '#FFD23C' : '#eee'));
-    row(btn('▶ 경기 시작 (모두 구장으로)', async () => { const T = {}, nm = {}, o = [[], []]; for (const [u, n] of C2) { const t = tbDraft.T[u] | 0; T[u] = t; nm[u] = n; o[t].push(u); } if (!o[0].length || !o[1].length) { toast('두 팀 모두 한 명 이상 있어야 해요', 'warn'); return; }
+    row(btn('▶ 경기 시작 (모두 구장으로)', async () => { const T = {}, nm = {}, o = [[], []]; for (const [u, n] of C2) { if (tbDraft.T[u] === 2) continue; const t = tbDraft.T[u] | 0; T[u] = t; nm[u] = n; o[t].push(u); } if (!o[0].length || !o[1].length) { toast('두 팀 모두 한 명 이상 있어야 해요', 'warn'); return; }
       o.forEach(a => a.sort(() => Math.random() - 0.5)); const now = backend.now(); const r = await backend.adminUpdate({ tb: { on: true, id: now, n: tbDraft.n, g1: tbDraft.g1, T, nm, o0: o[0], o1: o[1], inn: 0, hf: 0, bi: 0, b0: ['-', '-', '-'], b1: ['-', '-', '-'], s0: 0, s1: 0, ph: 'bat', sq: 1, msg: `⚾ 경기 시작! 1회 초 ${TB_TEAM[0].n} 공격`, mt: now, rk: '', rb: 0, j: backend.uid, at: now }, tbs: null, tbc: null, tbr: null }); /* 🐞 1108z76 지난 경기 주자 기록(tbr)도 지워요 */
       if (!r?.ok) toast('⚠️ 경기를 열지 못했어요 (database.rules.json 게시 필요)', 'warn'); else toast('⚾ 경기를 열었어요! 이 기기가 심판이에요', 'success'); }, '#9BE08A'));
   }; draw(); });
