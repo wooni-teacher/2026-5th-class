@@ -3630,3 +3630,9 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 ## §484 1108z77 자료실 게시판 하나 더 (광장 서쪽)
 - `LIB_SPOTS` [[15,-6,-1,0.4] 동쪽, [-15,-6,1,0.4] 서쪽] → `buildLibBoard`가 `buildLibBoard1`을 두 번 불러요. 머리 위 새 자료 글은 `libW.boards` 둘 다 바꿔요. 같은 `openLib`(자료는 똑같아요).
 - 학생이 한 곳에 몰려 E/톡이 잘 안 되던 문제 완화. 규칙 변경 없음.
+
+## §485 1108z78 🧹 마녀 빗자루 (마법 도서관: 문해력 70점 이상 5장)
+- `RIDE_BROOM` {k 'broom', v 40, mul 1.6, 하늘을 날아요} · RIDE_BY/RIDE_BY_VN · flying 목록 · flyBar · 🚲 탈것 가게 줄(진행 n/5).
+- 모형(rideBuild): 나무 손잡이 · 노란 솔(넓은 쪽이 뒤) · 보라 끈 · 앞쪽 별 장식 · 솔 뒤 반짝이 7개(poseRide에서 흩날림, `userData.s0`로 원래 크기 유지). 직접 만든 모양.
+- 얻기: `broomCount(i, sc)`를 `mhReward` 맨 앞에서 불러 학습지마다 max(first, sc) ≥ 70이면 `bag.mh70[i]` 기록 → 5장이면 `bag.ssOwn.broom`. 학습지 목록을 열 때 모든 학습지 점수를 다시 보므로 이미 푼 학습지도 세요.
+- `rideOpen` 괄호 정리(주인공 조건 || (기존 삼항)). 규칙 변경 없음 (v 40은 1~40 안).
