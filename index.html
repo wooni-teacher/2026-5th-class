@@ -2436,7 +2436,7 @@ function sanitizeState(raw) {
 
 
 const bxNorm = (o) => Object.fromEntries(Object.entries(plainObj(o)).filter(([t, x]) => /^t[0-2]$/.test(t) && x && typeof x.j === 'string' && x.j.length <= 12000).map(([t, x]) => [t, { j: x.j, at: +x.at || 0 }])); /* 🔐🧩 1108z70 */
-function emptyState() { return { dv: {}, rk: {}, ctt: {}, sglv: {}, xmt: {}, xmpok: {}, sw: null, om: {}, qscope: null, chatOff: false, scap: {}, roster: '', emo: {}, raid: null, hm: null, vname: null, sgive: {}, shgive: {}, cmp: {}, mtev: {}, wrap: null, wrapa: {}, ssp: {}, swm: {}, aq: {}, snw: {}, vt: {}, sgb: {}, mrr: {}, potoff: 0, evoff: {}, scr: null, scrp: {}, kkw: {}, ssnc: '', gw: null, gwa: {}, gwc: null, caps: null, capsw: null, tgive: {}, pq: {}, pqo: {}, pqv: {}, eg: null, ega: {}, egc: null, egcnt: {}, mrun: null, mrunp: {}, mrunc: null, praise: {}, talk: null, lvx: {}, pgb: {}, pgq: {}, pgym: {}, pb: { o: {}, m: {} }, stage: null, evc: {}, sdUrl: null, attr: {}, attrq: {}, fest: null, festv: {}, festc: {}, festp: {}, rank: {}, rides: {}, picks: 0, built: {}, crates: {}, garden: {}, decoCount: 0, decos: {}, bell: 0, decor: {}, mission: null, missions: {}, unlocks: {}, vote: { round: '', open: true, proposals: {}, votes: {} }, activity: null, actDone: {}, actHistory: {}, thanks: {}, notice: null, rvote: null, jump: {}, areas: {}, starDone: {}, libDone: {}, gardenDone: {}, artDone: {}, plots: {}, plotOwner: {}, plotExtra: {}, coins: 0, dex: {}, control: {}, quiz: null, hv: { picks: 0, crates: {}, built: {}, kite: {} }, mural: {}, meeting: null, meetVotes: {}, meetLikes: {}, meetLog: {}, meetCfg: {}, ctf: null, econ: {}, fund: null, math: {}, sand: { c: {}, p: {}, ev: null, v: {} }, thx: {}, read: {}, art: {}, gym: {}, hide: null, pots: {}, pest: null, hist: { n: {}, b: {} }, histSrc: null, siege: null, nv: null, esc: {}, stg: null, kpoem: {}, kpw: '', kpoemv: {}, kb: null, kba: {}, evtk: {}, cal: { ev: {} }, cloth: {}, clothv: {}, clothshop: {}, kdet: null, kdetp: {}, kdeta: {}, wc: {}, atlg: {}, atlr: {}, atlx: 0, sgser: null, jmp: {}, lib: {}, pbl: null }; }
+function emptyState() { return { crit: [], dv: {}, rk: {}, ctt: {}, sglv: {}, xmt: {}, xmpok: {}, sw: null, om: {}, qscope: null, chatOff: false, scap: {}, roster: '', emo: {}, raid: null, hm: null, vname: null, sgive: {}, shgive: {}, cmp: {}, mtev: {}, wrap: null, wrapa: {}, ssp: {}, swm: {}, aq: {}, snw: {}, vt: {}, sgb: {}, mrr: {}, potoff: 0, evoff: {}, scr: null, scrp: {}, kkw: {}, ssnc: '', gw: null, gwa: {}, gwc: null, caps: null, capsw: null, tgive: {}, pq: {}, pqo: {}, pqv: {}, eg: null, ega: {}, egc: null, egcnt: {}, mrun: null, mrunp: {}, mrunc: null, praise: {}, talk: null, lvx: {}, pgb: {}, pgq: {}, pgym: {}, pb: { o: {}, m: {} }, stage: null, evc: {}, sdUrl: null, attr: {}, attrq: {}, fest: null, festv: {}, festc: {}, festp: {}, rank: {}, rides: {}, picks: 0, built: {}, crates: {}, garden: {}, decoCount: 0, decos: {}, bell: 0, decor: {}, mission: null, missions: {}, unlocks: {}, vote: { round: '', open: true, proposals: {}, votes: {} }, activity: null, actDone: {}, actHistory: {}, thanks: {}, notice: null, rvote: null, jump: {}, areas: {}, starDone: {}, libDone: {}, gardenDone: {}, artDone: {}, plots: {}, plotOwner: {}, plotExtra: {}, coins: 0, dex: {}, control: {}, quiz: null, hv: { picks: 0, crates: {}, built: {}, kite: {} }, mural: {}, meeting: null, meetVotes: {}, meetLikes: {}, meetLog: {}, meetCfg: {}, ctf: null, econ: {}, fund: null, math: {}, sand: { c: {}, p: {}, ev: null, v: {} }, thx: {}, read: {}, art: {}, gym: {}, hide: null, pots: {}, pest: null, hist: { n: {}, b: {} }, histSrc: null, siege: null, nv: null, esc: {}, stg: null, kpoem: {}, kpw: '', kpoemv: {}, kb: null, kba: {}, evtk: {}, cal: { ev: {} }, cloth: {}, clothv: {}, clothshop: {}, kdet: null, kdetp: {}, kdeta: {}, wc: {}, atlg: {}, atlr: {}, atlx: 0, sgser: null, jmp: {}, lib: {}, pbl: null }; }
 function toObj(v) {
   if (!v) return {};
   if (Array.isArray(v)) { const o = {}; v.forEach((x, i) => { if (x != null) o[i] = x; }); return o; }
@@ -2548,6 +2548,7 @@ function normalize(v) {
     mrunc: v.mrunc && typeof v.mrunc === 'object' ? { n: v.mrunc.n | 0, uid: String(v.mrunc.uid || ''), name: String(v.mrunc.name || '').slice(0, 12), w: v.mrunc.w | 0, s: v.mrunc.s | 0 } : null,
     mtev: (() => { const m = plainObj(v.mtev), c = plainObj(m.camp); return { camp: Number.isFinite(+c.s) && Number.isFinite(+c.e) && c.s && c.e ? { s: +c.s, e: +c.e, k: c.k === 'dawn' ? 'dawn' : 'dusk' } : null, sled: m.sled === 1 ? 1 : 0 }; })(), // ⛰️ 1028d 뒷산 캠핑·썰매
     shgive: Object.fromEntries(Object.entries(plainObj(v.shgive)).filter(([u, x]) => u.length >= 1 && u.length <= 64 && x && isInt(x.n, 0, 10000000)).map(([u, x]) => [u, { n: x.n, m: typeof x.m === 'string' ? x.m.slice(0, 30) : '' }])), // 🐚 1028b 선생님이 준 조개 (합계)
+    crit: (Array.isArray(v.crit) ? v.crit : Object.entries(plainObj(v.crit)).sort((a, b) => (+a[0] || 0) - (+b[0] || 0)).map(([, x]) => x)).filter(x => x && typeof x.t === 'string' && x.t.trim()).slice(0, 40).map(x => ({ t: String(x.t).slice(0, 40), k: ['eng', 'math', 'soc', 'read', 'pe'].includes(x.k) ? x.k : '', n: Math.max(0, Math.min(200, x.n | 0)), s: Math.max(0, Math.min(1000, x.s | 0)), h: x.h ? 1 : 0 })), /* 📏 1108z80 선생님 점수 기준표 */
     sgive: Object.fromEntries(Object.entries(plainObj(v.sgive)).filter(([u, x]) => u.length >= 1 && u.length <= 64 && x && typeof x === 'object').map(([u, x]) => [u, Object.fromEntries(['eng', 'math', 'soc', 'read', 'pe', 'pet'].filter(k => isInt(x[k], 0, 1e13)).map(k => [k, x[k]]).concat(isInt(x.per, 0, 31) ? [['per', x.per]] : []))])),
     praise: Object.fromEntries(Object.entries(plainObj(v.praise)).filter(([u, x]) => u.length >= 1 && u.length <= 64 && !/[.#$\[\]/]/.test(u) && x && isInt(x.d, 0, 1e6) && isInt(x.n, 0, 99)).map(([u, x]) => [u, { d: x.d, n: x.n }])),
     talk: v.talk && isInt(v.talk.d ?? 0, 0, 1e6) ? { d: v.talk.d | 0, n: Math.min(999, v.talk.n | 0), ...(isInt(v.talk.g, 0, 200) ? { g: v.talk.g } : {}), ...(isInt(v.talk.p, 0, 50) ? { p: v.talk.p } : {}), ...(isInt(v.talk.r, 0, 100) ? { r: v.talk.r } : {}) } : null,
@@ -20709,6 +20710,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z80', d: '12월 16일', items: ['📏 선생님 점수 기준표! 「무엇을 하면 능력치·🐚 얼마」를 선생님이 정해 두고 그대로 줘요', '❓ 능력치 얻는 방법에 📏 선생님 기준표와 ⚾ 티볼 체육력도 보여요'] },
   { id: '1108z79', d: '12월 16일', items: ['⚾ 티볼 팀 조끼! 파랑 팀·빨강 팀이 몸통 조끼와 머리띠 색으로 확실히 구분돼요', '🪑 공격 팀은 타자·주자가 아니면 우리 팀 더그아웃 벤치에 앉아 기다려요', '🚲 경기에 나가는 친구는 탈것에서 내려요', '🧑‍🏫 선생님: 팀 나누기에서 이름을 누르면 파랑 → 빨강 → 🚫 빠짐 (안 하는 친구는 경기에 안 들어가요)'] },
   { id: '1108z78', d: '12월 16일', items: ['🧹 새 탈것 「마녀 빗자루」! 반짝이 가루를 날리며 하늘을 날아요', '📚 마법 도서관: 국어 공부방 「쑥쑥 문해력」 학습지에서 70점 이상을 5장 받으면 빗자루를 받아요 (이미 푼 학습지도 세요!) · 🚲 탈것 가게에서 진행 상황을 볼 수 있어요'] },
   { id: '1108z77', d: '12월 15일', items: ['📚 우리 반 자료실 게시판이 광장 서쪽에도 하나 더 생겼어요! 사람이 많으면 반대쪽 게시판을 이용해요 (자료는 똑같아요)'] },
@@ -25723,7 +25725,7 @@ function openStats() {
 }
 // ❓ 능력치 점수 얻는 방법 (학생 안내 · 1017c)
 const STAT_GUIDE = { /* 📊 1108v 최신으로 정리 */
-  pe: [['📹 체육 마당 동작 인식 운동', '팔 벌려 뛰기 1개 +1 · 스쿼트 1개 +1.5 · 무릎 올리기 1개 +0.5 (하루 60까지)'], ['🤝 스포츠맨십 카드', '처음에 맞히면 +3 (하루 3장)'], ['🏸 배드민턴 이기기', '친구에게 이기면 +8 · 🤖 컴퓨터에게 이기면 +3 (하루 24까지)'], ['🧑‍🏫 체육 시간 태도 평가', '⚖️ 규칙 · 😌 화내지 않기 · 🤝 존중 · 🔥 끝까지 · 👏 응원 — 하나에 +10 (선생님)']],
+  pe: [['📹 체육 마당 동작 인식 운동', '팔 벌려 뛰기 1개 +1 · 스쿼트 1개 +1.5 · 무릎 올리기 1개 +0.5 (하루 60까지)'], ['🤝 스포츠맨십 카드', '처음에 맞히면 +3 (하루 3장)'], ['🏸 배드민턴 이기기', '친구에게 이기면 +8 · 🤖 컴퓨터에게 이기면 +3 (하루 24까지)'], ['🧑‍🏫 체육 시간 태도 평가', '⚖️ 규칙 · 😌 화내지 않기 · 🤝 존중 · 🔥 끝까지 · 👏 응원 — 하나에 +10 (선생님)'], ['⚾ 티볼', '연습 안타 +1 · 20m 넘게 +2 · 홈런 +3 · 수비 연습 아웃 +2 · 반 경기 안타 +3 · 홈런 +5 · 잡아낸 아웃 +3 · 한 판 끝 +5 (하루 50까지)']],
   eng: [['🗽 영어 마을 구역 놀이 · 🏋️ 영어 훈련소', '고르기 정답 +1 · 쓰기 정답 +2 · 한 판 통과 +3 (쓰기 1개마다 +1 더)'], ['🧭 영어 미로', '칸 도착 +2 × 단계 · 통과 +3 × 단계'], ['🎤 말하기 부스 · 🎧 듣기·쓰기 부스', '한 번 +2 · +3 (하루 15번)'], ['🎭 짝 대화 연습', '대본을 끝까지 하면 +5'], ['🍿 놀이동산 영어 매점', '영어로 주문 +2 (하루 6번) · 점원 판매 +1 (하루 10번)'], ['🏴‍☠️ 영어 보물찾기 · 🏊 수영 섬 퀴즈', '쪽지 +3 · 정답 +2'], ['🔔 영어 골든벨 · 🔨 천막 두더지', '맞힌 만큼 (선생님이 열어요) · 잡은 단어 수의 절반']],
   soc: [['🏯 역사의 길 시대 퀴즈', '처음 보는 문제 한 번에 정답 +4 · 다시 맞히면 +2'], ['🏛️ 역사 박물관 연표 맞추기', '쉬움 +5 · 보통 +8 · 어려움 +12 (한 번에 맞히면 +3 더)'], ['🏯 안시성 실제 역사 퀴즈', '맞힌 문제 × 3'], ['📜 과거시험', '맞힌 문제 × 3 (선생님이 열어요)']],
   math: [['⛏️ 단원 광산 (5단계) · 🚴 광산 레일바이크', '한 문제 · 광맥 한 곳 +2 ~ +8'], ['📘 단원 학당 · 🧮 혼합 계산 공방 · 🪞 대칭 거울 공방', '+1 · +4 · +3'], ['🦋 데칼코마니 · 🔍 대응 짝 찾기', '+4(한 번에) · +2'], ['⚖️ 저울 5문제 보물 (하루 1번)', '+10'], ['🏃 수학 달리기 · 🛒 수레 경주 · 💣 계산 대포', '맞힌 만큼 (달리기는 선생님이 열어요 · 최대 30)'], ['🔨 천막 두더지 (곱셈) · 🛠️ 메이커 문제 블록', '잡은 문제 수만큼 · +1']],
@@ -25739,6 +25741,7 @@ function openStatGuide() {
       for (const [w, pts] of STAT_GUIDE[k] || []) { const r = el2('p', 'hint', ''); r.append(el2('b', '', w), ` — ${pts}`); row.append(r); }
       box.append(row);
     }
+    { const CL = (S.crit || []).filter(c => !c.h); if (CL.length) { const row = el2('div', 'stat-row'); row.append(el2('div', 'stat-head', null)); row.lastChild.append(el2('b', '', '📏 선생님 점수 기준표'), el2('span', 'stat-lv', '선생님이 확인하고 줘요')); for (const c of CL) { const r = el2('p', 'hint', ''); r.append(el2('b', '', c.t), ` — ${critTxt(c)}`); row.append(r); } box.append(row); } } /* 📏 1108z80 */
     box.append(el2('p', 'hint', '📚 공부 보너스 행사가 열리면 점수가 2배! (하루 상한 안에서)'));
     const b = el2('button', 'btn', '← 내 능력치로'); b.onclick = openStats; box.append(el2('div', 'row-center', null)); box.lastChild.append(b);
   });
@@ -28840,7 +28843,7 @@ async function praiseGive(u, nm, dir = 1) {
   playSfx(dir > 0 ? 'coin' : 'pick'); toast(dir > 0 ? `🙋 ${nm} 발표 칭찬! (오늘 ${n}번 · 반 ${tn}/${C.g})` : `↩️ ${nm} 칭찬 하나를 취소했어요`, dir > 0 ? 'success' : 'info');
   setTimeout(() => { if ($('lpTitle').textContent === '🙋 발표 칭찬') refillLife(); }, 300);
 }
-const stg = { tab: 'talk', k: 'math', n: 10, sel: new Set() };
+const stg = { tab: 'talk', k: 'math', n: 10, sel: new Set(), ci: -1, cSel: new Set(), cEd: false };
 // 🏷️ 1026b 선생님이 주는 칭호: state/tgive/{명단 이름 또는 기기}/{칭호 키} = 이번 주 번호(그 주만) 또는 -1(계속)
 const TT_DEF = { cdr: ['🏛️생물박사', ''], cbg: ['🫙곤충수집가', ''], caq: ['🐠어항수집가', ''], sum: ['👑종합1등', 'sum'], tri: ['🌟삼관왕', 'tri'], mr: ['⛏️금광왕', 'mr'], eg: ['🔔골든벨', 'eg'], egl: ['🔔최후의1인', 'egl'], gw: ['🎓장원', 'gw'], egm: ['🏅골든벨마스터', 'egm'], qmst: ['🔎질문탐정', ''] }; /* 🛒 1108z58 질문 장터 선생님 별 */
 const TT_EXTRA = () => ({ kkw: ['🎭꿈끼왕', ''], kkf: ['🎭꿈끼출연', ''], hiro: ['🦎히로친구', ''], ...Object.fromEntries(Object.entries(SSN_TITLE).map(([k, [t]]) => [k, [t, '']])) }); // 🏷️ 1101m 선생님이 직접 줄 수 있게
@@ -28914,6 +28917,49 @@ function fillPeGive(box) {
     const names = list.filter(([u]) => stg.sel.has(u)).map(([, nm]) => nm); playSfx('coin'); toast(`🏃 ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` 외 ${names.length - 4}명` : ''}에게 체육력 +${pts}!`, 'success'); stg.sel.clear(); setTimeout(refillLife, 300); };
   r3.append(all, none, go); box.append(grid, r3);
 }
+/* ---------- 📏 1108z80 선생님 점수 기준표: 선생님이 「무엇을 하면 능력치·🐚 얼마」를 적어 두고(state/crit), 기준을 눌러 학생에게 그대로 줘요
+   한 줄 = { t 기준 (예: 수학 익힘책 한 단원 다 풀기), k 능력치 (eng·math·soc·read·pe 또는 '' 없음), n 능력치 점수 0~200, s 🐚 0~1000, h 1이면 학생 안내에서 숨김 } · 최대 40줄
+   주기는 기존 ⭐ 능력치 주기(sgive)·🐚 조개 주기(shgive)에 더해요 → 학생이 접속하면 받아요 · 🐚에는 "📏 기준" 한마디가 같이 가요 ---------- */
+const CRIT_EX = [{ t: '수학 익힘책 한 단원 다 풀기', k: 'math', n: 10, s: 20 }, { t: '일기·글쓰기 숙제 성실하게', k: 'read', n: 10, s: 20 }, { t: '체육 시간 모범 (규칙·협동)', k: 'pe', n: 10, s: 10 }, { t: '영어 단어 시험 만점', k: 'eng', n: 20, s: 30 }, { t: '1인 1역 일주일 완수', k: '', n: 0, s: 30 }, { t: '친구를 먼저 도와줬어요', k: '', n: 0, s: 20 }];
+const critTxt = (c) => `${c.k && c.n ? `${STATS[c.k].icon} ${STATS[c.k].name} +${c.n}` : ''}${c.k && c.n && c.s ? ' · ' : ''}${c.s ? `🐚 ${c.s}` : ''}` || '보상 없음';
+function critSave(L, msg) { return adminDo({ crit: L.length ? L.map(c => ({ t: c.t, k: c.k || '', n: c.n | 0, s: c.s | 0, ...(c.h ? { h: 1 } : {}) })) : null }, msg).then(() => setTimeout(refillLife, 300)); }
+function fillCritGive(box) {
+  const L = S.crit || [];
+  const top = el2('div', 'row-center wrap'), ed = el2('button', 'btn', stg.cEd ? '✅ 고치기 끝' : '✏️ 기준표 고치기'); ed.style.background = stg.cEd ? '#CDEFC2' : '#fff'; ed.onclick = () => { stg.cEd = !stg.cEd; refillLife(); }; top.append(ed); box.append(top);
+  if (stg.cEd) { /* ✏️ 고치기: 줄마다 기준 글 · 능력치 · 점수 · 🐚 · 학생에게 보이기 · 위로 · 지우기 */
+    box.append(el2('p', 'hint', '기준 글을 적고 능력치·점수·🐚를 골라요. 바꾸면 바로 저장돼요. 👁️ 를 끄면 학생 「❓ 능력치 얻는 방법」 안내에 안 보여요 (주기는 돼요).'));
+    const sel = (opts, v, on) => { const x = document.createElement('select'); x.className = 'tinput'; x.style.cssText = 'width:auto;font-size:15px;padding:4px'; for (const [a, b] of opts) { const o = document.createElement('option'); o.value = a; o.textContent = b; x.append(o); } x.value = String(v); x.onchange = () => on(x.value); return x; };
+    L.forEach((c, i) => { const row = el2('div', 'lp-card'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;margin:5px 0;text-align:left';
+      const t = document.createElement('input'); t.className = 'tinput'; t.maxLength = 40; t.value = c.t; t.style.cssText = 'flex:1 1 220px;font-size:16px'; t.onchange = () => { const v = t.value.trim(); if (!v) return; const N = L.map(x => ({ ...x })); N[i].t = v; critSave(N, '📏 기준을 고쳤어요'); };
+      const upd = (key, v) => { const N = L.map(x => ({ ...x })); N[i][key] = v; critSave(N, '📏 기준을 고쳤어요'); };
+      row.append(t, sel([['', '능력치 없음'], ...['math', 'read', 'eng', 'soc', 'pe'].map(k => [k, `${STATS[k].icon} ${STATS[k].name}`])], c.k, v => upd('k', v)), sel([0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 50, 100].map(n => [n, `+${n}`]), c.n, v => upd('n', +v)), sel([0, 5, 10, 20, 30, 50, 100, 200].map(n => [n, `🐚 ${n}`]), c.s, v => upd('s', +v)));
+      const eye = el2('button', 'btn', c.h ? '🙈' : '👁️'); eye.title = '학생 안내에 보이기'; eye.style.cssText = 'font-size:14px;padding:5px 8px;background:#fff'; eye.onclick = () => upd('h', c.h ? 0 : 1);
+      const up = el2('button', 'btn', '⬆️'); up.style.cssText = 'font-size:14px;padding:5px 8px;background:#fff'; up.disabled = !i; up.onclick = () => { const N = L.map(x => ({ ...x })); [N[i - 1], N[i]] = [N[i], N[i - 1]]; critSave(N, '📏 순서를 바꿨어요'); };
+      const del = el2('button', 'btn', '🗑️'); del.style.cssText = 'font-size:14px;padding:5px 8px;background:#FFE0E0'; del.onclick = () => { if (!confirm(`「${c.t}」 기준을 지울까요?`)) return; critSave(L.filter((_, j) => j !== i), '🗑️ 기준을 지웠어요'); stg.ci = -1; };
+      row.append(eye, up, del); box.append(row); });
+    const r2 = el2('div', 'row-center wrap'), add = el2('button', 'btn', '➕ 기준 한 줄 더하기'); add.style.background = '#FFD23C'; add.disabled = L.length >= 40; add.onclick = () => critSave([...L, { t: '새 기준 (눌러서 고쳐요)', k: 'math', n: 10, s: 0 }], '➕ 기준을 더했어요');
+    r2.append(add); if (!L.length) { const ex = el2('button', 'btn', '💡 예시 6개 넣기'); ex.style.background = '#fff'; ex.onclick = () => critSave(CRIT_EX, '💡 예시 기준을 넣었어요 · 우리 반에 맞게 고쳐요'); r2.append(ex); } box.append(r2); return; }
+  if (!L.length) { box.append(el2('p', 'vempty', '아직 기준표가 없어요. ✏️ 기준표 고치기 → ➕ 로 「무엇을 하면 능력치·🐚 얼마」를 적어 두면, 여기서 눌러 바로 줄 수 있어요.')); return; }
+  box.append(el2('p', 'hint', '① 기준을 누르고 ② 받을 학생을 고른 뒤 ③ 주기를 눌러요. 학생이 접속해 있지 않아도 다음에 들어오면 받아요.'));
+  const g1 = el2('div', ''); L.forEach((c, i) => { const on = stg.ci === i, b = el2('button', 'btn', ''); b.style.cssText = `display:flex;justify-content:space-between;gap:10px;width:100%;margin:4px 0;font-size:16px;padding:9px 12px;text-align:left;background:${on ? '#FFE066' : '#fff'}`; b.setAttribute('aria-pressed', String(on));
+    b.append(el2('span', '', `${on ? '👉 ' : ''}${c.t}${c.h ? ' 🙈' : ''}`), el2('b', '', critTxt(c))); b.onclick = () => { stg.ci = on ? -1 : i; refillLife(); }; g1.append(b); }); box.append(g1);
+  const C = L[stg.ci]; if (!C) return;
+  box.append(el2('h3', 'lp-sec', `받을 학생 (${stg.cSel.size}명 골랐어요)`));
+  const list = praiseStudents(), grid = el2('div', 'row-center wrap');
+  for (const [u, nm] of list) { const on = stg.cSel.has(u), b = el2('button', 'btn', `${on ? '✅' : '⬜'} ${nm}`); b.style.cssText = `font-size:16px;padding:7px 10px;background:${on ? '#CDEFC2' : '#fff'}`; b.setAttribute('aria-pressed', String(on)); b.onclick = () => { on ? stg.cSel.delete(u) : stg.cSel.add(u); refillLife(); }; grid.append(b); }
+  if (!list.length) box.append(el2('p', 'vempty', '학생이 아직 없어요. 🙋 발표 칭찬 탭 아래 📝 명단을 먼저 저장해요.'));
+  const r3 = el2('div', 'row-center wrap'), all = el2('button', 'btn', '모두 고르기'), none = el2('button', 'btn', '모두 풀기'), go = el2('button', 'btn', `📏 「${C.t}」 ${critTxt(C)} 주기`);
+  all.style.background = none.style.background = '#fff'; all.onclick = () => { list.forEach(([u]) => stg.cSel.add(u)); refillLife(); }; none.onclick = () => { stg.cSel.clear(); refillLife(); };
+  go.style.background = '#FFD23C'; go.disabled = !stg.cSel.size || !((C.k && C.n) || C.s);
+  go.onclick = async () => { const upd = {}, prev = {}; for (const u of stg.cSel) {
+      if (C.k && C.n) { const cur = S.sgive?.[u]?.[C.k] | 0; prev[`sgive/${u}/${C.k}`] = cur; upd[`sgive/${u}/${C.k}`] = Math.min(1000000, cur + C.n); }
+      if (C.s) { const cur = S.shgive?.[u]; prev[`shgive/${u}`] = cur ? { n: cur.n, m: cur.m || '' } : null; upd[`shgive/${u}`] = { n: Math.min(10000000, (cur?.n | 0) + C.s), m: `📏 ${C.t}`.slice(0, 30) }; } }
+    const r = await backend.adminUpdate(upd); if (!r.ok) { toast('⚠️ 저장하지 못했어요. database.rules.json을 다시 게시해 주세요', 'warn'); return; }
+    const names = list.filter(([u]) => stg.cSel.has(u)).map(([, nm]) => nm); stg.cLast = { prev, txt: `「${C.t}」 → ${names.length}명` }; playSfx('coin');
+    toast(`📏 ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` 외 ${names.length - 4}명` : ''}에게 「${C.t}」 ${critTxt(C)}!`, 'success'); stg.cSel.clear(); setTimeout(refillLife, 300); };
+  r3.append(all, none, go); box.append(grid, r3);
+  if (stg.cLast) { const u = el2('button', 'btn', `↩️ 방금 준 것 되돌리기 (${stg.cLast.txt})`); u.style.cssText = 'font-size:14px;background:#fff;margin-top:6px'; u.onclick = async () => { const r = await backend.adminUpdate(stg.cLast.prev); if (!r.ok) { toast('⚠️ 되돌리지 못했어요', 'warn'); return; } stg.cLast = null; toast('↩️ 되돌렸어요 (이미 받은 학생은 그만큼 빠져요)', 'info'); setTimeout(refillLife, 300); }; const rr = el2('div', 'row-center'); rr.append(u); box.append(rr); }
+}
 function fillStatGive(box) { // ⭐ 능력치 주기 (state/sgive/{이름·기기}/{능력치} = 지금까지 준 합계)
   box.append(el2('p', 'hint', '능력치와 점수를 고르고, 줄 학생을 눌러 고른 다음 ⭐ 주기를 눌러요. 하루 상한과 상관없이 그대로 오르고 주간 랭킹에도 들어가요. 학생이 접속해 있지 않아도 다음에 들어오면 받아요.'));
   const r1 = el2('div', 'row-center wrap');
@@ -28935,7 +28981,8 @@ function fillStatGive(box) { // ⭐ 능력치 주기 (state/sgive/{이름·기�
 function openPraise() {
   if (!isTeacher) return;
   openLife('🙋 발표 칭찬', (box) => {
-    box.textContent = ''; { const tb = el2('div', 'row-center wrap'); for (const [k, n] of [['talk', '🙋 발표 칭찬'], ['pe', '🏃 체육력 평가'], ['stat', '⭐ 능력치 주기'], ['shell', '🐚 조개 주기'], ['ttl', '🏷️ 칭호 주기']]) { const b = el2('button', 'btn', n); b.style.background = stg.tab === k ? '#FFE066' : '#fff'; b.setAttribute('aria-pressed', String(stg.tab === k)); b.onclick = () => { stg.tab = k; refillLife(); }; tb.append(b); } box.append(tb); }
+    box.textContent = ''; { const tb = el2('div', 'row-center wrap'); for (const [k, n] of [['talk', '🙋 발표 칭찬'], ['crit', '📏 기준표'], ['pe', '🏃 체육력 평가'], ['stat', '⭐ 능력치 주기'], ['shell', '🐚 조개 주기'], ['ttl', '🏷️ 칭호 주기']]) { const b = el2('button', 'btn', n); b.style.background = stg.tab === k ? '#FFE066' : '#fff'; b.setAttribute('aria-pressed', String(stg.tab === k)); b.onclick = () => { stg.tab = k; refillLife(); }; tb.append(b); } box.append(tb); }
+    if (stg.tab === 'crit') { fillCritGive(box); return; } /* 📏 1108z80 */
     if (stg.tab === 'stat') { fillStatGive(box); return; }
     if (stg.tab === 'pe') { fillPeGive(box); return; } /* 🏃 1108n */
     if (stg.tab === 'ttl') { fillTitleGive(box); return; }
