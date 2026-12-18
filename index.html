@@ -12480,7 +12480,7 @@ function buildDeptIn() {
   deptCounter(g2, x0 + 7, y2, z1 - 2.2, Math.PI, '⚔️', '무기 스킨 가게', '공방전 직업별 무기 스킨', 0x7FA8E8, () => openSkinShop());
   deptCounter(g2, x0 + 14, y2, z1 - 2.2, Math.PI, '🎣', '낚싯대 스킨', '평소에 어깨에 메는 낚싯대', 0x4AD0C8, () => openDeptWear('z'));
   deptCounter(g2, x0 + 7, y2, z0 + 2.2, 0, '🚲', '탈것 꾸미기', '탈것 색 · 장식', 0x5FBE5A, () => openRides());
-  { WSK_R.forEach((role, i) => WSK[role].forEach((sk, j) => { if (!j) return; try { const px = x1 - 20 + i * 4.2; const stand = new THREE.Group(); stand.position.set(px, y2, z0 + 3 + (j - 1) * 2.4); g2.add(stand); box(stand, 1.2, 1.0, 1.2, 0x2E3E5A, 0, 0.5, 0, o); const fake = { armR: new THREE.Group() }; fake.armR.position.set(0, 2.3, 0); fake.armR.rotation.x = role === 'arch' ? 0 : 1.35; stand.add(fake.armR); sgHeldItem(fake, role, 1, sk); signPlane(stand, [`${sk.icon} ${sk.n}`], 1.6, 0.35, 0, 1.15, 0.62, { font: 30, pad: 2, fg: '#FFFFFF', bg: '#2E3E5A' }).rotation.y = 0; } catch (e) { console.warn('wsk stand', e); } })); }
+  { WSK_R.forEach((role, i) => WSK[role].forEach((sk, j) => { if (!j) return; try { const px = x1 - 21 + i * 4.0; const stand = new THREE.Group(); stand.position.set(px, y2, z0 + 4); g2.add(stand); box(stand, 1.2, 1.0, 1.2, 0x2E3E5A, 0, 0.5, 0, o); const fake = { armR: new THREE.Group() }; fake.armR.position.set(0, 2.3, 0); fake.armR.rotation.x = role === 'arch' ? 0 : 1.35; stand.add(fake.armR); sgHeldItem(fake, role === 'king' ? 'sol' : role, 1, sk); signPlane(stand, [`${sk.icon} ${sk.n}`], 1.6, 0.35, 0, 1.15, 0.62, { font: 30, pad: 2, fg: '#FFFFFF', bg: '#2E3E5A' }).rotation.y = 0; } catch (e) { console.warn('wsk stand', e); } })); }
   /* 4층: 🎨 디자이너 마켓 */
   const g3 = dptW.fl[3], y3 = fh * 3;
   deptCounter(g3, x0 + 7, y3, z1 - 2.2, Math.PI, '🛒', '친구 옷 사기', '친구가 정한 값으로 사요', 0x9FD86A, () => openCmkBuy());
@@ -12540,31 +12540,52 @@ function openWearColor() { openLife('🎨 옷 색 바꾸기', (box) => { box.tex
 /* ---------- ⚔️ 3층 스킨 가게: 역사 공방전 직업별 무기 스킨 (장군 언월도 · 보병·왕 검 · 궁병 활 · 대장장이 망치)
    bag.wsk {gen, sol, arch, smith} 고른 스킨 · bag.wcar 평소에 들고 다닐 무기(직업) · 접속 정보 ws = 들고 다니기(0~4)×10000 + 장군×1000 + 보병×100 + 궁병×10 + 대장장이
    전쟁 중에는 내 직업 무기에 스킨이 입혀지고(💪 나무·철·강철·황금 단계 반짝임은 그대로), 평소에는 오른손 소품이 없을 때 들고 다녀요 ---------- */
-const WSK_R = ['gen', 'sol', 'arch', 'smith'], WSK_RN = { gen: '🎖️ 장군 언월도', sol: '⚔️ 보병·👑 왕 검', arch: '🏹 궁병 활', smith: '⚒️ 대장장이 망치' };
+const WSK_R = ['gen', 'sol', 'king', 'arch', 'smith'], WSK_RN = { gen: '🎖️ 장군', sol: '⚔️ 보병', king: '👑 왕', arch: '🏹 궁병', smith: '⚒️ 대장장이' }; /* ⚔️ 1108z86 직업마다 스킨 하나 (선생님 시안) · 왕은 보병과 따로 */
 const WSK = {
-  gen: [{ n: '기본', icon: '🎖️', price: 0 }, { n: '청룡 언월도', icon: '🐉', price: 700, bl: 0x5FD08A, hd: 0x1E5A3A, gd: 0xE8C547, e: 0.35 }, { n: '불꽃 언월도', icon: '🔥', price: 800, bl: 0xFF7A2A, hd: 0x5A1E12, gd: 0xFFD23C, e: 0.6 }, { n: '얼음 언월도', icon: '❄️', price: 800, bl: 0x9FE6FF, hd: 0x3E6A8A, gd: 0xFFFFFF, e: 0.5 }],
-  sol: [{ n: '기본', icon: '⚔️', price: 0 }, { n: '달빛 검', icon: '🌙', price: 600, bl: 0xC8B8FF, hd: 0x2E2A5A, gd: 0xE8E0FF, e: 0.45 }, { n: '불꽃 검', icon: '🔥', price: 700, bl: 0xFF7A2A, hd: 0x5A1E12, gd: 0xFFD23C, e: 0.6 }, { n: '번개 검', icon: '⚡', price: 700, bl: 0xFFF07A, hd: 0x2B2B36, gd: 0x5FC0F0, e: 0.6 }],
-  arch: [{ n: '기본', icon: '🏹', price: 0 }, { n: '무지개 활', icon: '🌈', price: 700, bw: 0xFF6BB0, st: 0xFFFFFF, e: 0.4 }, { n: '불꽃 활', icon: '🔥', price: 700, bw: 0xFF7A2A, st: 0xFFE066, e: 0.55 }, { n: '얼음 활', icon: '❄️', price: 700, bw: 0x9FE6FF, st: 0xFFFFFF, e: 0.5 }],
-  smith: [{ n: '기본', icon: '⚒️', price: 0 }, { n: '번개 망치', icon: '⚡', price: 600, hc: 0xFFE066, hd: 0x2B2B36, e: 0.55 }, { n: '용암 망치', icon: '🌋', price: 700, hc: 0xE2442A, hd: 0x3A2218, e: 0.6 }, { n: '얼음 망치', icon: '❄️', price: 700, hc: 0x9FE6FF, hd: 0x3E6A8A, e: 0.5 }],
+  gen: [{ n: '기본 언월도', icon: '🎖️', price: 0 }, { n: '비취 창', icon: '🔱', price: 800, mk: 'jade' }],
+  sol: [{ n: '기본 검', icon: '⚔️', price: 0 }, { n: '푸른 보석 검', icon: '💎', price: 600, mk: 'gem' }],
+  king: [{ n: '기본 검', icon: '👑', price: 0 }, { n: '황금 왕의 검', icon: '👑', price: 1000, mk: 'royal' }],
+  arch: [{ n: '기본 활', icon: '🏹', price: 0 }, { n: '청록 황금 활', icon: '🏹', price: 700, mk: 'teal' }],
+  smith: [{ n: '기본 망치', icon: '⚒️', price: 0 }, { n: '용암 망치', icon: '🌋', price: 700, mk: 'lava' }],
 };
-const wskOfCode = (ws, role) => { if (!Number.isInteger(ws) || ws < 0) return 0; const r = role === 'king' ? 'sol' : role, i = WSK_R.indexOf(r); return i < 0 ? 0 : Math.floor(ws / 10 ** (3 - i)) % 10; };
-const myWsCode = () => { bag.wsk ||= {}; const car = WSK_R.indexOf(bag.wcar) + 1; return car * 10000 + WSK_R.reduce((v, r, i) => v + Math.min(9, bag.wsk[r] | 0) * 10 ** (3 - i), 0); };
-const wskOf = (uid, role) => { const r = role === 'king' ? 'sol' : role; if (!WSK[r]) return null; const i = uid && uid === backend?.uid ? (bag.wsk?.[r] | 0) : wskOfCode(remotes.get(uid)?.target?.ws, r); return i ? WSK[r][i] || null : null; };
-const wskOwn = (r, i) => !i || isTeacher || heroMe() || !!bag.own?.['wk:' + r + i];
-function openSkinShop() { openLife('⚔️ 무기 스킨 가게', (box) => { box.textContent = ''; bag.wsk ||= {};
+const WSK_OLD = { gen: [0, 700, 800, 800], sol: [0, 600, 700, 700], arch: [0, 700, 700, 700], smith: [0, 600, 700, 700] }; /* 1108z84 스킨 값 (돌려주기용) */
+function wskMigrate() { if (bag.wkMig || !bag.own) { bag.wkMig = 1; return; } let back = 0; for (const [r, P] of Object.entries(WSK_OLD)) for (let i = 1; i < P.length; i++) if (bag.own['wk:' + r + i]) { back += P[i]; delete bag.own['wk:' + r + i]; } bag.wsk = {}; bag.wkMig = 1; if (back) { bag.shell = (bag.shell || 0) + back; setTimeout(() => toast(`⚔️ 무기 스킨이 새 모양으로 바뀌어 예전에 산 스킨 값 🐚 ${back}을 돌려줬어요 · 3층 스킨 가게에서 새로 골라요`, 'info'), 3000); } saveBag(); }
+const wskOfCode = (ws, role) => { if (!Number.isInteger(ws) || ws < 0) return 0; const i = WSK_R.indexOf(role); return i < 0 ? 0 : Math.floor(ws / 10 ** (4 - i)) % 10; };
+const myWsCode = () => { bag.wsk ||= {}; const car = WSK_R.indexOf(bag.wcar) + 1; return car * 100000 + WSK_R.reduce((v, r, i) => v + Math.min(9, bag.wsk[r] | 0) * 10 ** (4 - i), 0); };
+const wskOf = (uid, role) => { if (!WSK[role]) return null; const i = uid && uid === backend?.uid ? (bag.wsk?.[role] | 0) : wskOfCode(remotes.get(uid)?.target?.ws, role); return i ? WSK[role][i] || null : null; };
+const wskOwn = (r, i) => !i || isTeacher || heroMe() || !!bag.own?.['wk2:' + r + i];
+function wskBuild(g, mk, eg) { /* ⚔️ 1108z86 스킨 모양 (손잡이가 0, 날이 -y 쪽) · eg 💪 단계 반짝임 */
+  const o = { solid: false, surf: null }, GD = 0xF2C230, gd = { solid: false, surf: null, emissive: 0.25 + eg * 0.3 };
+  if (mk === 'jade') { g.rotation.x = -1.35; cyl(g, 0.05, 1.7, 0x23945E, 0, -0.75, 0, o); for (const y of [0.08, -1.42, -1.56]) cyl(g, 0.08, 0.1, GD, 0, y, 0, gd); ball(g, 0.08, GD, 0.08, -1.5, 0, gd);
+    for (let q = 0; q < 3; q++) box(g, 0.06, 0.42, 0.1, 0xE2443A, 0.12 + q * 0.04, -1.3 + q * 0.03, 0, { solid: false, surf: null, rz: 0.5 + q * 0.15 });
+    mesh(CONE, g, 0.17, 0.42, 0.17, 0x3FE0D0, 0, -1.8, 0, { solid: false, surf: null, emissive: 0.35 + eg * 0.3, rx: Math.PI }); mesh(CONE, g, 0.17, 0.16, 0.17, 0x3FE0D0, 0, -1.6, 0, { solid: false, surf: null, emissive: 0.35 + eg * 0.3 }); return; }
+  if (mk === 'gem') { g.rotation.x = -1.35; box(g, 0.13, 0.08, 0.13, 0x23305A, 0, 0.06, 0, o); cyl(g, 0.06, 0.04, GD, 0, 0.0, 0, gd); cyl(g, 0.05, 0.28, 0x2B3A6A, 0, -0.14, 0, o);
+    box(g, 0.46, 0.1, 0.14, 0x2B3A6A, 0, -0.32, 0, o); box(g, 0.13, 0.13, 0.16, GD, 0, -0.32, 0, gd); box(g, 0.08, 0.08, 0.17, 0x4AB8FF, 0, -0.32, 0, { solid: false, surf: null, emissive: 0.6 });
+    box(g, 0.2, 0.78, 0.05, 0xC8CCF0, 0, -0.78, 0, { solid: false, surf: null, emissive: 0.15 + eg * 0.3 }); mesh(CONE, g, 0.1, 0.2, 0.03, 0xD8DCF8, 0, -1.27, 0, { solid: false, surf: null, rx: Math.PI, emissive: 0.15 + eg * 0.3 }); return; }
+  if (mk === 'royal') { g.rotation.x = -1.35; cyl(g, 0.08, 0.08, GD, 0, 0.06, 0, gd); cyl(g, 0.055, 0.3, 0x7A2AA8, 0, -0.14, 0, o); cyl(g, 0.07, 0.05, GD, 0, -0.3, 0, gd);
+    box(g, 0.5, 0.1, 0.14, GD, 0, -0.36, 0, gd); for (const s2 of [-1, 1]) mesh(CONE, g, 0.07, 0.18, 0.07, GD, s2 * 0.22, -0.43, 0, { ...gd, rz: s2 * 0.5, rx: Math.PI }); box(g, 0.11, 0.11, 0.17, 0xE2243A, 0, -0.38, 0, { solid: false, surf: null, rz: Math.PI / 4, emissive: 0.5 });
+    box(g, 0.28, 1.05, 0.05, GD, 0, -0.98, 0, gd); box(g, 0.18, 1.0, 0.06, 0xF6E8CC, 0, -0.98, 0, { solid: false, surf: null, emissive: 0.1 + eg * 0.3 }); mesh(CONE, g, 0.14, 0.26, 0.04, GD, 0, -1.63, 0, { ...gd, rx: Math.PI }); return; }
+  if (mk === 'teal') { g.rotation.x = -0.2; const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 20, Math.PI * 0.95), new THREE.MeshStandardMaterial({ color: 0x1F9A8A, roughness: 0.7, emissive: eg ? 0x1F9A8A : 0, emissiveIntensity: eg })); arc.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.025); arc.position.set(0, -0.15, 0.05); g.add(arc);
+    for (const s2 of [-1, 1]) { box(g, 0.12, 0.12, 0.12, GD, 0, -0.15 + s2 * 0.55, 0.04, gd); box(g, 0.13, 0.06, 0.13, GD, 0, -0.15 + s2 * 0.34, 0.47, gd); }
+    box(g, 0.13, 0.24, 0.13, 0x8A5530, 0, -0.15, 0.6, o); for (const s2 of [-1, 1]) box(g, 0.15, 0.05, 0.15, GD, 0, -0.15 + s2 * 0.13, 0.6, gd); cyl(g, 0.008, 1.08, 0xFFFFFF, 0, -0.15, 0, o); return; }
+  if (mk === 'lava') { g.rotation.x = -1.35; cyl(g, 0.05, 0.85, 0x7A4A2A, 0, -0.38, 0, o); for (const y of [0.04, -0.72]) cyl(g, 0.07, 0.07, GD, 0, y, 0, gd);
+    box(g, 0.32, 0.3, 0.6, 0x6A6670, 0, -0.9, 0, o); box(g, 0.26, 0.36, 0.5, 0x5A5660, 0, -0.9, 0, o); box(g, 0.33, 0.08, 0.61, 0xFF7A1A, 0, -0.9, 0, { solid: false, surf: null, emissive: 0.9 }); box(g, 0.16, 0.08, 0.16, 0x5A5660, 0, -1.08, 0, o);
+    for (const z2 of [-0.18, 0.18]) box(g, 0.34, 0.32, 0.05, GD, 0, -0.9, z2, gd); return; } }
+function openSkinShop() { wskMigrate(); openLife('⚔️ 무기 스킨 가게', (box) => { box.textContent = ''; bag.wsk ||= {};
   box.append(el2('p', 'lp-big', `🐚 내 조개돈 ${bag.shell || 0}`), el2('p', 'hint', '⚔️ 역사 공방전에서 내 직업 무기에 스킨이 입혀져요 (💪 능력치 단계 반짝임은 그대로) · ✋ 들고 다니기를 고르면 평소에도 오른손에 들고 다녀요 (손 소품을 들면 숨어요)'));
   for (const r of WSK_R) { box.append(el2('h3', 'lp-sec', `${WSK_RN[r]}${bag.wcar === r ? ' · ✋ 들고 다니는 중' : ''}`)); const grid = el2('div', 'lp-grid'); box.append(grid);
     WSK[r].forEach((sk, i) => { const own = wskOwn(r, i), on = (bag.wsk[r] | 0) === i, card = el2('div', 'lp-card' + (on ? ' done' : ''));
       card.append(el2('div', 'lp-icon', sk.icon), el2('div', 'lp-name', sk.n), el2('div', 'lp-sub', own ? (on ? '쓰는 중' : '내 스킨') : `🐚 ${sk.price}`));
       const b = el2('button', 'btn lp-btn', own ? (on ? '쓰는 중' : '고르기') : '사기'); b.disabled = on || (!own && (bag.shell || 0) < sk.price);
-      b.onclick = () => { if (!own) { if ((bag.shell || 0) < sk.price) return; bag.shell -= sk.price; (bag.own ||= {})['wk:' + r + i] = true; playSfx('coin'); toast(`⚔️ ${sk.icon} ${sk.n}을(를) 샀어요!`, 'success'); } bag.wsk[r] = i; saveBag(); refillLife(); };
+      b.onclick = () => { if (!own) { if ((bag.shell || 0) < sk.price) return; bag.shell -= sk.price; (bag.own ||= {})['wk2:' + r + i] = true; playSfx('coin'); toast(`⚔️ ${sk.icon} ${sk.n}을(를) 샀어요!`, 'success'); } bag.wsk[r] = i; saveBag(); refillLife(); };
       card.append(b); grid.append(card); });
     const cb = el2('button', 'btn', bag.wcar === r ? '✋ 들고 다니기 그만' : `✋ 이 무기 들고 다니기`); cb.style.cssText = `margin:4px auto;display:block;background:${bag.wcar === r ? '#CDEFC2' : '#fff'}`; cb.onclick = () => { bag.wcar = bag.wcar === r ? '' : r; saveBag(); refillLife(); }; box.append(cb); } }); }
 function wskCarryTick() { /* ✋ 평소에 들고 다니기 (전쟁 중·오른손 소품을 들면 숨겨요) */
-  const one = (a, ws) => { if (!a?.g) return; const car = Number.isInteger(ws) ? Math.floor(ws / 10000) : 0, role = WSK_R[car - 1], hz = a.wearCode ? wearDecode(a.wearCode)[5] | 0 : 0;
+  if (!bag.wkMig && joined && !isTeacher) try { wskMigrate(); } catch (e) { }
+  const one = (a, ws) => { if (!a?.g) return; const car = Number.isInteger(ws) ? Math.floor(ws / 100000) : 0, role = WSK_R[car - 1], hz = a.wearCode ? wearDecode(a.wearCode)[5] | 0 : 0;
     const want = role && !a.sgKey && !hz && !a.propP ? `${role}|${wskOfCode(ws, role)}` : '';
     if ((a.wcarK || '') === want) return; if (a.wcar) { a.wcar.parent?.remove(a.wcar); a.wcar = null; } a.wcarK = want; if (!want) return;
-    const i = wskOfCode(ws, role); a.wcar = sgHeldItem(a, role, 1, i ? WSK[role][i] : null); if (role !== 'arch') { a.wcar.rotation.x = 2.75; a.wcar.rotation.z = 0.25; } };
+    const i = wskOfCode(ws, role); a.wcar = sgHeldItem(a, role === 'king' ? 'sol' : role, 1, i ? WSK[role][i] : null); if (role !== 'arch') { a.wcar.rotation.x = 2.75; a.wcar.rotation.z = 0.25; } };
   try { one(player.avatar, myWsCode()); for (const r of remotes.values()) one(r.a, r.target?.ws); } catch (e) { console.warn('wcar', e); } }
 /* ---------- 🎨 4층 디자이너 마켓: 친구가 그린 옷(선생님 ✅ 승인된 것)을 친구가 정한 값(🐚 10~300)으로 사고팔아요
    state/cmk/{파는 기기} {p 값, n 닉네임, at} · state/cmkp/{파는 기기}/{산 기기} {p, at} (산 사람이 써요) → 파는 사람 기기가 들어오면 🐚 받아요 (bag.cmkGot)
@@ -20986,6 +21007,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z86', d: '12월 18일', items: ['⚔️ 무기 스킨을 직업마다 하나씩 새 모양으로! 🎖️ 비취 창 · ⚔️ 푸른 보석 검 · 👑 황금 왕의 검 · 🏹 청록 황금 활 · ⚒️ 용암 망치 (예전에 산 스킨은 🐚로 돌려줘요)'] },
   { id: '1108z85', d: '12월 18일', items: ['🦅 독수리를 새로 만들었어요: 큰 흰 머리 · 노란 갈고리 부리 · 겹겹 날개 · 노란 발톱', '🦕 새 탈것 「스테고 공룡」! 🚲 탈것 가게에서 🐚 2000개 · 네 다리로 쿵쿵 걷고 꼬리를 흔들어요'] },
   { id: '1108z84', d: '12월 18일', items: ['🏬 무지개 백화점 개장! 광장 서쪽 울타리 틈 → 6층 유리 건물 · 안은 4층 (↗️ 에스컬레이터 · 🛗 엘리베이터)', '🛍️ 1층 잡화·생활관: 바닷가·마을 가게가 한곳에! · 👗 2층 옷가게: 새 옷 10가지 · 👀 입어 보기 · 🎨 옷 색 바꾸기(공짜)', '⚔️ 3층 스킨 가게: 공방전 직업별 무기 스킨! 전쟁 때 내 무기에 입혀지고 ✋ 평소에도 들고 다녀요', '🎨 4층 디자이너 마켓: 내가 그린 옷에 값을 매겨 팔고, 친구 옷을 사요 (판 🐚은 만든 친구에게!)'] },
   { id: '1108z83', d: '12월 18일', items: ['📗 부기 독서함이 학교 앞 양쪽에 두 개가 됐어요 (한쪽에 몰리면 반대쪽으로!)', '✨ 반짝이 신발을 다시 만들었어요: 은빛 바탕에 무지개 반짝이 · 발목에 도는 별 · 걸으면 발밑에 별가루!', '🦅 새 탈것 「독수리」! 🚲 탈것 가게에서 🐚 3000개로 사면 하늘을 힘차게 날아요'] },
@@ -26674,6 +26696,7 @@ function sgTipFx(g, x, y, z, big = 1) { // 무기 끝: 반짝이·🔥 불꽃이
 }
 function sgHeldItem(a, role, gr = 0, sk = null) { // 오른손에 드는 검·부채 (몸짓 소품과 따로) · 💪 gr: 0 나무 · 1 철 · 2 강철 · 3 황금 · ⚔️ 1108z84 sk 무기 스킨 (색만 바꾸고 단계 크기·반짝임은 그대로)
   const g = new THREE.Group(), o = { solid: false, surf: null }, eg = Math.max(gr >= 2 ? SG_GRADE.glow[gr] : 0, sk?.e || 0), ob = eg ? { ...o, emissive: eg } : o, bl = sk?.bl ?? SG_GRADE.blade[gr] ?? SG_GRADE.blade[1], HD = sk?.hd; (a.hand || a.armR).add(g);
+  if (sk?.mk) { wskBuild(g, sk.mk, gr >= 2 ? SG_GRADE.glow[gr] : 0); sgTipFx(g, 0, -1.2, 0); return g; } /* ⚔️ 1108z86 스킨 모양 */
   if (role === 'arch') { g.rotation.x = -0.2; const bc = sk?.bw ?? SG_GRADE.bow[gr] ?? 0x8A5A34; const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035 + gr * 0.006, 6, 20, Math.PI * 0.95), new THREE.MeshStandardMaterial({ color: bc, roughness: 0.8, emissive: eg ? bc : 0, emissiveIntensity: eg })); sgTipFx(g, 0, -0.15, 0.05, 1.3); arc.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.025); arc.position.set(0, -0.15, 0.05); g.add(arc); cyl(g, 0.008, 1.08, sk?.st ?? 0xF4EEDC, 0, -0.15, -0.0, o); return g; } // 🏹 활
   if (role === 'gen') { g.rotation.x = -1.35; cyl(g, 0.045, 1.5, HD ?? 0x5A3A22, 0, -0.45, 0, o); box(g, 0.1 + gr * 0.02, 0.62 + gr * 0.06, 0.03, bl, 0.07, -1.45, 0, ob); mesh(CONE, g, 0.07, 0.2, 0.03, bl, 0.07, -1.85 - gr * 0.03, 0, { ...ob, rx: Math.PI }); box(g, 0.26, 0.06, 0.1, sk?.gd ?? 0xC0392B, 0, -1.12, 0, o); sgTipFx(g, 0.07, -1.6, 0); return g; } // 🎖️ 언월도
   if (role === 'smith') { g.rotation.x = -1.35; const hc = sk?.hc ?? SG_GRADE.head[gr] ?? 0x6E7682; cyl(g, 0.045, 0.85, HD ?? 0x7A5436, 0, -0.38, 0, o); box(g, 0.22, 0.24, 0.5, hc, 0, -0.85, 0, ob); box(g, 0.24, 0.26, 0.08, gr >= 3 ? 0xFFE58A : 0x8C95A3, 0, -0.85, 0.26, ob); sgTipFx(g, 0, -0.85, 0.3); }
