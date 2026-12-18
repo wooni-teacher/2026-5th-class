@@ -5015,7 +5015,7 @@ function updatePlayer(dt) {
   keepInWorld(p, x0, z0); // 기존 마을 + (열렸으면) 숲속 캠프
 
   jumpBuffer -= dt;
-  const flying = (player.avatar.rideK === 'sky' || player.avatar.rideK === 'drone' || player.avatar.rideK === 'balloon' || player.avatar.rideK === 'plane' || player.avatar.rideK === 'rudolph' || player.avatar.rideK === 'ufo' || player.avatar.rideK === 'rocket' || player.avatar.rideK === 'broom' || (player.avatar.rideK === 'myr' && myrFly()) || (player.avatar.rideK === 'pegs' && swHere() && !sww.down)) && !isFrozen() && !sgFrozen(); /* 🪽 1105zz2 페가수스로 하늘 섬을 날아요 */ /* 🚂 1102j 기관차도 날아요 */ // 🐲 하늘을 나는 용: 스페이스·⬆️ 오르기 · Shift·C·⬇️ 내려가기 · 손을 떼면 그 높이에 떠 있어요
+  const flying = (player.avatar.rideK === 'sky' || player.avatar.rideK === 'drone' || player.avatar.rideK === 'balloon' || player.avatar.rideK === 'plane' || player.avatar.rideK === 'rudolph' || player.avatar.rideK === 'ufo' || player.avatar.rideK === 'rocket' || player.avatar.rideK === 'broom' || player.avatar.rideK === 'eagle' || (player.avatar.rideK === 'myr' && myrFly()) || (player.avatar.rideK === 'pegs' && swHere() && !sww.down)) && !isFrozen() && !sgFrozen(); /* 🪽 1105zz2 페가수스로 하늘 섬을 날아요 */ /* 🚂 1102j 기관차도 날아요 */ // 🐲 하늘을 나는 용: 스페이스·⬆️ 오르기 · Shift·C·⬇️ 내려가기 · 손을 떼면 그 높이에 떠 있어요
   if (flying) { const up = keys[' '] || fly.up ? 1 : 0, dn = keys.shift || keys.c || fly.dn ? 1 : 0; player.vy = (up - dn) * FLY_VY; jumpBuffer = 0; }
   else if (boardW.on && boardW.duo) player.vy = 0; /* 🐲 1107z 친구 탈것 뒷자리: 떨어지지 않아요 (하늘에서 화면이 덜컹이던 문제) */
   else { if (jumpBuffer > 0 && player.onGround && !sea.on && !sail.on) { player.vy = JUMP * buffJump(); player.onGround = false; jumpBuffer = 0; playSfx('jump'); } player.vy -= GRAVITY * dt; }
@@ -11563,6 +11563,8 @@ const RIDE_PLANE = { k: 'plane', icon: '✈️', name: '종이 비행기', mul: 
 const RIDE_RUDOLPH = { k: 'rudolph', icon: '🦌', name: '루돌프 썰매', mul: 1.45, v: 29, ss: '❄️ 시즌 2 패스 10단계', duo: { seats: [[-0.32, -0.9], [0.32, -0.9], [0, -1.7]], pseat: 0.82, ppose: 'sit' }, desc: '👫 친구 3명까지 썰매에 같이 타요 (모두 4명) · 빨간 코 루돌프가 하늘을 날아요! 스페이스·⬆️ 오르기 · Shift·⬇️ 내리기 · 빠르기 +45%' }; /* 🦌 1108h 시즌 2 패스 10단계 */
 const RIDE_ROCKET = { k: 'rocket', icon: '🚀', name: '로켓', mul: 1.75, v: 39, ss: '🚀 우주 비행사 훈련', desc: '🚀 꼬리에서 불꽃을 뿜으며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +75%' }; /* 🚀 1108z72 오늘의 할 일을 모두 끝낸 날이 ROCKET_DAYS일이면 계속 */
 const RIDE_BROOM = { k: 'broom', icon: '🧹', name: '마녀 빗자루', mul: 1.6, v: 40, ss: '📚 마법 도서관', desc: '🧹 빗자루에 걸터앉아 반짝이 가루를 날리며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +60%' }; /* 🧹 1108z78 쑥쑥 문해력 학습지 70점 이상 BROOM_N장이면 계속 */
+const RIDE_EAGLE = { k: 'eagle', icon: '🦅', name: '독수리', mul: 1.7, v: 41, desc: '커다란 독수리 등에 올라 힘차게 날갯짓하며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +70%' }; /* 🦅 1108z83 탈것 가게에서 🐚로 사요 (한 번 사면 계속) */
+const EAGLE_PRICE = 3000, eagleHave = () => isTeacher || heroMe() || !!bag.ssOwn?.eagle;
 const BROOM_N = 5, broomHave = () => isTeacher || heroMe() || !!bag.ssOwn?.broom, broomDone = () => Object.keys(bag.mh70 || {}).length;
 const ROCKET_D0 = Date.UTC(2026, 11, 15) / 864e5, ROCKET_D1 = Date.UTC(2026, 11, 18) / 864e5, ROCKET_DAYS = ROCKET_D1 - ROCKET_D0 + 1; /* 🚀 1108z73 우주 비행사 훈련: 12/15(화) ~ 12/18(금) 4일 모두 오늘의 할 일 완료 */
 const rocketHave = () => isTeacher || heroMe() || !!bag.ssOwn?.rocket;
@@ -11573,17 +11575,17 @@ const RIDE_UFO = { k: 'ufo', icon: '🛸', name: 'UFO', mul: 1.6, v: 38, ss: '�
 const RIDE_MYR = { k: 'myr', icon: '🛠️', get name() { return myrName(); }, mul: 1.4, v: 37, tOnly: 1, desc: '🛠️ 조립 공방에서 내가 고른 부품으로 만든 탈것 · 빠르기 +40%' }; /* 🛠️ 1108z4 */
 const RIDE_SLED = { k: 'sled', icon: '🛷', name: '눈썰매', mul: 1.5, v: 25, ss: '❄️ 시즌 2 패스 8단계', desc: '쓩~ 눈 위를 미끄러져요 · 빠르기 +50%' }; /* 🛷 1106z 시즌 2 보상 */
 const rideV = (R0, i) => R0.v || i + 1; // 탈것 번호 (players/{uid}/v)
-const DUO_BY_V = Object.fromEntries(RIDES.filter(r => r.duo).map(r => [r.v, r])), RIDE_BY_VN = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET, RIDE_BROOM].filter(r => r.v).map(r => [r.v, r])); /* 🐟 1103e 번호가 있는 탈것 모두 */
+const DUO_BY_V = Object.fromEntries(RIDES.filter(r => r.duo).map(r => [r.v, r])), RIDE_BY_VN = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET, RIDE_BROOM, RIDE_EAGLE].filter(r => r.v).map(r => [r.v, r])); /* 🐟 1103e 번호가 있는 탈것 모두 */
 const RIDE_ROYAL = { k: 'royal', icon: '🐎', name: '왕의 말', mul: 1.3 }; // 👑 공성전 왕만 (사지 않아요)
 const RIDE_SKY = { k: 'sky', icon: '🐲', name: '하늘을 나는 용', mul: 1.7, v: 11, duo: { seats: [[0, -1.75]], pseat: 2.32, ppose: 'straddle' } /* 👫 1107x 친구 1명이 뒤에 타요 */, desc: '하늘을 훨훨! 스페이스·⬆️로 오르고 Shift·⬇️로 내려요 · 빠르기 +70%' }; // 🐲 지난주 능력치 합계 1등 보상 (이 기기 · 선생님은 늘)
 DUO_BY_V[11] = RIDE_SKY; DUO_BY_V[29] = RIDE_RUDOLPH; /* 🦌 1108h */ /* 👫 1107x 용 뒷자리 */
 const RIDE_SKY_V = 11, skyHave = () => isTeacher || heroMe() || !!bag.skyOwn || bag.rx?.sky === weekNum() || bag.skyDay === dayNum(); // 🥚 1102i 알에서 부화하면 계속 // 🐲 + 반 기부함 선물: 받은 날 하루 // 🐲 받은 주(월~일)에만 · 다음 월요일에 초기화 (예전에 1로 받은 것도 끝나요)
-const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET, RIDE_BROOM].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15, nohero: 1 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3, nohero: 1 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3, nohero: 1 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
+const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET, RIDE_BROOM, RIDE_EAGLE].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15, nohero: 1 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3, nohero: 1 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3, nohero: 1 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
 const droneHave = () => isTeacher || heroMe() || !!bag.ssOwn?.drone || bag.rx?.drone === weekNum(); /* 🚁 1107p 능력치 합계 1등(그 주) · 1107x 시즌 2 패스 8단계에서 고르면 계속 */
 const balloonHave = () => isTeacher || heroMe() || !!bag.ssOwn?.balloon; /* 🎈 1107x */
 const planeHave = () => isTeacher || heroMe() || !!bag.ssOwn?.plane; /* ✈️ 1108a */
 const airPicked = () => !!(bag.ssOwn?.drone || bag.ssOwn?.balloon || bag.ssOwn?.plane);
-const rideOpen = (k) => (k !== 'myr' && RIDE_BY[k] && !RIDE_BY[k].nohero && heroMe()) || (k === 'broom' ? broomHave() : k === 'rocket' ? rocketHave() : k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k]);
+const rideOpen = (k) => (k !== 'myr' && RIDE_BY[k] && !RIDE_BY[k].nohero && heroMe()) || (k === 'eagle' ? eagleHave() : k === 'broom' ? broomHave() : k === 'rocket' ? rocketHave() : k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k]);
 // 🎨 탈것 꾸미기: 색·장식은 🐚로 한 번 열면 모든 탈것에 쓸 수 있어요 (⭐표는 주간 랭킹 보상으로만) · 친구 화면엔 players/{uid}/q = 색×10 + 장식
 const RIDE_COLORS = [{ n: '기본' }, { n: '빨강', c: 0xE2584A }, { n: '주황', c: 0xF08A24 }, { n: '노랑', c: 0xFFD23C }, { n: '초록', c: 0x5FBE5A }, { n: '파랑', c: 0x4A9AE8 }, { n: '보라', c: 0x9A5AD8 }, { n: '분홍', c: 0xF29BB8 }, { n: '검정', c: 0x3B3F46 }, { n: '하양', c: 0xF7F4EE }, { n: '금색', c: 0xE8C547, star: 1 }];
 const RIDE_ACC = [{ icon: '·', n: '없음' }, { icon: '🚩', n: '깃발' }, { icon: '🎈', n: '풍선' }, { icon: '🌸', n: '꽃 화환' }, { icon: '🔔', n: '방울' }, { icon: '⭐', n: '별 반짝이', star: 1 }, { icon: '👑', n: '왕관', star: 1 }, { icon: '🌈', n: '무지개 꼬리', star: 1 }, { icon: '💎', n: '보석 장식', gem: 2 }, { icon: '💫', n: '오로라 고리', star: 1 }];
@@ -11746,7 +11748,7 @@ function updateRides() {
   const b = $('rideBtn'), k = player.avatar.rideK, hide = !joined || sgInSG(player.pos) || trRegion() || swIn(player.pos) || roomNow() === 'reef' || sbt.on;
   b.classList.toggle('hidden', hide); b.classList.toggle('on', !!bag.ride && rideOpen(bag.ride));
   const ic = bag.ride && rideOpen(bag.ride) ? RIDE_BY[bag.ride].icon : '🚲'; if (b.textContent !== ic) b.textContent = ic;
-  { const f = $('flyBar'), on = joined && (k === 'sky' || k === 'drone' || k === 'balloon' || k === 'plane' || k === 'rudolph' || k === 'ufo' || k === 'rocket' || k === 'broom' || (k === 'myr' && myrFly()) || (k === 'pegs' && swHere())); if (f.classList.contains('hidden') === on) f.classList.toggle('hidden', !on); if (!on) fly.up = fly.dn = false; } // 🐲 화면 오르기·내리기 버튼
+  { const f = $('flyBar'), on = joined && (k === 'sky' || k === 'drone' || k === 'balloon' || k === 'plane' || k === 'rudolph' || k === 'ufo' || k === 'rocket' || k === 'broom' || k === 'eagle' || (k === 'myr' && myrFly()) || (k === 'pegs' && swHere())); if (f.classList.contains('hidden') === on) f.classList.toggle('hidden', !on); if (!on) fly.up = fly.dn = false; } // 🐲 화면 오르기·내리기 버튼
   if (k && k !== 'royal' && k !== rideW.lastK) playSfx('pick');
   rideW.lastK = k;
 }
@@ -11900,6 +11902,9 @@ function openRides() {
       tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : '❄️ 시즌 2 패스 8단계에서 🚁 드론 · 🎈 열기구 · ✈️ 종이 비행기 중 하나를 골라 받아요')); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#FFE3C2'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('balloon'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); box.append(row); }
     { const R0 = RIDE_PLANE, have = planeHave(), on = have && bag.ride === 'plane', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* ✈️ 1108a */
       tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : '❄️ 시즌 2 패스 8단계에서 🚁 드론 · 🎈 열기구 · ✈️ 종이 비행기 중 하나를 골라 받아요')); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#EEF2F6'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('plane'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); if (have) { const dc = el2('button', 'btn', '🎨'); dc.title = '색 바꾸기'; dc.setAttribute('aria-label', '종이 비행기 색 바꾸기'); dc.onclick = () => openRideDeco('plane'); row.append(dc); } box.append(row); }
+    { const R0 = RIDE_EAGLE, have = rideOpen('eagle'), on = have && bag.ride === 'eagle', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* 🦅 1108z83 */
+      tx.append(el2('b', '', `${R0.name} ${have ? '✅' : `🐚 ${EAGLE_PRICE}`}`), el2('span', 'hint', have ? R0.desc : `${R0.desc} · 🐚 조개 ${EAGLE_PRICE}개로 사면 계속 타요 (내 🐚 ${bag.shell | 0})`)); b.textContent = !have ? '🐚 사기' : on ? '내리기' : '타기'; if (!have) b.disabled = (bag.shell | 0) < EAGLE_PRICE; else if (!on) b.style.background = '#E8D9C8';
+      b.onclick = () => { if (!have) { if ((bag.shell | 0) < EAGLE_PRICE) return; bag.shell -= EAGLE_PRICE; (bag.ssOwn ||= {}).eagle = 1; saveBag(); playSfx('fanfare'); toast('🦅 독수리를 샀어요! 하늘 높이 날아 봐요', 'success'); rideMount('eagle'); } else if (on) { bag.ride = ''; saveBag(); } else rideMount('eagle'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); box.append(row); }
     { const R0 = RIDE_BROOM, have = rideOpen('broom'), on = have && bag.ride === 'broom', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* 🧹 1108z78 */
       tx.append(el2('b', '', `${R0.name} ${have ? '✅' : '🔒'}`), el2('span', 'hint', have ? R0.desc : `📚 마법 도서관: 📖 국어 공부방 「쑥쑥 문해력」 학습지 70점 이상 ${Math.min(broomDone(), BROOM_N)}/${BROOM_N}장 · 받으면 계속 타요 (학습지 목록을 열면 점수가 반영돼요)`)); b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#EBDDFF'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('broom'); refillLife(); }; row.append(el2('span', 'ride-ic', R0.icon), tx, b); box.append(row); }
     { const R0 = RIDE_ROCKET, have = rideOpen('rocket'), on = have && bag.ride === 'rocket', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), b = el2('button', 'btn'); /* 🚀 1108z72 */
@@ -12147,6 +12152,19 @@ function rideBuild(a, k, q = 0) {
     tri([nose, cl, lt], 0xEDEDEA); tri([nose, rt, cr], 0xE6E6E3); tri([nose, mid, cl], 0xD6D6D2); tri([nose, cr, mid], 0xCECECA); tri([nose, keel, mid], 0xC2C2BE);
     B(pl, 0.02, 0.01, 3.6, 0xB8B8B4, 0, 0.11, 0.42, { rx: 0.03 }); for (const sx of [-1, 1]) B(pl, 0.015, 0.01, 2.9, 0xD8D8D4, sx * 0.8, 0.22, -0.2, { ry: -sx * 0.5 });
     g.userData.plane = pl; seat = 0.9; pose = 'sit'; arms = -0.9; hover = 0.8; sh = 2.4; /* 1108b 다리를 앞으로 뻗고 앉아요 (날개를 뚫지 않게) */
+  } else if (k === 'eagle') { /* 🦅 1108z83 독수리: 갈색 몸 · 흰 머리 · 노란 갈고리 부리 · 큰 날개(퍼덕, 끝 깃털) · 흰 부채꼴 꼬리 · 노란 발 (직접 만든 단순 모형) */
+    const BR = 0x7A4A22, LB = 0x9A6232, DK = 0x3E2612, WH = 0xF6F3EC, YL = 0xF2B132, r = new THREE.Group(); r.position.set(0, 1.05, 0); g.add(r);
+    mesh(SPH_MID, r, 0.72, 0.6, 1.9, BR, 0, 0, -0.1, { solid: false }); mesh(SPH_MID, r, 0.6, 0.45, 1.2, LB, 0, -0.18, 0.25, { solid: false });
+    mesh(SPH_MID, r, 0.38, 0.45, 0.5, WH, 0, 0.32, 1.0, { solid: false, rx: -0.5 }); mesh(SPH_MID, r, 0.46, 0.46, 0.52, WH, 0, 0.75, 1.32, { solid: false });
+    mesh(WEAR_CONE, r, 0.16, 0.36, 0.2, YL, 0, 0.68, 1.72, { solid: false, rx: Math.PI / 2 + 0.35 }); box(r, 0.12, 0.14, 0.08, YL, 0, 0.56, 1.86, { solid: false });
+    for (const s2 of [-1, 1]) { ball(r, 0.065, 0x1E1E24, s2 * 0.2, 0.84, 1.5, { solid: false }); box(r, 0.16, 0.04, 0.1, 0x5A4A3A, s2 * 0.19, 0.93, 1.5, { solid: false, rz: -s2 * 0.35 }); }
+    const tail = new THREE.Group(); tail.position.set(0, 0.05, -1.0); r.add(tail); for (let q = -2; q <= 2; q++) box(tail, 0.24, 0.06, 1.0, q % 2 ? WH : shade(WH, 0.92), q * 0.18, 0, -0.45, { solid: false, ry: q * 0.2 });
+    const wings = []; for (const s2 of [-1, 1]) { const piv = new THREE.Group(); piv.position.set(s2 * 0.45, 0.22, 0.15); r.add(piv);
+      box(piv, 1.5, 0.12, 1.2, BR, s2 * 0.75, 0, 0, { solid: false }); box(piv, 1.4, 0.1, 1.0, LB, s2 * 2.1, 0.02, -0.08, { solid: false });
+      for (let q = 0; q < 5; q++) box(piv, 0.9, 0.07, 0.26, q % 2 ? DK : shade(DK, 1.3), s2 * (3.0 + (q === 2 ? 0.2 : q === 1 || q === 3 ? 0.1 : 0)), 0.03, 0.36 - q * 0.24, { solid: false, ry: s2 * (0.25 - q * 0.12) });
+      piv.rotation.z = s2 * 0.12; piv.userData.side = s2; wings.push(piv); }
+    for (const s2 of [-1, 1]) { box(r, 0.1, 0.32, 0.1, YL, s2 * 0.25, -0.5, 0.2, { solid: false }); for (let q = -1; q <= 1; q++) box(r, 0.05, 0.05, 0.2, 0x2A2A2A, s2 * 0.25 + q * 0.06, -0.66, 0.28, { solid: false }); }
+    g.userData.eagleW = wings; g.userData.eagle = r; seat = 1.5; pose = 'straddle'; arms = -1.0; hover = 1.4; sh = 3.4;
   } else if (k === 'broom') { /* 🧹 1108z78 마녀 빗자루: 나무 손잡이 · 노란 솔 · 보라 끈 · 앞쪽 작은 별 장식 · 솔 뒤 반짝이 (직접 만든 단순 모형) */
     const r = new THREE.Group(); r.position.set(0, 1.0, 0); r.rotation.x = -0.08; g.add(r);
     Y(r, 0.07, 2.6, 0x8A5A32, 0, 0, 0.25, { rx: Math.PI / 2 }); O(r, 0.1, 0x6E4424, 0, 0, 1.58);
@@ -12195,6 +12213,8 @@ function poseRide(a, moving, dt) { // 탈것 위 자세 + 탈것 움직임 (anim
   for (const [q, sd] of R0.wings) q.rotation.z = sd * (0.25 + Math.sin(ph * 0.7) * (0.35 + 0.25 * mv));
   for (const t of R0.tails) t.rotation.y = Math.sin(ph * 0.6) * 0.25;
   if (R0.g.userData.ufo) ufoTick(R0.g, dt, moving); /* 🛸 */
+  if (R0.g.userData.eagleW) { const t = a.idle, U = R0.g.userData, up = (a.rkV || 0) > 0.5 || Math.min(1, moving) > 0.3, sp = up ? 7 : 3.2, amp = up ? 0.55 : 0.22; /* 🦅 1108z83 날갯짓 (날 때 힘차게) */
+    for (const w of U.eagleW) w.rotation.z = w.userData.side * Math.sin(t * sp) * amp; U.eagle.position.y = 1.05 - Math.sin(t * sp) * (up ? 0.08 : 0.03); U.eagle.rotation.x = Math.sin(t * 1.3) * 0.03; }
   if (R0.g.userData.broomS) { const t = a.idle, U = R0.g.userData, mv = Math.min(1, moving); U.broom.rotation.z = Math.sin(t * 1.6) * 0.06; U.broom.position.y = 1.0 + Math.sin(t * 2.2) * 0.06; U.broomStar.rotation.x = Math.sin(t * 3) * 0.4; /* 🧹 1108z78 반짝이 가루 */
     U.broomS.children.forEach((m, i) => { const ph = (t * (0.9 + mv) + i / 7) % 1; m.position.set(Math.sin(i * 2.3 + t * 3) * (0.15 + ph * 0.5), Math.cos(i * 1.7 + t * 2) * (0.1 + ph * 0.35), -ph * (0.6 + mv * 1.6)); m.scale.setScalar((m.userData.s0 ||= m.scale.x) * (1 - ph * 0.8)); }); }
   if (R0.g.userData.rocketF) { const t = a.idle, k2 = 0.7 + 0.6 * moving + Math.abs(Math.sin(t * 19)) * 0.25; R0.g.userData.rocketF.scale.set(1 + Math.sin(t * 23) * 0.08, 1 + Math.sin(t * 29) * 0.08, k2); R0.g.userData.rocket.rotation.z = Math.sin(t * 1.3) * 0.05;
@@ -15217,6 +15237,8 @@ function updateTeachLooks(dt) {
     for (const g of a.wearSpin) { if (g.userData.spin) g.rotation.y += dt * g.userData.spin; else if (g.userData.flap) g.rotation.y = g.userData.flap * (0.15 + Math.sin(time * 3.2) * 0.22); }
     if (a.wearFx && !a.propP && a.g.visible && !LOW_GFX && (a.wearFxT = (a.wearFxT || 0) - dt) < 0) { a.wearFxT = a.wearFx === 8 ? 0.25 : 0.45; const p = a.g.position;
       burst(new V3(p.x + (Math.random() - 0.5) * 1.4, p.y + 0.6 + Math.random() * 1.2, p.z + (Math.random() - 0.5) * 1.4), a.wearFx === 8 ? [0xFF7A1F, 0xFFE066] : [0x9A7BFF, 0xFFFFFF, 0x6EC1EC], 2, 0.6, 0.6, 0.7, a.wearFx === 8 ? 1.5 : 0); }
+    if (a.shoeFx && !a.propP && a.g.visible && !LOW_GFX) { const p = a.g.position, mv = a.shoeP ? Math.hypot(p.x - a.shoeP.x, p.z - a.shoeP.z) / Math.max(dt, 1e-3) : 0; a.shoeP = { x: p.x, z: p.z }; /* ✨ 1108z83 반짝이 신발: 걸으면 발밑 별가루 (멈추면 가끔 반짝) */
+      if ((a.shoeT = (a.shoeT || 0) - dt) < 0) { a.shoeT = mv > 0.5 ? 0.09 : 0.6; burst(new V3(p.x + (Math.random() - 0.5) * 0.6, p.y + 0.12, p.z + (Math.random() - 0.5) * 0.6), [0xFFD23C, 0xFFFFFF, 0xFF8AC8, 0x8AE0FF], mv > 0.5 ? 3 : 2, 0.5, 0.5, 0.6, 0); } }
   }
   for (const a of [player.avatar, ...[...remotes.values()].map(r => r.a)]) {
     const tl = a?.tl; if (!tl) continue;
@@ -16267,7 +16289,7 @@ function setWear(a, code) {
   code = Number.isInteger(code) && code >= 0 && (code <= 1100000000 || (code >= 2e9 && code < 2e9 + 32 ** 8)) ? code : 0;
   const key = code * 100 + (a.tcode || 0);
   if (a.wearKey === key) return;
-  if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0; a.rodCarry = null;
+  if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0; a.rodCarry = null; a.shoeFx = 0;
   try { const d = code ? wearDecode(code) : []; rodSkinSet(a, ROD_SK[d[5]] ? d[5] : 10); } catch (e) { } /* 🎣 1108z66 */
   if (a.tlHat) a.tlHat.visible = !wearDecode(code)[0]; // 🧑‍🏫 옷장 모자를 쓰면 선생님 모자는 잠깐 벗어요
   a.wearKey = key; a.wearCover = false; a.wearTal = false; if (!code) { if (!a.tcode && a.badge) a.badge.position.y = 2.75; return; }
@@ -16395,7 +16417,10 @@ function setWear(a, code) {
     if (sx === 1) { box(g, 0.39, 0.16, 0.52, 0xE2584A, 0, -0.53, 0.06, o); box(g, 0.4, 0.05, 0.53, 0xFFFFFF, 0, -0.6, 0.06, o); box(g, 0.2, 0.02, 0.12, 0xFFFFFF, 0, -0.445, 0.2, o); }
     else if (sx === 2) { box(g, 0.38, 0.36, 0.42, 0xF2C230, 0, -0.44, 0.02, o); box(g, 0.39, 0.14, 0.53, 0xF2C230, 0, -0.55, 0.07, o); box(g, 0.4, 0.04, 0.54, 0x5A4A3A, 0, -0.61, 0.07, o); }
     else if (sx === 3) { box(g, 0.39, 0.2, 0.52, 0xF4F4F4, 0, -0.5, 0.06, o); box(g, 0.4, 0.05, 0.53, 0xFF7AA8, 0, -0.44, 0.06, o); box(g, 0.3, 0.04, 0.5, 0x9AA0A8, 0, -0.62, 0.06, o); for (const z of [-0.14, 0.26]) for (const x of [-0.12, 0.12]) cyl(g, 0.07, 0.06, 0xFF7AA8, x, -0.66, z, { solid: false, rz: Math.PI / 2 }); }
-    else if (sx === 4) { box(g, 0.39, 0.16, 0.52, GOLD, 0, -0.53, 0.06, { solid: false, emissive: 0.35 }); box(g, 0.4, 0.05, 0.53, 0xFFFFFF, 0, -0.6, 0.06, o); }
+    else if (sx === 4) { /* ✨ 1108z83 반짝이 신발 다시: 은빛 신발 + 무지개 반짝이 조각 + 금빛 앞코 + 발목에 도는 별 + 걸을 때 발밑 별가루 (예전엔 그냥 노란 신발처럼 보였어요) */
+      box(g, 0.39, 0.17, 0.52, 0xE8ECF4, 0, -0.53, 0.06, { solid: false, emissive: 0.25 }); box(g, 0.4, 0.05, 0.53, 0xFFC93C, 0, -0.61, 0.06, { solid: false, emissive: 0.5 }); box(g, 0.4, 0.1, 0.12, 0xFFC93C, 0, -0.52, 0.3, { solid: false, emissive: 0.6 });
+      const SQ = [0xFF5A8A, 0xFFD23C, 0x4AD0FF, 0x9A7BFF, 0x5FE08A, 0xFFFFFF]; for (let q = 0; q < 10; q++) { const sx2 = q % 2 ? 0.2 : -0.2, zz = -0.16 + (q >> 1) * 0.1; box(g, 0.02, 0.06, 0.06, SQ[q % 6], sx2, -0.5 + (q % 3) * 0.03, zz, { solid: false, emissive: 0.9 }); box(g, 0.06, 0.02, 0.06, SQ[(q + 3) % 6], ((q * 7) % 5 - 2) * 0.07, -0.44, zz, { solid: false, emissive: 0.9 }); }
+      const st = new THREE.Group(); st.position.set(0, -0.36, 0.06); g.add(st); for (const s2 of [1, -1]) mesh(WEAR_CONE, st, 0.07, 0.09, 0.02, 0xFFF3A0, 0.24, s2 * 0.045, 0, { solid: false, emissive: 1, rz: s2 > 0 ? 0 : Math.PI }); st.userData.spin = 3.5; (a.wearSpin ||= []).push(st); a.shoeFx = 1; }
     else if (sx === 6) { box(g, 0.39, 0.17, 0.52, 0xFFFFFF, 0, -0.53, 0.06, o); box(g, 0.4, 0.05, 0.53, 0x2B2B36, 0, -0.6, 0.06, o); for (const z of [-0.08, 0.12]) box(g, 0.4, 0.05, 0.08, 0xFFD23C, 0, -0.5, z, { solid: false, rz: 0.5, emissive: 0.6 }); } // ⚡ 번개 운동화
     else if (sx === 7) { box(g, 0.39, 0.42, 0.42, 0x1E1E24, 0, -0.42, 0.02, o); box(g, 0.4, 0.16, 0.55, 0x1E1E24, 0, -0.55, 0.07, o); box(g, 0.44, 0.1, 0.46, 0xFFFFFF, 0, -0.2, 0.02, o); } // 👢 1108z19 산타 부츠
     else if (sx === 5) { box(g, 0.42, 0.2, 0.56, 0xFFD6E4, 0, -0.52, 0.08, o); for (const s of [-1, 1]) { mesh(SPH_LO, g, 0.06, 0.16, 0.04, 0xFFFFFF, s * 0.09, -0.34, 0.24, o); ball(g, 0.03, 0x2B2B36, s * 0.08, -0.47, 0.36, o); } }
@@ -20111,8 +20136,9 @@ function bkSchoolSync(first) {
   void was;
 }
 setInterval(() => { try { if (stateLoaded) bkSchoolSync(); if (bkW.anim.length) { const k = Math.min(1, (performance.now() - bkW.t) / 2500); for (const m of bkW.anim) m.material.opacity = k; if (k >= 1) { for (const m of bkW.anim) { m.material.transparent = false; m.material.opacity = 1; m.material.needsUpdate = true; } bkW.anim = []; } } } catch (e) { console.warn('bk', e); } }, 100);
-function buildBookieBox() { // 📗 학교 앞 부기 독서함 (오늘의 할 일 📖 카드에서도 열려요)
-  const g = new THREE.Group(); g.name = 'BookieBox'; const x = -6.2, z = -35.6; g.position.set(x, 0, z); scene.add(g); const o = { solid: false };
+function buildBookieBox() { for (const [x, z] of [[-6.2, -35.6], [6.2, -35.6]]) buildBookieBox1(x, z); } /* 📗 1108z83 학교 앞 양쪽 두 곳 (한 곳에 몰려 잘 안 눌리던 문제) */
+function buildBookieBox1(x, z) { // 📗 학교 앞 부기 독서함 (오늘의 할 일 📖 카드에서도 열려요)
+  const g = new THREE.Group(); g.name = 'BookieBox'; g.position.set(x, 0, z); scene.add(g); const o = { solid: false };
   box(g, 1.3, 1.0, 0.9, 0x3E8E41, 0, 0.5, 0, o); box(g, 1.4, 0.12, 1.0, 0x2E6B2F, 0, 1.06, 0, o); box(g, 0.5, 0.06, 0.04, 0x1E3A1E, 0, 0.92, 0.46, o);
   for (const [dx, c] of [[-0.35, 0xE2584A], [-0.1, 0xFFD23C], [0.15, 0x4A9AE8], [0.38, 0xF2F2F2]]) box(g, 0.2, 0.5 + Math.abs(dx) * 0.3, 0.6, c, dx, 1.35 + Math.abs(dx) * 0.15, 0, o);
   cyl(g, 0.06, 1.8, 0x8A5A34, 0.9, 0.9, 0, o); signPlane(g, ['📗 부기 독서함'], 1.9, 0.55, 0.9, 1.95, 0.05, { font: 44, pad: 4, fg: '#1E3A1E', bg: '#E3F7E3', stroke: false }).rotation.y = 0;
@@ -20711,6 +20737,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z83', d: '12월 18일', items: ['📗 부기 독서함이 학교 앞 양쪽에 두 개가 됐어요 (한쪽에 몰리면 반대쪽으로!)', '✨ 반짝이 신발을 다시 만들었어요: 은빛 바탕에 무지개 반짝이 · 발목에 도는 별 · 걸으면 발밑에 별가루!', '🦅 새 탈것 「독수리」! 🚲 탈것 가게에서 🐚 3000개로 사면 하늘을 힘차게 날아요'] },
   { id: '1108z82', d: '12월 17일', items: ['🏛️ 역사의 길 증축! 🎭 조선 후기(장시와 탈놀이 마당) · 🚋 개항기(전차 정거장) · 👑 대한 제국(환구단 황궁우) — 시대 퀴즈를 풀어 함께 지어요', '📜 사회 학습지 5단원(조선 후기·개항)과 6단원 ① 대한 제국 문제가 나와요', '⚔️ 역사 공방전 ⏳ 시대를 넘은 대결에 「조선 후기」와 「대한 제국」이 들어왔어요! 인물 7개씩 · 특수 병력 🎒 보부상단 · 🧑‍🌾 의병'] },
   { id: '1108z81', d: '12월 17일', items: ['📏 선생님 점수 기준표를 글(서술형)로 적을 수 있게 바꿨어요'] },
   { id: '1108z80', d: '12월 16일', items: ['📏 선생님 점수 기준표! 「무엇을 하면 능력치·🐚 얼마」를 선생님이 정해 두고 그대로 줘요', '❓ 능력치 얻는 방법에 📏 선생님 기준표와 ⚾ 티볼 체육력도 보여요'] },
