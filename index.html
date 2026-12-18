@@ -12480,7 +12480,20 @@ function buildDeptIn() {
   deptCounter(g2, x0 + 7, y2, z1 - 2.2, Math.PI, '⚔️', '무기 스킨 가게', '공방전 직업별 무기 스킨', 0x7FA8E8, () => openSkinShop());
   deptCounter(g2, x0 + 14, y2, z1 - 2.2, Math.PI, '🎣', '낚싯대 스킨', '평소에 어깨에 메는 낚싯대', 0x4AD0C8, () => openDeptWear('z'));
   deptCounter(g2, x0 + 7, y2, z0 + 2.2, 0, '🚲', '탈것 꾸미기', '탈것 색 · 장식', 0x5FBE5A, () => openRides());
-  { WSK_R.forEach((role, i) => WSK[role].forEach((sk, j) => { if (!j) return; try { const px = x1 - 21 + i * 4.0; const stand = new THREE.Group(); stand.position.set(px, y2, z0 + 4); g2.add(stand); box(stand, 1.2, 1.0, 1.2, 0x2E3E5A, 0, 0.5, 0, o); const fake = { armR: new THREE.Group() }; fake.armR.position.set(0, 2.3, 0); fake.armR.rotation.x = role === 'arch' ? 0 : 1.35; stand.add(fake.armR); sgHeldItem(fake, role === 'king' ? 'sol' : role, 1, sk); signPlane(stand, [`${sk.icon} ${sk.n}`], 1.6, 0.35, 0, 1.15, 0.62, { font: 30, pad: 2, fg: '#FFFFFF', bg: '#2E3E5A' }).rotation.y = 0; } catch (e) { console.warn('wsk stand', e); } })); }
+  WSK_R.forEach((role, i) => {
+    for (const sk of WSK[role]) {
+      if (!sk.mk) continue;
+      const stand = new THREE.Group();
+      stand.position.set(x1 - 21 + i * 4, y2, z0 + 4);
+      g2.add(stand);
+      box(stand, 1.2, 1, 1.2, 0x2E3E5A, 0, 0.5, 0, o);
+      const model = wskDisplay(sk.mk);
+      model.scale.setScalar(1.45);
+      model.position.y = 1.12 - new THREE.Box3().setFromObject(model, true).min.y;
+      stand.add(model);
+      signPlane(stand, [sk.icon + ' ' + sk.n], 1.6, 0.35, 0, 0.72, 0.62, { font: 30, pad: 2, fg: '#FFFFFF', bg: '#2E3E5A' }).rotation.y = 0;
+    }
+  });
   /* 4층: 🎨 디자이너 마켓 */
   const g3 = dptW.fl[3], y3 = fh * 3;
   deptCounter(g3, x0 + 7, y3, z1 - 2.2, Math.PI, '🛒', '친구 옷 사기', '친구가 정한 값으로 사요', 0x9FD86A, () => openCmkBuy());
@@ -12538,7 +12551,7 @@ function openWearColor() { openLife('🎨 옷 색 바꾸기', (box) => { box.tex
       b.onclick = () => { if (ci) bag.wcol[s] = ci; else delete bag.wcol[s]; saveBag(); playSfx('pick'); refillLife(); }; row.append(b); }); box.append(row); }
   if (!any) box.append(el2('p', 'vempty', '지금 입은 옷이 없어요. 👗 옷 구경·사기나 👕 내 옷장에서 먼저 입어요.')); }); }
 /* ---------- ⚔️ 3층 스킨 가게: 역사 공방전 직업별 무기 스킨 (장군 언월도 · 보병·왕 검 · 궁병 활 · 대장장이 망치)
-   bag.wsk {gen, sol, arch, smith} 고른 스킨 · bag.wcar 평소에 들고 다닐 무기(직업) · 접속 정보 ws = 들고 다니기(0~4)×10000 + 장군×1000 + 보병×100 + 궁병×10 + 대장장이
+   bag.wsk 직업별 스킨 · bag.wcar 평소에 들고 다닐 무기 · ws = 들고 다니기×100000 + 장군×10000 + 보병×1000 + 왕×100 + 궁병×10 + 대장장이
    전쟁 중에는 내 직업 무기에 스킨이 입혀지고(💪 나무·철·강철·황금 단계 반짝임은 그대로), 평소에는 오른손 소품이 없을 때 들고 다녀요 ---------- */
 const WSK_R = ['gen', 'sol', 'king', 'arch', 'smith'], WSK_RN = { gen: '🎖️ 장군', sol: '⚔️ 보병', king: '👑 왕', arch: '🏹 궁병', smith: '⚒️ 대장장이' }; /* ⚔️ 1108z86 직업마다 스킨 하나 (선생님 시안) · 왕은 보병과 따로 */
 const WSK = {
@@ -12554,28 +12567,168 @@ const wskOfCode = (ws, role) => { if (!Number.isInteger(ws) || ws < 0) return 0;
 const myWsCode = () => { bag.wsk ||= {}; const car = WSK_R.indexOf(bag.wcar) + 1; return car * 100000 + WSK_R.reduce((v, r, i) => v + Math.min(9, bag.wsk[r] | 0) * 10 ** (4 - i), 0); };
 const wskOf = (uid, role) => { if (!WSK[role]) return null; const i = uid && uid === backend?.uid ? (bag.wsk?.[role] | 0) : wskOfCode(remotes.get(uid)?.target?.ws, role); return i ? WSK[role][i] || null : null; };
 const wskOwn = (r, i) => !i || isTeacher || heroMe() || !!bag.own?.['wk2:' + r + i];
-function wskBuild(g, mk, eg) { /* ⚔️ 1108z86 스킨 모양 (손잡이가 0, 날이 -y 쪽) · eg 💪 단계 반짝임 */
-  const o = { solid: false, surf: null }, GD = 0xF2C230, gd = { solid: false, surf: null, emissive: 0.25 + eg * 0.3 };
-  if (mk === 'jade') { g.rotation.x = -1.35; cyl(g, 0.05, 1.7, 0x23945E, 0, -0.75, 0, o); for (const y of [0.08, -1.42, -1.56]) cyl(g, 0.08, 0.1, GD, 0, y, 0, gd); ball(g, 0.08, GD, 0.08, -1.5, 0, gd);
-    for (let q = 0; q < 3; q++) box(g, 0.06, 0.42, 0.1, 0xE2443A, 0.12 + q * 0.04, -1.3 + q * 0.03, 0, { solid: false, surf: null, rz: 0.5 + q * 0.15 });
-    mesh(CONE, g, 0.17, 0.42, 0.17, 0x3FE0D0, 0, -1.8, 0, { solid: false, surf: null, emissive: 0.35 + eg * 0.3, rx: Math.PI }); mesh(CONE, g, 0.17, 0.16, 0.17, 0x3FE0D0, 0, -1.6, 0, { solid: false, surf: null, emissive: 0.35 + eg * 0.3 }); return; }
-  if (mk === 'gem') { g.rotation.x = -1.35; box(g, 0.13, 0.08, 0.13, 0x23305A, 0, 0.06, 0, o); cyl(g, 0.06, 0.04, GD, 0, 0.0, 0, gd); cyl(g, 0.05, 0.28, 0x2B3A6A, 0, -0.14, 0, o);
-    box(g, 0.46, 0.1, 0.14, 0x2B3A6A, 0, -0.32, 0, o); box(g, 0.13, 0.13, 0.16, GD, 0, -0.32, 0, gd); box(g, 0.08, 0.08, 0.17, 0x4AB8FF, 0, -0.32, 0, { solid: false, surf: null, emissive: 0.6 });
-    box(g, 0.2, 0.78, 0.05, 0xC8CCF0, 0, -0.78, 0, { solid: false, surf: null, emissive: 0.15 + eg * 0.3 }); mesh(CONE, g, 0.1, 0.2, 0.03, 0xD8DCF8, 0, -1.27, 0, { solid: false, surf: null, rx: Math.PI, emissive: 0.15 + eg * 0.3 }); return; }
-  if (mk === 'royal') { g.rotation.x = -1.35; cyl(g, 0.08, 0.08, GD, 0, 0.06, 0, gd); cyl(g, 0.055, 0.3, 0x7A2AA8, 0, -0.14, 0, o); cyl(g, 0.07, 0.05, GD, 0, -0.3, 0, gd);
-    box(g, 0.5, 0.1, 0.14, GD, 0, -0.36, 0, gd); for (const s2 of [-1, 1]) mesh(CONE, g, 0.07, 0.18, 0.07, GD, s2 * 0.22, -0.43, 0, { ...gd, rz: s2 * 0.5, rx: Math.PI }); box(g, 0.11, 0.11, 0.17, 0xE2243A, 0, -0.38, 0, { solid: false, surf: null, rz: Math.PI / 4, emissive: 0.5 });
-    box(g, 0.28, 1.05, 0.05, GD, 0, -0.98, 0, gd); box(g, 0.18, 1.0, 0.06, 0xF6E8CC, 0, -0.98, 0, { solid: false, surf: null, emissive: 0.1 + eg * 0.3 }); mesh(CONE, g, 0.14, 0.26, 0.04, GD, 0, -1.63, 0, { ...gd, rx: Math.PI }); return; }
-  if (mk === 'teal') { g.rotation.x = -0.2; const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 20, Math.PI * 0.95), new THREE.MeshStandardMaterial({ color: 0x1F9A8A, roughness: 0.7, emissive: eg ? 0x1F9A8A : 0, emissiveIntensity: eg })); arc.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.025); arc.position.set(0, -0.15, 0.05); g.add(arc);
-    for (const s2 of [-1, 1]) { box(g, 0.12, 0.12, 0.12, GD, 0, -0.15 + s2 * 0.55, 0.04, gd); box(g, 0.13, 0.06, 0.13, GD, 0, -0.15 + s2 * 0.34, 0.47, gd); }
-    box(g, 0.13, 0.24, 0.13, 0x8A5530, 0, -0.15, 0.6, o); for (const s2 of [-1, 1]) box(g, 0.15, 0.05, 0.15, GD, 0, -0.15 + s2 * 0.13, 0.6, gd); cyl(g, 0.008, 1.08, 0xFFFFFF, 0, -0.15, 0, o); return; }
-  if (mk === 'lava') { g.rotation.x = -1.35; cyl(g, 0.05, 0.85, 0x7A4A2A, 0, -0.38, 0, o); for (const y of [0.04, -0.72]) cyl(g, 0.07, 0.07, GD, 0, y, 0, gd);
-    box(g, 0.32, 0.3, 0.6, 0x6A6670, 0, -0.9, 0, o); box(g, 0.26, 0.36, 0.5, 0x5A5660, 0, -0.9, 0, o); box(g, 0.33, 0.08, 0.61, 0xFF7A1A, 0, -0.9, 0, { solid: false, surf: null, emissive: 0.9 }); box(g, 0.16, 0.08, 0.16, 0x5A5660, 0, -1.08, 0, o);
-    for (const z2 of [-0.18, 0.18]) box(g, 0.34, 0.32, 0.05, GD, 0, -0.9, z2, gd); return; } }
+// 손잡이를 원점으로 두고 -Y 방향으로 날을 세운다. 진열대와 가게 카드도 같은 모델을 쓴다.
+const wskGeometry = new Map();
+function wskBuild(g, mk, eg = 0) {
+  const gold = 0xFFBD24, darkGold = 0xD98A14, navy = 0x253569;
+  const plain = { solid: false, surf: null }, glow = 0.08 + eg * 0.3;
+  const metal = { ...plain, emissive: glow };
+  function part(key, create, color, x, y, z, light = 0) {
+    if (!wskGeometry.has(key)) {
+      const geo = create();
+      if (!geo.attributes.normal || key === 'jade-tip') geo.computeVertexNormals();
+      wskGeometry.set(key, geo);
+    }
+    return mesh(wskGeometry.get(key), g, 1, 1, 1, color, x, y, z, { ...plain, emissive: light });
+  }
+  // 모서리를 깎은 단면을 깊이 방향으로 밀어 보석 테두리와 망치 모서리를 만든다.
+  function plate(key, points, depth, color, y, z = 0, light = glow, bevel = 0.012) {
+    return part(key, () => {
+      const shape = new THREE.Shape(points.map(([x, h]) => new THREE.Vector2(x, -h)));
+      return new THREE.ExtrudeGeometry(shape, { depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1 });
+    }, color, 0, y, z - depth / 2, light);
+  }
+  function collar(y, radius, height, color = gold) {
+    cyl(g, radius, height, color, 0, y, 0, metal);
+  }
+  function jewel(y, radius, color, square) {
+    const gem = part('gem', () => new THREE.OctahedronGeometry(1), color, 0, y, 0, 0.22 + glow);
+    gem.scale.set(radius, radius, 0.075);
+    if (square) gem.rotation.z = Math.PI / 4;
+    // 양쪽에서 보이도록 날밑 앞뒤에 보석을 붙인다.
+    gem.position.z = 0.115;
+    const back = gem.clone();
+    back.position.z = -0.115;
+    g.add(back);
+  }
+  g.rotation.x = -1.35;
+  if (mk === 'jade') {
+    cyl(g, 0.068, 1.29, 0x118752, 0, -0.49, 0, plain);
+    collar(0.14, 0.112, 0.1);
+    collar(0.045, 0.091, 0.09);
+    collar(-1.015, 0.09, 0.08);
+    collar(-1.095, 0.074, 0.1, darkGold);
+    collar(-1.18, 0.115, 0.092);
+    part('jade-tip', () => {
+      const points = [[0.07, 0], [0.082, 0.065], [0.225, 0.28], [0.002, 0.72]];
+      return new THREE.LatheGeometry(points.map(p => new THREE.Vector2(...p)), 4).toNonIndexed();
+    }, 0x17D5CE, 0, -1.21, 0, glow).rotation.x = Math.PI;
+    for (const [angle, length, red] of [[-0.34, 0.47, 0xD72720], [-0.67, 0.40, 0xFF4029]]) {
+      const ribbon = part('tassel', () => new THREE.CylinderGeometry(0.084, 0.034, 1, 4), red, 0.12 - Math.sin(angle) * length / 2, -1.07 + Math.cos(angle) * length / 2, 0.025);
+      ribbon.scale.set(1, length, 0.55);
+      ribbon.rotation.z = angle;
+    }
+    ball(g, 0.084, gold, 0.12, -1.075, 0.035, metal);
+    return [0, -1.84, 0];
+  }
+  if (mk === 'gem' || mk === 'royal') {
+    const royal = mk === 'royal';
+    const guard = royal ? -0.49 : -0.32;
+    cyl(g, 0.095, -guard + 0.02, royal ? 0x7727AA : navy, 0, guard / 2, 0, plain);
+    collar(0.015, 0.113, 0.075);
+    if (royal) {
+      collar(0.108, 0.13, 0.11);
+      collar(-0.315, 0.12, 0.085);
+      plate('crown', [[-0.32,0.085],[-0.16,0.015],[0,0.18],[0.16,0.015],[0.32,0.085],[0.275,-0.12],[-0.275,-0.12]], 0.15, gold, guard);
+      plate('ruby-setting', [[0,0.158],[0.145,0],[0,-0.145],[-0.145,0]], 0.20, gold, guard);
+      jewel(guard, 0.093, 0xED1529, false);
+    } else {
+      box(g, 0.245, 0.115, 0.22, navy, 0, 0.108, 0, plain);
+      box(g, 0.60, 0.15, 0.15, navy, 0, guard, 0, plain);
+      box(g, 0.19, 0.19, 0.22, gold, 0, guard, 0, metal);
+      jewel(guard, 0.084, 0x219DFF, true);
+    }
+    const tip = royal ? 1.60 : 1.25, shoulder = tip - 0.23;
+    const outline = (base, width, top) => [[-base,0],[-width,shoulder + guard],[0,top + guard],[width,shoulder + guard],[base,0]];
+    plate(mk + '-edge', outline(0.17, 0.205, tip), 0.068, royal ? gold : 0xA4B4DC, guard);
+    const inset = royal ? 0.064 : 0.036;
+    // 중앙의 능선 양쪽에 밝기가 다른 면을 만든다.
+    for (const side of [-1, 1]) {
+      const face = part(mk + '-ridge', () => {
+        const x = 0.17 - inset, w = 0.205 - inset, h = shoulder + guard - inset / 2, t = tip + guard - inset * 1.6;
+        const geo = new THREE.BufferGeometry();
+        const vertices = [[-x,0,0.044],[-w,-h,0.044],[0,-t,0.044],[w,-h,0.044],[x,0,0.044],[0,0,0.086],[0,-h,0.086]];
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices.flat(), 3));
+        geo.setIndex([0,1,6, 0,6,5, 1,2,6, 6,2,3, 6,3,4, 5,6,4]);
+        return geo.toNonIndexed();
+      }, royal ? 0xFFF1CD : 0xC9D6F7, 0, guard, 0, glow);
+      face.rotation.y = side < 0 ? Math.PI : 0;
+    }
+    return [0, -tip + 0.08, 0];
+  }
+  if (mk === 'teal') {
+    g.rotation.x = -0.2;
+    box(g, 0.16, 0.37, 0.16, 0x91532A, 0, 0, 0, plain);
+    for (const side of [-1, 1]) {
+      const limb = part('bow-limb', () => {
+        const curve = new THREE.CatmullRomCurve3([[0,0.18,0],[0,0.32,-0.05],[0,0.445,-0.17],[0,0.55,-0.34],[0,0.64,-0.41],[0,0.72,-0.42]].map(p => new V3(...p)));
+        return new THREE.TubeGeometry(curve, 16, 0.068, 10, false);
+      }, 0x078F84, 0, 0, 0, glow);
+      limb.scale.y = side;
+      box(g, 0.2, 0.112, 0.21, gold, 0, side * 0.18, 0, metal);
+      cyl(g, 0.084, 0.068, gold, 0, side * 0.55, -0.34, { ...metal, rx: -side * 0.92 });
+      box(g, 0.156, 0.09, 0.163, gold, 0, side * 0.716, -0.42, metal);
+      mesh(CONE, g, 0.108, 0.065, 0.108, gold, 0, side * 0.79, -0.42, { ...metal, rx: side < 0 ? Math.PI : 0 });
+    }
+    cyl(g, 0.012, 1.44, 0xFFFAE9, 0, 0, -0.42, plain);
+    return [0, 0, 0, 1.3];
+  }
+  if (mk === 'lava') {
+    cyl(g, 0.083, 0.52, 0x854621, 0, -0.12, 0, plain);
+    collar(0.15, 0.125, 0.065, darkGold);
+    collar(0.073, 0.105, 0.085);
+    collar(-0.288, 0.109, 0.08);
+    const slab = (w, h, cut) => [[-w+cut,h],[w-cut,h],[w,h-cut],[w,-h+cut],[w-cut,-h],[-w+cut,-h],[-w,-h+cut],[-w,h-cut]];
+    for (const side of [-1, 1]) {
+      plate('hammer-block', slab(0.393,0.082,0.04), 0.285, 0x483B40, -0.55 + side * 0.135, 0, 0, 0.024);
+      box(g, 0.079, 0.49, 0.357, gold, side * 0.167, -0.55, 0, metal);
+    }
+    plate('lava-core', slab(0.394,0.044,0.012), 0.286, 0xFF6600, -0.55, 0, 0.85);
+    box(g, 0.79, 0.034, 0.315, 0xFFAC19, 0, -0.55, 0, { ...plain, emissive: 0.7 });
+    box(g, 0.18, 0.106, 0.21, 0x58494B, 0, -0.829, 0, plain);
+    return [0, -0.55, 0];
+  }
+}
+function wskDisplay(mk) {
+  const model = new THREE.Group();
+  wskBuild(model, mk);
+  if (mk === 'teal') model.rotation.set(0, -Math.PI / 2, 0);
+  else model.rotation.set(Math.PI, 0, 0);
+  return model;
+}
+const wskImages = new Map();
+function wskIcon(sk) {
+  if (!sk.mk) return el2('div', 'lp-icon', sk.icon);
+  try {
+    if (!wskImages.has(sk.mk)) {
+      const scene = new THREE.Scene(), model = wskDisplay(sk.mk);
+      const light = new THREE.DirectionalLight(0xFFFFFF, 2.1);
+      light.position.set(-3, 6, 5);
+      scene.add(model, new THREE.HemisphereLight(0xFFFFFF, 0xBBC2DA, 1.75), light);
+      const bounds = new THREE.Box3().setFromObject(model, true);
+      const center = bounds.getCenter(new V3()), size = bounds.getSize(new V3());
+      const r = Math.max(size.y, size.x) * 0.58;
+      const cam = new THREE.OrthographicCamera(-r, r, r, -r, 0.1, 20);
+      cam.position.copy(center).add(new V3(-1.3, 0.86, 5));
+      cam.lookAt(center);
+      const preview = cardArtRenderer();
+      preview.render(scene, cam);
+      wskImages.set(sk.mk, preview.domElement.toDataURL());
+    }
+    const image = document.createElement('img');
+    image.src = wskImages.get(sk.mk);
+    image.alt = sk.n;
+    image.style.cssText = 'display:block;width:100px;max-width:100%;margin:0 auto 4px';
+    return image;
+  } catch (e) {
+    return el2('div', 'lp-icon', sk.icon);
+  }
+}
 function openSkinShop() { wskMigrate(); openLife('⚔️ 무기 스킨 가게', (box) => { box.textContent = ''; bag.wsk ||= {};
   box.append(el2('p', 'lp-big', `🐚 내 조개돈 ${bag.shell || 0}`), el2('p', 'hint', '⚔️ 역사 공방전에서 내 직업 무기에 스킨이 입혀져요 (💪 능력치 단계 반짝임은 그대로) · ✋ 들고 다니기를 고르면 평소에도 오른손에 들고 다녀요 (손 소품을 들면 숨어요)'));
   for (const r of WSK_R) { box.append(el2('h3', 'lp-sec', `${WSK_RN[r]}${bag.wcar === r ? ' · ✋ 들고 다니는 중' : ''}`)); const grid = el2('div', 'lp-grid'); box.append(grid);
     WSK[r].forEach((sk, i) => { const own = wskOwn(r, i), on = (bag.wsk[r] | 0) === i, card = el2('div', 'lp-card' + (on ? ' done' : ''));
-      card.append(el2('div', 'lp-icon', sk.icon), el2('div', 'lp-name', sk.n), el2('div', 'lp-sub', own ? (on ? '쓰는 중' : '내 스킨') : `🐚 ${sk.price}`));
+      card.append(wskIcon(sk), el2('div', 'lp-name', sk.n), el2('div', 'lp-sub', own ? (on ? '쓰는 중' : '내 스킨') : `🐚 ${sk.price}`));
       const b = el2('button', 'btn lp-btn', own ? (on ? '쓰는 중' : '고르기') : '사기'); b.disabled = on || (!own && (bag.shell || 0) < sk.price);
       b.onclick = () => { if (!own) { if ((bag.shell || 0) < sk.price) return; bag.shell -= sk.price; (bag.own ||= {})['wk2:' + r + i] = true; playSfx('coin'); toast(`⚔️ ${sk.icon} ${sk.n}을(를) 샀어요!`, 'success'); } bag.wsk[r] = i; saveBag(); refillLife(); };
       card.append(b); grid.append(card); });
@@ -24054,8 +24207,12 @@ function mon3(id, st = 1) {
 function pb3Pet(id, st = 1) { return mon3(id, st); } // 🐾 1105zz8 새 3D 펫 (진화 단계 st)
 // ---------- 🎨 펫 카드 그림: 3D 모델을 작은 화면에 한 번 그려 두고 써요 (먼저 예전 그림 → 준비되면 바꿔요) ----------
 const PET_ART3 = {}, petArtQ = []; let petArtR = null, petArtBusy = false;
+function cardArtRenderer() {
+  if (!petArtR) { petArtR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); petArtR.setPixelRatio(1); petArtR.setSize(200, 200, false); petArtR.outputColorSpace = THREE.SRGBColorSpace; petArtR.toneMapping = renderer.toneMapping; petArtR.setClearColor(0x000000, 0); }
+  return petArtR;
+}
 function petArt3(id, st = 1) { const k = id + ':' + st; if (k in PET_ART3) return PET_ART3[k];
-  try { if (!petArtR) { petArtR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); petArtR.setPixelRatio(1); petArtR.setSize(200, 200, false); petArtR.outputColorSpace = THREE.SRGBColorSpace; petArtR.toneMapping = renderer.toneMapping; petArtR.setClearColor(0x000000, 0); }
+  try { cardArtRenderer();
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xFFFFFF, 0x8899AA, 1.7)); const dl = new THREE.DirectionalLight(0xFFFFFF, 2.1); dl.position.set(3, 6, 5); sc.add(dl);
     const g = mon3(id, st); g.rotation.y = 0.45; sc.add(g); sc.updateMatrixWorld(true); const bb = new THREE.Box3(); g.traverse(o => { if (o.isMesh && !o.userData.aura) bb.expandByObject(o, false); }); const ctr = bb.getCenter(new V3()), sz = bb.getSize(new V3()), R = Math.max(sz.x, sz.y * 1.05, sz.z * 0.8) * 0.58;
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100); cam.position.copy(ctr).addScaledVector(new V3(0, 0.3, 1).normalize(), R / Math.sin(15 * Math.PI / 180)); cam.lookAt(ctr); petArtR.render(sc, cam); PET_ART3[k] = petArtR.domElement.toDataURL(); for (const m of g.userData.mats) m.dispose();
@@ -26694,9 +26851,13 @@ function sgTipFx(g, x, y, z, big = 1) { // 무기 끝: 반짝이·🔥 불꽃이
   const tip = new THREE.Object3D(); tip.position.set(x, y, z); g.add(tip); g.userData.tip = tip;
   const fl = new THREE.Mesh(new THREE.SphereGeometry(0.17 * big, 10, 8), new THREE.MeshBasicMaterial({ color: 0xFF7A1A, transparent: true, opacity: 0.6, depthWrite: false })); fl.visible = false; tip.add(fl); g.userData.flame = fl;
 }
-function sgHeldItem(a, role, gr = 0, sk = null) { // 오른손에 드는 검·부채 (몸짓 소품과 따로) · 💪 gr: 0 나무 · 1 철 · 2 강철 · 3 황금 · ⚔️ 1108z84 sk 무기 스킨 (색만 바꾸고 단계 크기·반짝임은 그대로)
+function sgHeldItem(a, role, gr = 0, sk = null) { // 공방전과 마을에서 같은 직업별 무기 모델을 쓴다.
   const g = new THREE.Group(), o = { solid: false, surf: null }, eg = Math.max(gr >= 2 ? SG_GRADE.glow[gr] : 0, sk?.e || 0), ob = eg ? { ...o, emissive: eg } : o, bl = sk?.bl ?? SG_GRADE.blade[gr] ?? SG_GRADE.blade[1], HD = sk?.hd; (a.hand || a.armR).add(g);
-  if (sk?.mk) { wskBuild(g, sk.mk, gr >= 2 ? SG_GRADE.glow[gr] : 0); sgTipFx(g, 0, -1.2, 0); return g; } /* ⚔️ 1108z86 스킨 모양 */
+  if (sk?.mk) {
+    const tip = wskBuild(g, sk.mk, eg);
+    sgTipFx(g, ...tip);
+    return g;
+  }
   if (role === 'arch') { g.rotation.x = -0.2; const bc = sk?.bw ?? SG_GRADE.bow[gr] ?? 0x8A5A34; const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035 + gr * 0.006, 6, 20, Math.PI * 0.95), new THREE.MeshStandardMaterial({ color: bc, roughness: 0.8, emissive: eg ? bc : 0, emissiveIntensity: eg })); sgTipFx(g, 0, -0.15, 0.05, 1.3); arc.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.025); arc.position.set(0, -0.15, 0.05); g.add(arc); cyl(g, 0.008, 1.08, sk?.st ?? 0xF4EEDC, 0, -0.15, -0.0, o); return g; } // 🏹 활
   if (role === 'gen') { g.rotation.x = -1.35; cyl(g, 0.045, 1.5, HD ?? 0x5A3A22, 0, -0.45, 0, o); box(g, 0.1 + gr * 0.02, 0.62 + gr * 0.06, 0.03, bl, 0.07, -1.45, 0, ob); mesh(CONE, g, 0.07, 0.2, 0.03, bl, 0.07, -1.85 - gr * 0.03, 0, { ...ob, rx: Math.PI }); box(g, 0.26, 0.06, 0.1, sk?.gd ?? 0xC0392B, 0, -1.12, 0, o); sgTipFx(g, 0.07, -1.6, 0); return g; } // 🎖️ 언월도
   if (role === 'smith') { g.rotation.x = -1.35; const hc = sk?.hc ?? SG_GRADE.head[gr] ?? 0x6E7682; cyl(g, 0.045, 0.85, HD ?? 0x7A5436, 0, -0.38, 0, o); box(g, 0.22, 0.24, 0.5, hc, 0, -0.85, 0, ob); box(g, 0.24, 0.26, 0.08, gr >= 3 ? 0xFFE58A : 0x8C95A3, 0, -0.85, 0.26, ob); sgTipFx(g, 0, -0.85, 0.3); }
