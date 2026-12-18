@@ -4651,6 +4651,13 @@ function animateAvatar(a, moving, dt, grounded, reading) {
   const look = a.still > 3 && !a.act && !reading ? Math.sin((a.still - 3) * 0.7) * 0.45 * Math.min(1, a.still - 3) : 0;
   a.head.rotation.y += (look - a.head.rotation.y) * Math.min(1, dt * 6);
   poseAct(a, dt, moving, arms);
+  // 손목의 회전과 팔 각도를 합쳐 무기가 전방을 향하도록 한다.
+  const weapon = a.sgHeld || a.wcar;
+  if (weapon && !a.act && !a.mot && !reading && !a.rideK) {
+    arms[1] = (weapon.userData.weaponRole === 'arch' ? -1.18 : -0.78) + sw * 0.10;
+    a.armR.rotation.z = 0.14;
+  }
+  if (a.wcar) a.wcar.visible = !a.sgKey && !a.act && !a.mot && !reading && !a.propP;
   a.armL.rotation.x = arms[0]; a.armR.rotation.x = arms[1];
   a.book.visible = reading || a.act?.k === 'sitread';
   if (a.rideK || a.rideWas) poseRide(a, moving, dt);
@@ -4833,7 +4840,8 @@ function poseAct(a, dt, moving, arms) { // 몸짓 자세 (팔·몸 기울기·�
   // 착지하면 몸이 살짝 눌렸다 펴져요
   if (a.squash > 0) { const s = a.squash; R.scale.set(1 + 0.1 * s, 1 - 0.18 * s, 1 + 0.1 * s); a.squash = Math.max(0, s - dt * 5); }
   for (const [k, p] of Object.entries(a.props)) if (p.isGroup) p.visible = k === prop;
-  if (a.rodCarry) for (const g of a.rodCarry) g.visible = !prop; /* 🎣 1108z66 도구를 쓰는 동안은 메고 있던 낚싯대를 숨겨요 */
+  if (a.rodCarry) for (const g of a.rodCarry) g.visible = !prop && !a.sgHeld;
+  if (a.rightAccessory) a.rightAccessory.visible = !prop && !a.sgHeld;
   if (prop !== 'can') a.props.can.rotation.x = 0;
 }
 // 작은 효과: 물결, 떨어지는 열매, 날아오는 물고기
@@ -12528,6 +12536,81 @@ function wearTint(objs, wc) { const hsl = {};
   for (const g of objs) { const C = WEAR_COLS[wcGet(wc, g.userData.ws)]; if (!C) continue;
     g.traverse(m => { if (!m.isMesh || !m.material?.color || m.material.map) return; m.material.color.getHSL(hsl); const skin = hsl.h > 0.03 && hsl.h < 0.13 && hsl.s < 0.65 && hsl.l > 0.55; const colored = hsl.s > 0.2 && hsl.l > 0.12 && hsl.l < 0.88 && !skin; if (!colored) return;
       m.material = m.material.clone(); if (C.h != null) m.material.color.setHSL(C.h, C.s ?? Math.max(0.45, hsl.s), C.ll ?? hsl.l); else if (C.l != null) m.material.color.setHSL(hsl.h, 0.08, C.l); else m.material.color.setHSL(hsl.h, C.s, C.ll); }); } }
+// 옷가게와 옷장의 카드는 착용할 때와 같은 모델을 한 장씩 렌더링한다.
+const wearArtCache = new Map(), wearArtQueue = [];
+let wearMannequin, wearArtFrame = 0;
+function wearArt(slot, i) {
+  const key = slot + i;
+  if (wearArtCache.has(key)) return wearArtCache.get(key);
+  const sc = new THREE.Scene();
+  if (!wearMannequin) {
+    wearMannequin = makeAvatar(0, 4, 0, 0, new THREE.Group());
+    wearMannequin.rig.userData.isAvatar = true;
+  }
+  const a = wearMannequin;
+  sc.add(a.rig);
+  const code = 2e9 + i * 32 ** (7 - WEAR_DEC.indexOf(slot));
+  setWear(a, code);
+  a.head.traverse(m => {
+    if (m.userData.hair) m.visible = !a.wearTal && !(a.wearCover && m.userData.hairTop);
+  });
+  const back = slot === 'b' && !WEAR.b[i].rash;
+  const hand = slot === 'z' || slot === 'l';
+  const ear = slot === 'n' && (i === 5 || i === 7);
+  const view = new V3(hand ? (slot === 'l' ? -4 : 4) : 1.65, slot === 'x' ? 2.5 : 0.95, back ? -5 : 5).normalize();
+  const light = new THREE.DirectionalLight(0xFFFFFF, 2.0);
+  light.position.set(-3, 6, back ? -5 : 5);
+  sc.add(new THREE.HemisphereLight(0xFFFFFF, 0xBDCAE0, 1.7), light);
+  sc.updateMatrixWorld(true);
+  const bounds = new THREE.Box3();
+  for (const item of a.wearObjs) bounds.expandByObject(item, true);
+  const center = bounds.getCenter(new V3()), size = bounds.getSize(new V3());
+  const minSize = { h: 1.65, f: 1.32, n: ear ? 1.55 : 1.04, o: 1.70, b: 1.78, x: 1.12, z: 1.12, l: 1.12 };
+  const r = Math.max(slot === 'h' ? bounds.max.y - 1.24 : 0, minSize[slot], size.x + size.z * 0.32, size.y + size.z * 0.2, size.z) * 0.57;
+  if (slot === 'h') center.y = Math.max(center.y - 0.18, bounds.max.y - r * 0.85);
+  if (slot === 'f' || ear) center.x = 0;
+  if (slot === 'f' && i === 8) center.y = 1.93;
+  const cam = new THREE.OrthographicCamera(-r, r, r, -r, 0.1, 20);
+  cam.position.copy(center).addScaledVector(view, 6);
+  cam.lookAt(center);
+  const preview = cardArtRenderer();
+  preview.render(sc, cam);
+  const url = preview.domElement.toDataURL();
+  wearArtCache.set(key, url);
+  return url;
+}
+function drawWearCard() {
+  wearArtFrame = 0;
+  while (wearArtQueue.length) {
+    const { tile, slot, i } = wearArtQueue.shift();
+    if (!tile.isConnected) continue;
+    try {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:contain';
+      img.src = wearArt(slot, i);
+      tile.replaceChildren(img);
+    } catch (e) { console.warn('wear preview', slot, i, e); }
+    break;
+  }
+  if (wearArtQueue.length) wearArtFrame = requestAnimationFrame(drawWearCard);
+}
+function wearCard(slot, i, it) {
+  const tile = el2('div', 'lp-icon', it.icon);
+  tile.style.cssText = 'width:100%;max-width:116px;aspect-ratio:1;margin:0 auto 6px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:linear-gradient(#EAF5FF,#FFF7E8)';
+  const cached = wearArtCache.get(slot + i);
+  if (cached) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain';
+    img.src = cached;
+    tile.replaceChildren(img);
+  } else {
+    wearArtQueue.push({ tile, slot, i });
+    if (!wearArtFrame) wearArtFrame = requestAnimationFrame(drawWearCard);
+  }
+  return tile;
+}
 const DPT_WEAR_NEW = { o: [9, 10, 11, 12, 13, 14], h: [26, 27], x: [8, 9] };
 function openDeptWear(slot0 = 'o') { dptW.wTab = dptW.wTab && slot0 === dptW.wSlot0 ? dptW.wTab : slot0; dptW.wSlot0 = slot0;
   openLife('👗 무지개 백화점 옷가게', (box) => { box.textContent = '';
@@ -12535,7 +12618,7 @@ function openDeptWear(slot0 = 'o') { dptW.wTab = dptW.wTab && slot0 === dptW.wSl
     const tabs = el2('div', 'row-center wrap'); for (const s of ['o', 'h', 'x', 'b', 'n', 'f', 'z']) { const b = el2('button', 'btn', `${WEAR_SLOT[s]}${DPT_WEAR_NEW[s] ? ' 🆕' : ''}`); b.style.cssText = `font-size:15px;padding:6px 10px;background:${dptW.wTab === s ? '#FFD23C' : '#fff'}`; b.onclick = () => { dptW.wTab = s; refillLife(); }; tabs.append(b); } box.append(tabs);
     const s = dptW.wTab, grid = el2('div', 'lp-grid'); box.append(grid);
     WEAR[s].forEach((it, i) => { if (!i || !it) return; const own = wearOwn(s, i), worn = bag.wear[s] === i, lock = !own && !it.price, isNew = DPT_WEAR_NEW[s]?.includes(i), card = el2('div', 'lp-card' + (worn ? ' done' : ''));
-      if (lock && it.ss) return; card.append(el2('div', 'lp-icon', it.icon), el2('div', 'lp-name', `${isNew ? '🆕 ' : ''}${it.name}`), el2('div', 'lp-sub', own ? (worn ? '입는 중' : '내 옷') : lock ? '🔒 보상으로만 받아요' : `🐚 ${it.price}`));
+      if (lock && it.ss) return; card.append(wearCard(s, i, it), el2('div', 'lp-name', `${isNew ? '🆕 ' : ''}${it.name}`), el2('div', 'lp-sub', own ? (worn ? '입는 중' : '내 옷') : lock ? '🔒 보상으로만 받아요' : `🐚 ${it.price}`));
       const r = el2('div', ''), tr = el2('button', 'btn', '👀 입어 보기'), b = el2('button', 'btn', own ? (worn ? '벗기' : '입기') : '사기'); r.style.cssText = 'display:flex;flex-direction:column;gap:4px;width:100%'; tr.style.cssText = 'background:#fff;font-size:13px;padding:5px 4px;width:100%'; b.style.cssText = 'font-size:14px;padding:6px 4px;width:100%';
       tr.onclick = () => { const L = WEAR_DEC.map(k => k === s ? i : bag.wear[k] | 0); dptW.tryCode = 2e9 + L.map(v => Math.min(31, v)).reduce((a, v) => a * 32 + v, 0); dptW.tryUntil = performance.now() + 10000; closeLife(); camYaw = player.heading; camPitch = 0.25; toast(`👀 ${it.icon} ${it.name} 입어 보는 중 (10초) · 마음에 들면 다시 와서 사요`, 'info'); };
       b.disabled = lock || (!own && (bag.shell || 0) < it.price);
@@ -12738,7 +12821,9 @@ function wskCarryTick() { /* ✋ 평소에 들고 다니기 (전쟁 중·오른�
   const one = (a, ws) => { if (!a?.g) return; const car = Number.isInteger(ws) ? Math.floor(ws / 100000) : 0, role = WSK_R[car - 1], hz = a.wearCode ? wearDecode(a.wearCode)[5] | 0 : 0;
     const want = role && !a.sgKey && !hz && !a.propP ? `${role}|${wskOfCode(ws, role)}` : '';
     if ((a.wcarK || '') === want) return; if (a.wcar) { a.wcar.parent?.remove(a.wcar); a.wcar = null; } a.wcarK = want; if (!want) return;
-    const i = wskOfCode(ws, role); a.wcar = sgHeldItem(a, role === 'king' ? 'sol' : role, 1, i ? WSK[role][i] : null); if (role !== 'arch') { a.wcar.rotation.x = 2.75; a.wcar.rotation.z = 0.25; } };
+    const i = wskOfCode(ws, role);
+    a.wcar = sgHeldItem(a, role, 1, i ? WSK[role][i] : null);
+  };
   try { one(player.avatar, myWsCode()); for (const r of remotes.values()) one(r.a, r.target?.ws); } catch (e) { console.warn('wcar', e); } }
 /* ---------- 🎨 4층 디자이너 마켓: 친구가 그린 옷(선생님 ✅ 승인된 것)을 친구가 정한 값(🐚 10~300)으로 사고팔아요
    state/cmk/{파는 기기} {p 값, n 닉네임, at} · state/cmkp/{파는 기기}/{산 기기} {p, at} (산 사람이 써요) → 파는 사람 기기가 들어오면 🐚 받아요 (bag.cmkGot)
@@ -16699,13 +16784,19 @@ const wearDecode = (code) => code >= 2e9 ? (n => [7, 6, 5, 4, 3, 2, 1, 0].map(e 
 const WEAR_CONE = new THREE.ConeGeometry(1, 1, 10), WEAR_TORUS = new THREE.TorusGeometry(1, 0.18, 6, 18);
 function setWear(a, code, wc = 0) {
   code = Number.isInteger(code) && code >= 0 && (code <= 1100000000 || (code >= 2e9 && code < 2e9 + 32 ** 8)) ? code : 0; wc = Number.isInteger(wc) && wc > 0 && wc < 16 ** 5 ? wc : 0; /* 🎨 1108z84 옷 색 */
-  const key = code * 100 + (a.tcode || 0) + (wc ? wc / 2e6 : 0); a.wearCode = code;
-  if (a.wearKey === key) return;
+  const key = code * 100 + (a.tcode || 0);
+  a.wearCode = code;
+  if (a.wearKey === key && a.wearTintCode === wc) return;
+  a.wearTintCode = wc;
+  a.rightAccessory = null;
+  const slots = wearDecode(code);
+  if (a.mark) a.mark.visible = !a.clothD && !WEAR.b[slots[2]]?.rash && !(slots[3] >= 2);
+  if (a.v2Outfit) a.v2Outfit.studentGear.visible = !a.tcode && !slots[2] && !slots[3];
   if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0; a.rodCarry = null; a.shoeFx = 0;
   try { const d = code ? wearDecode(code) : []; rodSkinSet(a, ROD_SK[d[5]] ? d[5] : 10); } catch (e) { } /* 🎣 1108z66 */
   if (a.tlHat) a.tlHat.visible = !wearDecode(code)[0]; // 🧑‍🏫 옷장 모자를 쓰면 선생님 모자는 잠깐 벗어요
   a.wearKey = key; a.wearCover = false; a.wearTal = false; if (!code) { if (!a.tcode && a.badge) a.badge.position.y = 2.75; return; }
-  const [h, f, bk, ob, sx, hz, nk = 0, lh = 0] = wearDecode(code), o = { solid: false }, objs = [], GOLD = 0xFFC93C; if (!WEAR.h[h] && h) return; 
+  const [h, f, bk, ob, sx, hz, nk = 0, lh = 0] = slots, o = { solid: false }, objs = [], GOLD = 0xFFC93C; if (!WEAR.h[h] && h) return; 
   let ws = 'h'; const add = (parent, fn) => { const g = new THREE.Group(); g.userData.ws = ws; parent.add(g); fn(g); objs.push(g); return g; }; /* 🎨 1108z84 ws = 어느 칸 옷인지 (색 바꾸기) */
   if (h) { // 옷장 모자 (선생님도 보여요 · 선생님 모자는 위에서 숨겨요)
     if (a.badge) a.badge.position.y = h === 9 ? 3.45 : h === 10 || h === 13 || h >= 15 ? 3.2 : 3.02;
@@ -16739,7 +16830,7 @@ function setWear(a, code, wc = 0) {
       else if (h === 17) { tal(0xF2C230, 0xF2C230); for (let k = 0; k < 14; k++) { const t = k / 14 * Math.PI * 2; box(g, 0.32, 0.32, 0.22, [0xC8661E, 0xE08A2A][k % 2], Math.sin(t) * 0.7, 1.75 + Math.cos(t) * 0.68, 0.32, { solid: false, rz: -t }); } for (const s2 of [-1, 1]) ball(g, 0.12, 0xF2C230, s2 * 0.4, 2.55, 0.2, o); } // 🦁 사자 탈 (갈기)
       else if (h === 18) { tal(0x4FA84A, 0x6FC85A); for (let k = 0; k < 5; k++) mesh(WEAR_CONE, g, 0.12, 0.26, 0.12, 0xF2C230, 0, 2.6 - k * 0.12, 0.2 - k * 0.2, o); for (let k = 0; k < 6; k++) mesh(WEAR_CONE, g, 0.05, 0.1, 0.03, 0xFFFFFF, -0.33 + k * 0.132, 1.94, 0.54, { solid: false, rz: Math.PI }); for (const s2 of [-1, 1]) ball(g, 0.08, 0xFFE066, s2 * 0.4, 2.3, 0.53, o); } // 🦖 공룡 탈
       else if (h === 21) { crown(0xD93A3A, 2.4); box(g, 1.12, 0.2, 1.12, 0xFFFFFF, 0, 2.06, 0, o); mesh(WEAR_CONE, g, 0.34, 0.6, 0.34, 0xD93A3A, 0.25, 2.62, -0.1, { solid: false, rz: -0.9 }); ball(g, 0.15, 0xFFFFFF, 0.49, 2.8, -0.1, o); } // 🎅 1108c 산타 모자
-      else if (h === 22) { const br = 0x8A5A34; box(g, 1.04, 0.06, 0.1, br, 0, 2.35, 0, o); for (const s2 of [-1, 1]) { box(g, 0.06, 0.32, 0.1, br, s2 * 0.52, 2.2, 0, o); box(g, 0.07, 0.42, 0.07, br, s2 * 0.3, 2.56, 0, { solid: false, rz: -s2 * 0.25 }); box(g, 0.06, 0.22, 0.06, br, s2 * 0.45, 2.64, 0, { solid: false, rz: -s2 * 1.0 }); box(g, 0.06, 0.18, 0.06, br, s2 * 0.24, 2.74, 0, { solid: false, rz: s2 * 0.5 }); } for (const x of [0.12, 0.2]) ball(g, 0.06, 0xE2384A, x, 2.4, 0.06, o); } // 🦌 1108c 루돌프 뿔
+      else if (h === 22) { const br = 0x8A5A34; box(g, 1.04, 0.06, 0.1, br, 0, 2.35, 0, o); for (const s2 of [-1, 1]) { box(g, 0.075, 0.32, 0.1, 0xBE3036, s2 * 0.52, 2.2, 0, o); box(g, 0.095, 0.42, 0.095, br, s2 * 0.3, 2.56, 0, { solid: false, rz: -s2 * 0.25 }); box(g, 0.06, 0.22, 0.06, br, s2 * 0.45, 2.64, 0, { solid: false, rz: -s2 * 1.0 }); box(g, 0.06, 0.18, 0.06, br, s2 * 0.31, 2.74, 0, { solid: false, rz: s2 * 0.5 }); } for (const x of [0.12, 0.2]) ball(g, 0.074, 0xE2384A, x, 2.4, 0.09, o); } // 🦌 1108c 루돌프 뿔
       else if (h === 25) { crown(0x1F4FA8, 2.34, 1.1, 1.96); ball(g, 0.5, 0x1F4FA8, 0, 2.3, 0, { solid: false }); box(g, 0.86, 0.06, 0.42, 0x1F4FA8, 0, 2.02, 0.68, o); for (const s2 of [-1, 1]) box(g, 0.1, 0.4, 0.46, 0x1F4FA8, s2 * 0.56, 1.98, 0.08, o); box(g, 0.24, 0.16, 0.02, 0xFFFFFF, 0, 2.22, 0.56, o); } // ⛑️ 1108z46 타자 헬멧
       else if (h === 24) { crown(0x23232B, 2.32, 1.0, 1.98); box(g, 1.25, 0.07, 1.25, 0x23232B, 0, 2.52, 0, o); ball(g, 0.06, 0xFFD23C, 0, 2.57, 0, o); box(g, 0.03, 0.03, 0.62, 0xFFD23C, 0, 2.57, 0.31, o); cyl(g, 0.03, 0.34, 0xFFD23C, 0, 2.4, 0.62, o); box(g, 0.3, 0.06, 0.22, 0xC0392B, -0.3, 2.59, -0.25, o); box(g, 0.26, 0.04, 0.2, 0xFFFBEE, -0.3, 2.63, -0.25, o); } // 🎓 1108z27 책박사 학사모
       else if (h === 23) { tal(0xF6F8FB, 0xFFFFFF); cyl(g, 0.36, 0.42, 0x2B2B36, 0, 2.74, -0.08, o); cyl(g, 0.37, 0.08, 0xD93A3A, 0, 2.58, -0.08, o); cyl(g, 0.55, 0.05, 0x2B2B36, 0, 2.53, -0.08, o); for (const s2 of [-1, 1]) ball(g, 0.06, 0x2B2B36, s2 * 0.25, 2.26, 0.54, o); } // ⛄ 1108c 눈사람 탈
@@ -16756,7 +16847,14 @@ function setWear(a, code, wc = 0) {
   ws = 'f'; if (f) add(a.head, g => {
     if (f === 1 || f === 5) { const col = f === 5 ? GOLD : 0x3B2F2A; for (const x of [-0.19, 0.19]) mesh(WEAR_TORUS, g, 0.13, 0.13, 0.13, col, x, 1.75, 0.48, f === 5 ? { solid: false, emissive: 0.4 } : o); box(g, 0.12, 0.03, 0.03, col, 0, 1.77, 0.48, o); }
     else if (f === 2) { for (const x of [-0.3, 0.3]) mesh(WEAR_CONE, g, 0.07, 0.03, 0.07, 0xFFD23C, x, 1.6, 0.47, { solid: false, rx: Math.PI / 2 }); }
-    else if (f === 3) { box(g, 0.7, 0.16, 0.04, 0x1E1E26, 0, 1.75, 0.48, o); }
+    else if (f === 3) {
+      box(g, 0.88, 0.046, 0.04, 0x292339, 0, 1.80, 0.515, o);
+      for (const side of [-1, 1]) {
+        box(g, 0.345, 0.21, 0.066, 0x222338, side * 0.21, 1.74, 0.51, o);
+        box(g, 0.035, 0.125, 0.015, 0x83BCDC, side * 0.21 - 0.068, 1.756, 0.548, { ...o, rz: -0.45 });
+        box(g, 0.05, 0.053, 0.46, 0x292339, side * 0.45, 1.8, 0.295, o);
+      }
+    }
     else if (f === 4) { for (const x of [-0.19, 0.19]) mesh(SPH_LO, g, 0.14, 0.12, 0.06, 0x7FD3F2, x, 1.75, 0.49, o); box(g, 0.95, 0.06, 0.06, 0x3E6AC8, 0, 1.75, 0.44, o); }
     else if (f === 6) { // 🎭 별빛 가면 (⭐): 금빛 가면 + 눈가의 별
       box(g, 0.86, 0.24, 0.05, 0x3A2A7A, 0, 1.76, 0.48, { solid: false, emissive: 0.15 }); box(g, 0.9, 0.04, 0.06, GOLD, 0, 1.89, 0.49, { solid: false, emissive: 0.5 }); box(g, 0.9, 0.04, 0.06, GOLD, 0, 1.63, 0.49, { solid: false, emissive: 0.5 });
@@ -16773,12 +16871,23 @@ function setWear(a, code, wc = 0) {
     else if (f === 17) { const k2 = 0x1E1A18; for (const x of [-0.19, 0.19]) { for (const y of [1.865, 1.635]) box(g, 0.28, 0.05, 0.04, k2, x, y, 0.48, o); for (const s of [-1, 1]) box(g, 0.05, 0.28, 0.04, k2, x + s * 0.125, 1.75, 0.48, o); } box(g, 0.12, 0.04, 0.04, k2, 0, 1.79, 0.48, o); for (const s of [-1, 1]) box(g, 0.03, 0.04, 0.5, k2, s * 0.46, 1.8, 0.24, o); } // 🤓 뿔테 안경
     else if (f === 18) { box(g, 0.96, 0.1, 0.96, 0x3E6AC8, 0, 1.76, 0, o); box(g, 0.9, 0.3, 0.05, 0xFFFFFF, 0, 1.76, 0.47, o); box(g, 0.82, 0.22, 0.05, 0xF08A24, 0, 1.76, 0.49, { solid: false, emissive: 0.15 }); } // ⛷️ 스키 고글
     else if (f === 9) { for (const s of [-1, 1]) box(g, 0.17, 0.06, 0.04, 0x1E1A18, s * 0.085, 1.625, 0.47, { solid: false, rz: s * -0.18 }); } // 🥸 안중근 콧수염
-    else if (f === 8) { box(g, 0.06, 0.32, 0.06, 0x2A2A30, 0.5, 1.75, 0.05, o); box(g, 0.32, 0.03, 0.03, 0x2A2A30, 0.36, 1.6, 0.4, { solid: false, ry: -0.6 }); ball(g, 0.06, 0x3A3A44, 0.2, 1.58, 0.5, o); cyl(g, 0.55, 0.05, 0x2A2A30, 0, 2.28, 0, { solid: false, rz: Math.PI / 2 }); } // 🎤 무대 헤드셋 (시즌 1)
+    else if (f === 8) {
+      box(g, 1.12, 0.065, 0.13, 0x2A2A30, 0, 2.36, 0, o);
+      for (const side of [-1, 1]) {
+        box(g, 0.065, 0.62, 0.13, 0x2A2A30, side * 0.55, 2.065, 0, o);
+        cyl(g, 0.175, 0.13, 0x353243, side * 0.56, 1.76, 0, { ...o, rz: Math.PI / 2 });
+        cyl(g, 0.111, 0.025, 0x48CBCD, side * 0.63, 1.76, 0, { ...o, rz: Math.PI / 2 });
+      }
+      box(g, 0.045, 0.04, 0.54, 0x292635, 0.56, 1.65, 0.29, { ...o, rx: 0.25 });
+      box(g, 0.38, 0.04, 0.04, 0x292635, 0.39, 1.585, 0.545, o);
+      ball(g, 0.074, 0x332F46, 0.195, 1.585, 0.545, o);
+    }
     else if (f === 7) { // 💖 하트 안경 (⭐)
       for (const x of [-0.2, 0.2]) { const hg = new THREE.Group(); hg.position.set(x, 1.76, 0.5); g.add(hg); for (const sx of [-0.055, 0.055]) ball(hg, 0.085, 0xFF4F9A, sx, 0.04, 0, { solid: false, emissive: 0.55 }); mesh(WEAR_CONE, hg, 0.12, 0.14, 0.05, 0xFF4F9A, 0, -0.06, 0, { solid: false, emissive: 0.55, rz: Math.PI }); }
       box(g, 0.14, 0.03, 0.03, 0xFF8FC0, 0, 1.79, 0.5, o);
     }
   });
+  ws = 'b';
   const RS = WEAR.b[bk]?.rash; if (RS) { // 👕 래쉬가드: 몸통 · 긴소매 · 수영 레깅스를 옷 위에 덧입혀요
     const [c1, c2, c3] = RS, it = WEAR.b[bk];
     add(a.rig, g => { box(g, 0.84, 0.7, 0.54, c1, 0, 0.92, 0, o); box(g, 0.86, 0.1, 0.56, c3, 0, 1.22, 0, o); box(g, 0.2, 0.5, 0.02, c2, 0, 0.92, 0.275, o);
@@ -16788,9 +16897,15 @@ function setWear(a, code, wc = 0) {
     for (const arm of [a.armL, a.armR]) if (arm) add(arm, g => { box(g, 0.27, 0.48, 0.31, c1, 0, -0.24, 0, o); box(g, 0.28, 0.07, 0.32, c3, 0, -0.46, 0, o); });
     for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.35, 0.44, 0.39, c3, 0, -0.22, 0, o); box(g, 0.36, 0.05, 0.4, c2, 0, -0.06, 0, o); });
   }
-  ws = 'b'; if (bk && !RS) add(a.rig, g => {
+  if (bk && !RS) add(a.rig, g => {
     g.position.set(0, 0, -0.3);
-    if (bk === 1) { box(g, 0.62, 0.7, 0.26, 0xE2584A, 0, 0.95, -0.05, o); box(g, 0.5, 0.25, 0.04, 0xFFD23C, 0, 0.8, -0.19, o); }
+    if (bk === 1) {
+      box(g, 0.65, 0.7, 0.28, 0xD54A40, 0, 0.95, -0.09, o);
+      box(g, 0.53, 0.245, 0.085, 0xF9794D, 0, 0.805, -0.26, o);
+      box(g, 0.56, 0.045, 0.09, 0xFFD369, 0, 0.94, -0.268, o);
+      box(g, 0.24, 0.085, 0.05, 0xFFF3D6, 0, 1.125, -0.228, o);
+      for (const x of [-0.245, 0.245]) box(g, 0.065, 0.11, 0.46, 0x963830, x, 1.23, 0.16, o);
+    }
     else if (bk === 2) { cyl(g, 0.01, 1.4, 0xFFFFFF, 0.3, 1.8, 0, o); ball(g, 0.3, 0xFF7AA8, 0.3, 2.65, 0, o); }
     else if (bk === 3 || bk === 6) { box(g, 0.9, 1.0, 0.05, bk === 6 ? GOLD : 0x6A4AE0, 0, 0.74, -0.02, bk === 6 ? { solid: false, emissive: 0.25 } : o); }
     else if (bk === 4) { mesh(SPH_MID, g, 0.5, 0.45, 0.3, 0x5E8A3A, 0, 0.95, -0.05, o); for (const [x, y] of [[-0.2, 1.1], [0.2, 1.1], [0, 0.8]]) box(g, 0.2, 0.2, 0.05, 0x7DAA4F, x, y, -0.3, o); }
@@ -16800,7 +16915,21 @@ function setWear(a, code, wc = 0) {
       for (const s of [-1, 1]) { const w = new THREE.Group(); w.position.set(s * 0.2, 1.2, -0.05); g.add(w); cols.forEach((c, i) => mesh(SPH_LO, w, 0.46 - i * 0.06, 0.2, 0.05, c, s * (0.32 + i * 0.13), 0.12 - i * 0.13, 0, { solid: false, emissive: 0.45, rz: s * (0.35 + i * 0.12) })); w.userData.flap = s; (a.wearSpin ||= []).push(w); }
       a.wearFx = 8;
     }
-    else if (bk === 18) { mesh(SPH_LO, g, 0.5, 0.56, 0.38, 0x9A6A3A, 0, 0.82, -0.5, o); mesh(SPH_LO, g, 0.18, 0.12, 0.16, 0x7A4E2A, 0, 1.36, -0.5, o); box(g, 0.2, 0.2, 0.2, 0x4A9AE8, -0.16, 1.42, -0.48, { solid: false, rz: 0.3 }); box(g, 0.18, 0.18, 0.18, 0x5FBE5A, 0.14, 1.44, -0.52, { solid: false, rz: -0.25 }); box(g, 0.06, 0.62, 0.05, 0x5A3A22, 0.24, 1.0, 0.0, { solid: false, rz: 0.5 }); } // 🎁 1108z19 선물 자루
+    else if (bk === 18) {
+      mesh(SPH_MID, g, 0.47, 0.51, 0.34, 0xAC7040, 0, 0.86, -0.27, o);
+      cyl(g, 0.17, 0.14, 0x80502E, 0, 1.32, -0.29, o);
+      cyl(g, 0.185, 0.055, 0xF8BF42, 0, 1.30, -0.29, o);
+      for (const side of [-1, 1]) {
+        box(g, 0.065, 0.35, 0.28, 0x794323, side * 0.29, 1.12, -0.07, o);
+        const gift = new THREE.Group();
+        gift.position.set(side * 0.145, 1.42, -0.34);
+        gift.rotation.z = -side * 0.23;
+        g.add(gift);
+        box(gift, 0.23, 0.23, 0.23, side < 0 ? 0x337EC9 : 0x36A366, 0, 0, 0, o);
+        box(gift, 0.046, 0.24, 0.24, 0xFFE497, 0, 0, 0, o);
+        box(gift, 0.24, 0.046, 0.24, 0xFFE497, 0, 0.03, 0, o);
+      }
+    }
     else if (bk === 19) { const cs = [0xC0392B, 0x2F7FD8, 0xF2B640, 0x3E8E41, 0x8E44AD]; cs.forEach((c, k) => { const w = 0.66 - (k % 2) * 0.08; box(g, w, 0.17, 0.5, c, (k % 2 ? 0.04 : -0.03), 0.62 + k * 0.18, -0.12, { solid: false, ry: (k % 3 - 1) * 0.12 }); box(g, w - 0.04, 0.13, 0.04, 0xFFFBEE, (k % 2 ? 0.04 : -0.03), 0.62 + k * 0.18, -0.39, { solid: false, ry: (k % 3 - 1) * 0.12 }); }); for (const s2 of [-1, 1]) box(g, 0.06, 0.8, 0.04, 0x6B4A2A, s2 * 0.22, 1.0, 0.18, o); } // 📚 1108z27 책탑 가방
     else if (bk === 17) { box(g, 0.94, 1.08, 0.05, 0xF4F8FC, 0, 0.71, -0.02, o); box(g, 0.98, 0.1, 0.07, 0xCFE8FF, 0, 1.22, -0.02, o); for (const [x, y] of [[-0.24, 0.95], [0.22, 0.62], [0, 0.32], [0.26, 1.05], [-0.2, 0.45]]) for (const r of [0, 1.05, 2.1]) box(g, 0.16, 0.025, 0.02, 0x6FB8EE, x, y, -0.06, { solid: false, rz: r }); } // 🧥 하얀 눈꽃 망토 (시즌 2)
     else if (bk === 10) { box(g, 0.92, 1.05, 0.05, 0xD9701A, 0, 0.72, -0.02, o); for (const [x, y, c] of [[-0.25, 0.95, 0xC0392B], [0.22, 0.6, 0xF2B640], [0, 0.35, 0xE8913A], [0.28, 1.1, 0xC0392B]]) mesh(CONE, g, 0.12, 0.16, 0.03, c, x, y, -0.06, { solid: false, rz: x * 3 }); } // 🍁 단풍 망토 (시즌 1)
@@ -16815,7 +16944,16 @@ function setWear(a, code, wc = 0) {
   ws = 'o'; if (ob) { const sl = (col, cuff) => { for (const arm of [a.armL, a.armR]) if (arm) add(arm, g => { box(g, 0.28, 0.48, 0.32, col, 0, -0.24, 0, o); if (cuff) box(g, 0.29, 0.07, 0.33, cuff, 0, -0.46, 0, o); }); }; // 👕 1108c 몸 옷
     add(a.rig, g => {
       if (ob === 1) { box(g, 0.9, 0.17, 0.6, 0xD93A3A, 0, 1.24, 0, o); box(g, 0.18, 0.42, 0.06, 0xD93A3A, 0.2, 1.0, 0.31, { solid: false, rz: 0.08 }); for (const y of [0.88, 1.06]) box(g, 0.19, 0.05, 0.065, 0xFFFFFF, 0.2, y, 0.315, o); } // 🧣 빨간 목도리
-      else if (ob === 2) { box(g, 0.86, 0.7, 0.56, 0x2E8B57, 0, 0.92, 0, o); for (const y of [0.74, 1.1]) box(g, 0.87, 0.06, 0.57, 0xFFFFFF, 0, y, 0, o); for (let k = -2; k <= 2; k++) box(g, 0.08, 0.08, 0.02, k % 2 ? 0xFFFFFF : 0xE2384A, k * 0.16, 0.92, 0.285, o); mesh(WEAR_CONE, g, 0.12, 0.2, 0.02, 0xFFD23C, 0, 1.0, 0.29, o); } // 🎄 크리스마스 스웨터
+      else if (ob === 2) {
+        box(g, 0.86, 0.7, 0.57, 0x227650, 0, 0.92, 0, o);
+        for (const y of [0.64, 1.2]) box(g, 0.88, 0.07, 0.58, 0xFFF6DC, 0, y, 0, o);
+        for (const side of [-1, 1]) {
+          for (const x of [-0.30, -0.20, 0.20, 0.30]) box(g, 0.065, 0.065, 0.02, 0xFFF6DC, x, 0.92, side * 0.29, { ...o, rz: Math.PI / 4 });
+          for (let j = 0; j < 3; j++) box(g, 0.27 - j * 0.075, 0.077, 0.026, 0x74D592, 0, 0.82 + j * 0.076, side * 0.29, o);
+          box(g, 0.062, 0.062, 0.03, 0xFFD23C, 0, 1.055, side * 0.29, { ...o, rz: Math.PI / 4 });
+          box(g, 0.066, 0.076, 0.025, 0xE55042, 0, 0.75, side * 0.29, o);
+        }
+      }
       else if (ob === 3) { box(g, 0.62, 0.6, 0.04, 0xFFFFFF, 0, 0.8, 0.27, o); for (const s of [-1, 1]) box(g, 0.05, 0.2, 0.04, 0xFFFFFF, s * 0.2, 1.17, 0.27, o); box(g, 0.3, 0.14, 0.02, 0xE6E6E6, 0, 0.7, 0.295, o); box(g, 0.82, 0.05, 0.52, 0xFFFFFF, 0, 0.92, 0, o); } // 🧑‍🍳 요리사 앞치마
       else if (ob === 4) { box(g, 0.86, 0.62, 0.56, 0xD6F23A, 0, 0.94, 0, o); for (const y of [0.8, 1.02]) box(g, 0.87, 0.05, 0.57, 0xE8EEF2, 0, y, 0, { solid: false, emissive: 0.25 }); box(g, 0.04, 0.6, 0.02, 0x8A9A2A, 0, 0.94, 0.285, o); } // 🦺 형광 조끼
       else if (ob === 8) { box(g, 0.86, 0.7, 0.56, 0xF7F5EE, 0, 0.92, 0, o); for (const x of [-0.3, -0.15, 0.15, 0.3]) box(g, 0.025, 0.7, 0.57, 0x2F5FB8, x, 0.92, 0, o); box(g, 0.88, 0.08, 0.58, 0x1E2A4A, 0, 0.6, 0, o); box(g, 0.22, 0.22, 0.02, 0xE2584A, -0.2, 1.08, 0.29, o); box(g, 0.06, 0.2, 0.02, 0x1E2A4A, 0.2, 1.06, 0.29, o); } // ⚾ 1108z46 티볼 유니폼
@@ -16826,16 +16964,21 @@ function setWear(a, code, wc = 0) {
       else if (ob === 11) { box(g, 0.9, 0.5, 0.6, 0xFF8FB3, 0, 1.06, 0, o); box(g, 0.94, 0.42, 0.62, 0xE2584A, 0, 0.62, 0, o); box(g, 0.2, 0.06, 0.04, 0xFFFFFF, -0.1, 1.24, 0.3, { solid: false, rz: 0.6 }); box(g, 0.2, 0.06, 0.04, 0xFFFFFF, 0.1, 1.24, 0.3, { solid: false, rz: -0.6 }); box(g, 0.08, 0.36, 0.03, 0x8A4FC8, 0.12, 0.96, 0.31, o); box(g, 0.1, 0.06, 0.03, 0x8A4FC8, 0.12, 1.1, 0.31, o); } // 👘 1108z84 한복 (저고리·치마)
       else if (ob === 12) { box(g, 0.92, 0.76, 0.62, 0xF2D23A, 0, 0.9, 0, o); box(g, 0.96, 0.3, 0.52, 0xF2D23A, 0, 1.3, -0.1, o); for (const y of [0.7, 0.88, 1.06]) ball(g, 0.035, 0x2B2B36, 0, y, 0.315, o); box(g, 0.94, 0.04, 0.63, 0xD8B82A, 0, 0.54, 0, o); } // 🧥 1108z84 노란 우비
       else if (ob === 13) { box(g, 0.86, 0.7, 0.56, 0xFFFFFF, 0, 0.92, 0, o); for (const y of [0.66, 0.84, 1.02, 1.2]) box(g, 0.87, 0.07, 0.57, 0x2F6FD8, 0, y, 0, o); } // 🎽 1108z84 줄무늬 티셔츠
-      else if (ob === 14) { box(g, 0.86, 0.56, 0.56, 0x3FB8A8, 0, 1.0, 0, o); box(g, 1.0, 0.5, 0.7, 0x3FB8A8, 0, 0.5, 0, o); box(g, 1.02, 0.06, 0.72, 0xFFFFFF, 0, 0.27, 0, o); box(g, 0.88, 0.08, 0.58, 0xFFFFFF, 0, 0.74, 0, o); ball(g, 0.07, 0xFF8FB3, 0.2, 0.75, 0.3, o); } // 👗 1108z84 원피스
+      else if (ob === 14) { box(g, 0.86, 0.56, 0.56, 0x3FB8A8, 0, 1.0, 0, o); box(g, 1.0, 0.5, 0.7, 0x3FB8A8, 0, 0.5, 0, o); box(g, 1.02, 0.06, 0.72, 0xFFFFFF, 0, 0.27, 0, o); box(g, 1.015, 0.08, 0.715, 0xFFFFFF, 0, 0.74, 0, o); ball(g, 0.07, 0xFF8FB3, 0.2, 0.75, 0.37, o); } // 👗 1108z84 원피스
       else if (ob === 5) { box(g, 0.86, 0.7, 0.56, 0xFAFAFA, 0, 0.92, 0, o); box(g, 0.9, 0.42, 0.58, 0xFAFAFA, 0, 0.47, 0, o); box(g, 0.04, 0.66, 0.02, 0xDADADA, 0, 0.92, 0.285, o); box(g, 0.03, 0.14, 0.02, 0x3E6AC8, 0.24, 1.06, 0.29, o); box(g, 0.16, 0.1, 0.02, 0xE6E6E6, 0.24, 1.0, 0.285, o); } // 🥼 하얀 가운
     });
-    if (ob === 2) sl(0x2E8B57, 0xFFFFFF); else if (ob === 7) sl(0xD62E2E, 0xFFFFFF); else if (ob === 5) sl(0xFAFAFA); else if (ob === 6) sl(0x2E5AAC, 0xFFFFFF); else if (ob === 9) sl(0x2B3A5A, 0xFFFFFF); else if (ob === 10) sl(0x8A6FD8, 0x7258C0); else if (ob === 11) sl(0xFF8FB3, 0x4A9AE8); else if (ob === 12) sl(0xF2D23A); else if (ob === 13) sl(0xFFFFFF, 0x2F6FD8); /* 🆕 1108z84 */
+    if (ob === 2) sl(0x227650, 0xFFF6DC); else if (ob === 7) sl(0xD62E2E, 0xFFFFFF); else if (ob === 5) sl(0xFAFAFA); else if (ob === 6) sl(0x2E5AAC, 0xFFFFFF); else if (ob === 9) sl(0x2B3A5A, 0xFFFFFF); else if (ob === 10) sl(0x8A6FD8, 0x7258C0); else if (ob === 11) sl(0xFF8FB3, 0x4A9AE8); else if (ob === 12) sl(0xF2D23A); else if (ob === 13) sl(0xFFFFFF, 0x2F6FD8); /* 🆕 1108z84 */
     if (ob === 9) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.34, 0.5, 0.38, 0x2B3A5A, 0, -0.25, 0, o); });
     if (ob === 7) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.34, 0.5, 0.38, 0xD62E2E, 0, -0.25, 0, o); });
     if (ob === 6) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.34, 0.5, 0.38, 0x2E5AAC, 0, -0.25, 0, o); box(g, 0.05, 0.5, 0.39, 0xFFFFFF, 0.15, -0.25, 0, o); });
   }
   ws = 'x'; if (sx) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { // 👟 1108c 신발
-    if (sx === 1) { box(g, 0.39, 0.16, 0.52, 0xE2584A, 0, -0.53, 0.06, o); box(g, 0.4, 0.05, 0.53, 0xFFFFFF, 0, -0.6, 0.06, o); box(g, 0.2, 0.02, 0.12, 0xFFFFFF, 0, -0.445, 0.2, o); }
+    if (sx === 1) {
+      box(g, 0.39, 0.17, 0.53, 0xE2584A, 0, -0.52, 0.06, o);
+      box(g, 0.398, 0.055, 0.555, 0xFFF8EE, 0, -0.60, 0.06, o);
+      box(g, 0.38, 0.075, 0.095, 0xFFF8EE, 0, -0.535, 0.293, o);
+      for (const z of [0.13, 0.205]) box(g, 0.205, 0.024, 0.033, 0xFFFFFF, 0, -0.43, z, o);
+    }
     else if (sx === 2) { box(g, 0.38, 0.36, 0.42, 0xF2C230, 0, -0.44, 0.02, o); box(g, 0.39, 0.14, 0.53, 0xF2C230, 0, -0.55, 0.07, o); box(g, 0.4, 0.04, 0.54, 0x5A4A3A, 0, -0.61, 0.07, o); }
     else if (sx === 3) { box(g, 0.39, 0.2, 0.52, 0xF4F4F4, 0, -0.5, 0.06, o); box(g, 0.4, 0.05, 0.53, 0xFF7AA8, 0, -0.44, 0.06, o); box(g, 0.3, 0.04, 0.5, 0x9AA0A8, 0, -0.62, 0.06, o); for (const z of [-0.14, 0.26]) for (const x of [-0.12, 0.12]) cyl(g, 0.07, 0.06, 0xFF7AA8, x, -0.66, z, { solid: false, rz: Math.PI / 2 }); }
     else if (sx === 4) { /* ✨ 1108z83 반짝이 신발 다시: 은빛 신발 + 무지개 반짝이 조각 + 금빛 앞코 + 발목에 도는 별 + 걸을 때 발밑 별가루 (예전엔 그냥 노란 신발처럼 보였어요) */
@@ -16861,17 +17004,18 @@ function setWear(a, code, wc = 0) {
     else if (hz === 9) { /* 🏏 1108z64 티볼 배트: 예전엔 팔 안쪽으로 겹쳐 안 보였어요 → 손에서 앞 · 위 · 바깥으로 비스듬히 들고, 더 굵고 밝게 (뒤에서도 보여요) */
       const sub = new THREE.Group(); sub.position.set(0.02, -0.6, 0.18); sub.quaternion.setFromUnitVectors(new V3(0, 1, 0), new V3(0.5, 0.72, 0.5).normalize()); g.add(sub);
       ball(sub, 0.075, 0x2B2B36, 0, -0.06, 0, o); cyl(sub, 0.05, 0.42, 0x2B2B36, 0, 0.2, 0, o); cyl(sub, 0.075, 0.08, 0xE2584A, 0, 0.43, 0, o); cyl(sub, 0.11, 0.62, 0xF0C068, 0, 0.72, 0, o); ball(sub, 0.11, 0xF0C068, 0, 1.03, 0, o); }
-    else if (hz === 6) { cyl(g, 0.045, 0.3, 0x2B2B36, 0, -0.45, 0.15, o); cyl(g, 0.07, 0.36, 0x9AF0FF, 0, -0.12, 0.15, { solid: false, emissive: 0.9 }); } // 🌟
+    else if (hz === 6) { cyl(g, 0.05, 0.33, 0x2B2B36, 0, -0.44, 0.255, o); cyl(g, 0.085, 0.45, 0x58DFFF, 0, -0.054, 0.255, { solid: false, emissive: 0.9 }); } // 🌟
   };
-  if (hz && hz !== 1 && a.armR) add(a.armR, g => handFx(g, hz)); if (lh && a.armL) { if (lh === 1) { if (hz !== 1) add(a.armL, g => { box(g, 0.3, 0.2, 0.44, 0xD93A3A, 0, -0.48, 0.05, o); box(g, 0.31, 0.06, 0.42, 0xFFFFFF, 0, -0.37, 0.03, o); }); } else if (!ROD_SK[lh]) add(a.armL, g => handFx(g, lh)); } /* 🎣 1108z67 왼손 낚싯대는 그리지 않아요 */
-  ws = 'n'; if (nk) add(nk === 5 || nk === 7 ? (a.head || a.rig) : a.rig, g => { /* 🎀 1108z20 목·귀 장식 */
+  if (hz && hz !== 1 && a.armR) a.rightAccessory = add(a.armR, g => handFx(g, hz)); if (lh && a.armL) { if (lh === 1) { if (hz !== 1) add(a.armL, g => { box(g, 0.3, 0.2, 0.44, 0xD93A3A, 0, -0.48, 0.05, o); box(g, 0.31, 0.06, 0.42, 0xFFFFFF, 0, -0.37, 0.03, o); }); } else if (!ROD_SK[lh]) add(a.armL, g => handFx(g, lh)); } /* 🎣 1108z67 왼손 낚싯대는 그리지 않아요 */
+  ws = 'n'; if (nk) add(nk === 5 || nk === 7 ? (a.head || a.rig) : a.rig, g => { /* 🎀 목·귀 장식 */
+    if (nk !== 5 && nk !== 7) g.position.set(0, -0.045, 0.052);
     if (nk === 1) { for (const s2 of [-1, 1]) box(g, 0.16, 0.14, 0.05, 0xD93A3A, s2 * 0.1, 1.2, 0.3, { solid: false, rz: s2 * 0.35 }); box(g, 0.07, 0.07, 0.06, 0xA82020, 0, 1.2, 0.31, o); }
-    else if (nk === 2 || nk === 4) { for (let k = 0; k < 11; k++) { const t = (k / 10 - 0.5) * Math.PI * 1.1; ball(g, nk === 2 ? 0.045 : 0.075, nk === 2 ? 0xFFFBF0 : [0xFF6B9A, 0xFFD23C, 0xFFFFFF, 0xFF9F43][k % 4], Math.sin(t) * 0.36, 1.24 - Math.cos(t) * 0.12 + 0.12, Math.cos(t) * 0.28 + 0.02, o); } }
-    else if (nk === 3) { box(g, 0.74, 0.06, 0.5, 0xD93A3A, 0, 1.25, 0, o); ball(g, 0.08, 0xFFC93C, 0, 1.17, 0.3, o); }
+    else if (nk === 2 || nk === 4) { for (let k = 0; k < 11; k++) { const t = (k / 10 - 0.5) * Math.PI * 1.1; ball(g, nk === 2 ? 0.045 : 0.075, nk === 2 ? 0xFFFBF0 : [0xFF6B9A, 0xFFD23C, 0xFFFFFF, 0xFF9F43][k % 4], Math.sin(t) * 0.36, 1.24 - Math.cos(t) * 0.18, 0.30 + Math.cos(t) * 0.06, o); } }
+    else if (nk === 3) { box(g, 0.84, 0.066, 0.58, 0xD93A3A, 0, 1.25, 0, o); ball(g, 0.08, 0xFFC93C, 0, 1.17, 0.3, o); }
     else if (nk === 6) { for (const s2 of [-1, 1]) box(g, 0.06, 0.34, 0.03, 0x2E5AAC, s2 * 0.1, 1.08, 0.3, { solid: false, rz: s2 * -0.35 }); cyl(g, 0.12, 0.03, 0xFFC93C, 0, 0.9, 0.31, { solid: false, rx: Math.PI / 2, emissive: 0.3 }); }
     else if (nk === 5 || nk === 7) { for (const s2 of [-1, 1]) { ball(g, 0.04, 0xFFE9A8, s2 * 0.58, 1.48, 0.05, o); if (nk === 5) mesh(SPH_LO, g, 0.06, 0.09, 0.06, 0x9AF0FF, s2 * 0.58, 1.36, 0.05, { solid: false, emissive: 0.5 }); else box(g, 0.1, 0.1, 0.03, 0xFFD23C, s2 * 0.59, 1.36, 0.05, { solid: false, rz: Math.PI / 4, emissive: 0.4 }); } }
   });
-  if (wc) try { wearTint(objs, wc); } catch (e) { } a.wearObjs = objs; a.wearHatG = h ? objs[0] : null; a.wearCover = [1, 2, 4, 6, 11, 12, 20, 21].includes(h); a.wearTal = h === 10 || h === 13 || (h >= 15 && h <= 18) || h === 23; /* 🎧 1107u 귀마개(19)·방울 털모자(20)는 탈이 아니에요 → 머리카락 그대로 · 털모자는 윗머리만 */ /* 🎩 1102m 머리를 감싸는 모자면 윗머리를 숨겨요 */ if (a.ttHead && a.wearHatG) a.wearHatG.visible = false; // 🏅 칭호 머리 장식을 달면 옷장 모자는 잠깐 벗어요
+  if (wc) try { wearTint(objs, wc); } catch (e) { } a.wearObjs = objs; a.wearHatG = h ? objs[0] : null; a.wearCover = [1, 2, 4, 6, 11, 12, 20, 21, 24, 25, 26, 27].includes(h); a.wearTal = h === 10 || h === 13 || (h >= 15 && h <= 18) || h === 23; /* 🎧 1107u 귀마개(19)·방울 털모자(20)는 탈이 아니에요 → 머리카락 그대로 · 털모자는 윗머리만 */ /* 🎩 1102m 머리를 감싸는 모자면 윗머리를 숨겨요 */ if (a.ttHead && a.wearHatG) a.wearHatG.visible = false; // 🏅 칭호 머리 장식을 달면 옷장 모자는 잠깐 벗어요
 }
 const WEAR_SETS = [ /* 👔 1108z19 의상 세트: 한 번에 입기 · 없는 옷은 20% 싸게 한꺼번에 */
   { icon: '🎅', n: '산타 세트', it: { h: 21, o: 7, b: 18, x: 7, z: 7 }, d: '모자 · 옷 · 선물 자루 · 부츠 · 종' },
@@ -16906,7 +17050,7 @@ function wearLeftBox(box) { /* 🤲 1108z20 왼손 소품: 손 소품 중 내가
   const L = WEAR.z.map((it, i) => [it, i]).filter(([it, i]) => it && i && !ROD_SK[i] && wearOwn('z', i)), cur = bag.wear.l | 0;
   box.append(el2('h3', 'lp-sec', `🤲 왼손 소품 ${cur && WEAR.z[cur] ? `· 지금: ${WEAR.z[cur].icon} ${WEAR.z[cur].name}` : ''}`), el2('p', 'hint', '✋ 손 소품 칸에서 산 것 중에 골라 왼손에도 들어요 (오른손과 따로 · 같은 것도 돼요)'));
   if (!L.length) { box.append(el2('p', 'vempty', '아직 손 소품이 없어요 · 아래 ✋ 손 소품 칸에서 사요')); return; }
-  const grid = el2('div', 'lp-grid'); for (const [it, i] of L) { const worn = cur === i, c = el2('div', 'lp-card' + (worn ? ' done' : '')), b = el2('button', 'btn lp-btn', worn ? '빼기' : '왼손에 들기'); c.append(el2('div', 'lp-icon', it.icon), el2('div', 'lp-name', it.name)); b.onclick = () => { bag.wear.l = worn ? 0 : i; saveBag(); playSfx('pick'); refillLife(); }; c.append(b); grid.append(c); }
+  const grid = el2('div', 'lp-grid'); for (const [it, i] of L) { const worn = cur === i, c = el2('div', 'lp-card' + (worn ? ' done' : '')), b = el2('button', 'btn lp-btn', worn ? '빼기' : '왼손에 들기'); c.append(wearCard('l', i, it), el2('div', 'lp-name', it.name)); b.onclick = () => { bag.wear.l = worn ? 0 : i; saveBag(); playSfx('pick'); refillLife(); }; c.append(b); grid.append(c); }
   box.append(grid);
 }
 function wearCopyBox(box) { /* 👯 1108z16 친구 옷 따라 입기: 접속한 친구 옷을 보고 · 내가 가진 옷만 바로 입어요 (없는 옷은 알려 줘요) */
@@ -16936,7 +17080,7 @@ function openWardrobe() {
         if (!i) return;
         const key = slot + i, own = wearOwn(slot, i), worn = bag.wear[slot] === i, card = el2('div', 'lp-card' + (worn ? ' done' : '') + (it.star ? ' rk-star' : ''));
         if (!own && it.ss && !SSN_REW[ssnNow()?.id || '']?.some(r => r[1] === key)) return; // 지난 시즌 보상은 받은 사람만 보여요
-        card.append(el2('div', 'lp-icon', it.icon), el2('div', 'lp-name', it.name), el2('div', 'lp-sub', own ? (worn ? '입는 중' : '내 옷') : it.bk ? `🔥 연속 독서 ${it.bk}일` : it.tb ? `⚾ 티볼 ${it.tb}` : it.pe ? `🏃 체육력 Lv${it.pe}` : it.kk ? '🎭 꿈끼왕 칭호' : it.ss ? `🗓️ ${it.ss}` : it.star ? '⭐ 랭킹 보상' : it.badge ? `🏅 도감 ${it.badge}%` : `🐚 ${it.price}`));
+        card.append(wearCard(slot, i, it), el2('div', 'lp-name', it.name), el2('div', 'lp-sub', own ? (worn ? '입는 중' : '내 옷') : it.bk ? `🔥 연속 독서 ${it.bk}일` : it.tb ? `⚾ 티볼 ${it.tb}` : it.pe ? `🏃 체육력 Lv${it.pe}` : it.kk ? '🎭 꿈끼왕 칭호' : it.ss ? `🗓️ ${it.ss}` : it.star ? '⭐ 랭킹 보상' : it.badge ? `🏅 도감 ${it.badge}%` : `🐚 ${it.price}`));
         const b = el2('button', 'btn lp-btn', own ? (worn ? '벗기' : '입기') : it.bk ? '🔒 독서 보상' : it.tb ? '🔒 티볼 보상' : it.pe ? '🔒 체육력 보상' : it.kk ? '🔒 꿈끼왕 보상' : it.ss ? '🔒 시즌 보상' : it.star ? '🔒 1~3등 보상' : it.badge ? '배지 필요' : '사기');
         b.disabled = !own && (!!it.bk || !!it.tb || !!it.pe || !!it.kk || !!it.ss || !!it.star || !!it.badge || (bag.shell || 0) < it.price);
         b.onclick = () => {
@@ -26853,12 +26997,15 @@ function sgTipFx(g, x, y, z, big = 1) { // 무기 끝: 반짝이·🔥 불꽃이
 }
 function sgHeldItem(a, role, gr = 0, sk = null) { // 공방전과 마을에서 같은 직업별 무기 모델을 쓴다.
   const g = new THREE.Group(), o = { solid: false, surf: null }, eg = Math.max(gr >= 2 ? SG_GRADE.glow[gr] : 0, sk?.e || 0), ob = eg ? { ...o, emissive: eg } : o, bl = sk?.bl ?? SG_GRADE.blade[gr] ?? SG_GRADE.blade[1], HD = sk?.hd; (a.hand || a.armR).add(g);
+  g.userData.weaponRole = role;
   if (sk?.mk) {
     const tip = wskBuild(g, sk.mk, eg);
+    if (role === 'arch') g.rotation.x = 1.18;
+    else if (role === 'sol' || role === 'king') g.rotation.y = 0.52;
     sgTipFx(g, ...tip);
     return g;
   }
-  if (role === 'arch') { g.rotation.x = -0.2; const bc = sk?.bw ?? SG_GRADE.bow[gr] ?? 0x8A5A34; const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035 + gr * 0.006, 6, 20, Math.PI * 0.95), new THREE.MeshStandardMaterial({ color: bc, roughness: 0.8, emissive: eg ? bc : 0, emissiveIntensity: eg })); sgTipFx(g, 0, -0.15, 0.05, 1.3); arc.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.025); arc.position.set(0, -0.15, 0.05); g.add(arc); cyl(g, 0.008, 1.08, sk?.st ?? 0xF4EEDC, 0, -0.15, -0.0, o); return g; } // 🏹 활
+  if (role === 'arch') { g.rotation.x = 1.18; const bc = sk?.bw ?? SG_GRADE.bow[gr] ?? 0x8A5A34; const arc = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035 + gr * 0.006, 6, 20, Math.PI * 0.95), new THREE.MeshStandardMaterial({ color: bc, roughness: 0.8, emissive: eg ? bc : 0, emissiveIntensity: eg })); sgTipFx(g, 0, -0.15, 0.05, 1.3); arc.rotation.set(0, Math.PI / 2, Math.PI / 2 + Math.PI * 0.025); arc.position.set(0, -0.15, 0.05); g.add(arc); cyl(g, 0.008, 1.08, sk?.st ?? 0xF4EEDC, 0, -0.15, -0.0, o); return g; } // 🏹 활
   if (role === 'gen') { g.rotation.x = -1.35; cyl(g, 0.045, 1.5, HD ?? 0x5A3A22, 0, -0.45, 0, o); box(g, 0.1 + gr * 0.02, 0.62 + gr * 0.06, 0.03, bl, 0.07, -1.45, 0, ob); mesh(CONE, g, 0.07, 0.2, 0.03, bl, 0.07, -1.85 - gr * 0.03, 0, { ...ob, rx: Math.PI }); box(g, 0.26, 0.06, 0.1, sk?.gd ?? 0xC0392B, 0, -1.12, 0, o); sgTipFx(g, 0.07, -1.6, 0); return g; } // 🎖️ 언월도
   if (role === 'smith') { g.rotation.x = -1.35; const hc = sk?.hc ?? SG_GRADE.head[gr] ?? 0x6E7682; cyl(g, 0.045, 0.85, HD ?? 0x7A5436, 0, -0.38, 0, o); box(g, 0.22, 0.24, 0.5, hc, 0, -0.85, 0, ob); box(g, 0.24, 0.26, 0.08, gr >= 3 ? 0xFFE58A : 0x8C95A3, 0, -0.85, 0.26, ob); sgTipFx(g, 0, -0.85, 0.3); }
   else if (role === 'sol' || role === 'king') { g.rotation.x = -1.35; const L = 0.95 + gr * 0.1; cyl(g, 0.04, 0.3, HD ?? 0x5A3A22, 0, -0.1, 0, o); box(g, 0.36 + gr * 0.04, 0.06, 0.1, sk?.gd ?? (gr >= 3 ? 0xF2C230 : 0xC9A65E), 0, -0.27, 0, gr >= 3 || sk ? ob : o); box(g, 0.08 + gr * 0.01, L, 0.025, bl, 0, -0.3 - L / 2, 0, ob); mesh(CONE, g, 0.06 + gr * 0.005, 0.14, 0.025, bl, 0, -0.37 - L, 0, { ...ob, rx: Math.PI }); sgTipFx(g, 0, -0.3 - L * 0.75, 0); }
@@ -35745,14 +35892,14 @@ function clothCanvas(d, px = 96, bg = '#E8EEF6') { const c = document.createElem
   for (let i = 0; i < CLOTH_N * CLOTH_N; i++) { const k = parseInt(d[i], 16); if (!k) continue; x.fillStyle = CLOTH_PAL[k]; x.fillRect((i % CLOTH_N) * s, Math.floor(i / CLOTH_N) * s, s, s); } return c; }
 function setCloth(a, d) { // 앞판 그림 입히기 ('' = 벗기)
   d = clothOk(d) ? d : ''; if ((a.clothD || '') === d) return; a.clothD = d;
-  if (!d) { if (a.clothP) a.clothP.visible = false; if (a.mark) a.mark.visible = true; return; }
+  if (!d) { if (a.clothP) a.clothP.visible = false; if (a.mark) a.mark.visible = !clothCoat(a); return; }
   if (!a.clothP) { a.clothP = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.64), new THREE.MeshLambertMaterial({ transparent: true, alphaTest: 0.5 })); a.clothP.position.set(0, 0.92, 0.256); a.rig.add(a.clothP); }
   a.clothP.material.map = clothTex(d); a.clothP.material.needsUpdate = true; a.clothP.visible = true; if (a.mark) a.mark.visible = false;
 }
 const clothShopD = (k) => clothOk(S.clothshop?.[k]?.d) ? S.clothshop[k].d : '';
 function clothOfCode(u, cf, mine) { if (cf === 'm') { const c = S.cloth?.[u]; return c && clothOk(c.d) && (mine || c.ok) ? c.d : ''; } if (typeof cf === 'string' && cf.startsWith('s:')) return clothShopD(cf.slice(2)); if (typeof cf === 'string' && cf.startsWith('u:')) { const c = S.cloth?.[cf.slice(2)]; return c && c.ok && clothOk(c.d) ? c.d : ''; } /* 🛒 1108z84 디자이너 마켓 */ return ''; }
 const clothMyCode = () => { const c = bag.cf || ''; if (c === 'm') return S.cloth?.[backend?.uid] ? 'm' : ''; if (c.startsWith('s:')) return bag.own['cs:' + c.slice(2)] && S.clothshop?.[c.slice(2)] ? c : ''; if (c.startsWith('u:')) return bag.own['cm:' + c.slice(2)] && S.cloth?.[c.slice(2)]?.ok ? c : ''; return ''; };
-const clothCoat = (a) => { const d = wearDecode(Math.floor((a.wearKey || 0) / 100)); return d[2] === 16 || (d[3] >= 2 && d[3] <= 6) || (d[3] >= 9 && d[3] <= 14); }; /* 👕 1108c 몸 옷(스웨터·앞치마·조끼·가운)도 앞판 그림을 가려요 */ // 🧥 안중근 코트를 입으면 앞판은 가려져요
+const clothCoat = (a) => { const d = wearDecode(Math.floor((a.wearKey || 0) / 100)); return !!WEAR.b[d[2]]?.rash || d[3] >= 2; }; /* 👕 1108c 몸 옷(스웨터·앞치마·조끼·가운)도 앞판 그림을 가려요 */ // 🧥 안중근 코트를 입으면 앞판은 가려져요
 function clothTick(dt) {
   if (!joined || (clothW.t = (clothW.t || 0) - dt) > 0) return; clothW.t = 0.5;
   if (player.avatar) { setCloth(player.avatar, clothOfCode(backend.uid, clothMyCode(), true)); if (player.avatar.clothP) player.avatar.clothP.visible = !!player.avatar.clothD && !clothCoat(player.avatar); }
