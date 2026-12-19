@@ -3705,3 +3705,9 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 🗓️ 시즌 탭: 시즌 고르기(기존, 제목만 바꿈) + 시즌 날짜 정하기. state/ssnd {s1|s2|fin: {f, t}} (UTC 날 번호, t ≥ f) · ssnApply()가 SSNS from/to를 덮어씀 (없으면 SSNS_DEF 처음 날짜) · ssnNow()와 2초 interval에서 호출 · 겹치면 안내만(앞 시즌 우선)
 - 규칙: state/ssnd 추가 ($id s1|s2|fin, f·t 정수, t ≥ f, $other false)
 - 📦 우리 반 타임캡슐 관리 칸이 어느 탭에도 없어 숨어 있던 것 → 🗓️ 시즌 탭으로
+
+## §495 1108z88 해변 상점가 건물 삭제
+- buildShopStreet 함수와 호출 삭제 (모래사장 x≈66~73, z 70~140의 가게 7채 · 간판 · 판매대 · 충돌체 · E 누르기 지점 사라짐)
+- SHOPS 목록은 남김 → 🏬 백화점 1층 가게 카운터 · 🕵️ 히든 미션 「상점가 한 바퀴」가 그대로 씀
+- 미션: 옷가게(wear)는 백화점 2층 openDeptWear에서 hmShop('wear') 기록 · 힌트 문구를 백화점으로
+- 백화점 안내판의 "바닷가 상점가도 열려 있어요" 문구 삭제 · 조선소(배 만들기)는 그대로

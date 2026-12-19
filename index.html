@@ -12533,7 +12533,7 @@ function openDeptLift(cur) { openLife('🛗 엘리베이터', (box) => { box.tex
     b.onclick = () => { closeLife(); playSfx('pick'); deptGo(DPT.x0 + 4.5, k * DPT.fh, 0, Math.PI / 2, `🛗 ${F.n}(으)로 ${k > cur ? '올라가는' : '내려가는'} 중…`); }; box.append(b); } }); }
 function openDeptInfo() { openLife('ℹ️ 무지개 백화점 안내', (box) => { box.textContent = ''; box.append(el2('p', 'hint', '↗️ 아트리움 에스컬레이터(파란 줄 = 올라가기 · 주황 줄 = 내려가기)에 서 있으면 저절로 움직여요 · 🛗 엘리베이터는 서쪽 벽 가운데'));
   for (let k = DPT.nf - 1; k >= 0; k--) { const F = DPT_FL[k], c = el2('div', 'lp-card done'); c.style.cssText = 'display:block;text-align:left;padding:10px 14px;margin:6px 0'; c.append(el2('b', '', `${F.n} ${F.icon} ${F.t}`), el2('div', 'hint', F.d)); box.append(c); }
-  box.append(el2('p', 'hint', '바닷가 상점가의 가게들도 그대로 열려 있어요 (같은 가게예요).')); }); }
+  }); }
 /* ---------- 👗 2층 옷가게: 새 옷 · 입어 보기(10초) · 사기 · 🎨 색 바꾸기
    옷 색: bag.wcol {h, o, b, x, n} 0 = 원래 색 · 1~14 WEAR_COLS → 접속 정보 wc (4비트 × 5칸) → 친구 화면에도 · 흰색·검정·살색 부분은 그대로 두고 색 있는 부분만 바꿔요 ---------- */
 const WEAR_COLS = [null, { n: '빨강', c: '#E2443A', h: 0.0 }, { n: '주황', c: '#F28C28', h: 0.075 }, { n: '노랑', c: '#F2C230', h: 0.14 }, { n: '연두', c: '#8FD84A', h: 0.25 }, { n: '초록', c: '#3FA85A', h: 0.37 }, { n: '민트', c: '#4FD0B8', h: 0.47 }, { n: '하늘', c: '#5FC0F0', h: 0.55 }, { n: '파랑', c: '#3E6AE0', h: 0.62 }, { n: '보라', c: '#8A4FC8', h: 0.76 }, { n: '분홍', c: '#FF7AB0', h: 0.92 }, { n: '검정', c: '#2B2B36', l: 0.13 }, { n: '하양', c: '#F6F6F6', l: 0.93 }, { n: '금빛', c: '#E8C547', h: 0.13, s: 0.85, ll: 0.55 }, { n: '은빛', c: '#C8CED6', s: 0.05, ll: 0.78 }];
@@ -12620,7 +12620,7 @@ function wearCard(slot, i, it) {
   return tile;
 }
 const DPT_WEAR_NEW = { o: [9, 10, 11, 12, 13, 14], h: [26, 27], x: [8, 9] };
-function openDeptWear(slot0 = 'o') { dptW.wTab = dptW.wTab && slot0 === dptW.wSlot0 ? dptW.wTab : slot0; dptW.wSlot0 = slot0;
+function openDeptWear(slot0 = 'o') { try { hmShop('wear'); } catch (e) { } /* 🕵️ 1108z88 상점가 한 바퀴 미션: 옷가게는 2층 */ dptW.wTab = dptW.wTab && slot0 === dptW.wSlot0 ? dptW.wTab : slot0; dptW.wSlot0 = slot0;
   openLife('👗 무지개 백화점 옷가게', (box) => { box.textContent = '';
     box.append(el2('p', 'lp-big', `🐚 내 조개돈 ${bag.shell || 0}`), el2('p', 'hint', '👀 입어 보기를 누르면 10초 동안 내 캐릭터가 입어 봐요 · 산 옷은 🎨 옷 색 바꾸기에서 색을 바꿀 수 있어요'));
     const tabs = el2('div', 'row-center wrap'); for (const s of ['o', 'h', 'x', 'b', 'n', 'f', 'z']) { const b = el2('button', 'btn', `${WEAR_SLOT[s]}${DPT_WEAR_NEW[s] ? ' 🆕' : ''}`); b.style.cssText = `font-size:15px;padding:6px 10px;background:${dptW.wTab === s ? '#FFD23C' : '#fff'}`; b.onclick = () => { dptW.wTab = s; refillLife(); }; tabs.append(b); } box.append(tabs);
@@ -12874,23 +12874,7 @@ const SHOP_X = 70.6, SHOPS = [
   { k: 'coin', z: 130, icon: '🪙', n: '반 공동 구매소', d: '반 동전 · 탈것 · 반 이벤트', col: 0xD9A82A, run: () => openCoinStore() },
   { k: 'boat', z: 140, icon: '⛵', n: '배 가게', d: '배 재료 · 배 색 · 깃발', col: 0x2F8FD0, run: () => openBoatShop() },
 ];
-function buildShopStreet() {
-  const g = new THREE.Group(); g.name = 'ShopStreet'; scene.add(g); const o = { solid: false };
-  for (const S0 of SHOPS) {
-    const x = SHOP_X, z = S0.z, c = S0.col;
-    box(g, 4.2, 3.0, 5.6, 0xFFF6E6, x + 0.3, 1.5, z);                                    // 몸 (부딪혀요)
-    box(g, 4.4, 0.4, 5.8, shade(c, 0.85), x + 0.3, 3.1, z, o);                           // 지붕 띠
-    for (let k = 0; k < 6; k++) box(g, 1.6, 0.08, 0.93, k % 2 ? 0xFFFFFF : c, x - 2.4, 2.75, z - 2.33 + k * 0.93, { solid: false, rz: 0.35 }); // 줄무늬 차양
-    box(g, 0.9, 1.0, 4.4, shade(c, 1.1), x - 2.05, 0.5, z);                              // 가게 앞 판매대
-    box(g, 1.0, 0.08, 4.6, 0xFFFFFF, x - 2.05, 1.04, z, o);
-    box(g, 0.06, 1.5, 3.4, 0x3B2F2A, x - 1.78, 1.95, z, o);                              // 가게 안 (어두운 창)
-    signPlane(g, [`${S0.icon} ${S0.n}`], 4.2, 0.9, x - 1.82, 3.75, z, { font: 46, pad: 4, fg: '#3B2F2A', bg: '#FFFFFF', stroke: false }).rotation.y = -Math.PI / 2;
-    for (let k = 0; k < 3; k++) ball(g, 0.22, [c, 0xFFD23C, 0xFFFFFF][k], x - 2.05, 1.3, z - 1.2 + k * 1.2, o); // 판매대 위 물건
-    addInteract({ pos: new V3(x - 3.4, 1, z), r: 2.8, text: () => [`${S0.icon} ${S0.n}`, S0.d], run: () => { try { hmShop(S0.k); } catch (e) { } S0.run(); } });
-  }
-  makeLabel(g, ['🛍️ 해변 상점가', '우리 집 마을 동쪽 모래사장'], 1.4, 66, 5.8, 64);
-  registerSolids(g, 'shops'); batchStatic(g);
-}
+/* 🗑️ 1108z88 해변 상점가 건물 지움 → 가게는 모두 🏬 무지개 백화점 1·2층에서 열어요 (SHOPS 목록은 백화점이 그대로 써요) */
 const YARD_PRICE = { branch: 15, stone: 15, fruit: 20, bug: 30, fish: 30, shell: 30, hv: 40 };
 const yardPrice = (r) => Object.entries(r.need).reduce((a, [k, n]) => a + (YARD_PRICE[k] || 20) * n, 0);
 function openYardShop(tab = 'yard') {
@@ -21314,6 +21298,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z88', d: '12월 19일', items: ['🛍️ 해변 상점가 건물이 없어졌어요 → 가게는 모두 🏬 무지개 백화점에 있어요'] },
   { id: '1108z87', d: '12월 19일', items: ['🧑‍🏫 선생님 관리 화면을 간단하게 정리했어요 (🗓️ 시즌 탭 · 시즌 날짜를 선생님이 정해요)'] },
   { id: '1108z86', d: '12월 18일', items: ['⚔️ 무기 스킨을 직업마다 하나씩 새 모양으로! 🎖️ 비취 창 · ⚔️ 푸른 보석 검 · 👑 황금 왕의 검 · 🏹 청록 황금 활 · ⚒️ 용암 망치 (예전에 산 스킨은 🐚로 돌려줘요)'] },
   { id: '1108z85', d: '12월 18일', items: ['🦅 독수리를 새로 만들었어요: 큰 흰 머리 · 노란 갈고리 부리 · 겹겹 날개 · 노란 발톱', '🦕 새 탈것 「스테고 공룡」! 🚲 탈것 가게에서 🐚 2000개 · 네 다리로 쿵쿵 걷고 꼬리를 흔들어요'] },
@@ -36167,7 +36152,7 @@ const HM = [
   { k: 'dance', icon: '🕺', n: '분수 앞 댄스왕', hint: '광장 분수 앞에서 신나게 몸을 움직여 봐요 (몸짓 Q)' },
   { k: 'peak', icon: '🏔️', n: '뒷산 꼭대기 정복', hint: '마을 북쪽 뒷산 가장 높은 곳에 올라가 봐요' },
   /* 🗑️ 1108u 빈백 독서가 삭제 */
-  { k: 'shops', icon: '🛍️', n: '상점가 한 바퀴', hint: '하루에 해변 상점가 가게 8곳을 모두 들러 봐요' },
+  { k: 'shops', icon: '🛍️', n: '상점가 한 바퀴', hint: '하루에 무지개 백화점 가게를 모두 들러 봐요 (1층 가게 + 2층 옷가게)' },
   { k: 'isles', icon: '🏝️', n: '보물섬 탐험가', hint: '하루에 바다의 섬 4곳 보물상자를 모두 열어 봐요' },
   { k: 'crew', icon: '👫', n: '인기 많은 선장', hint: '내 배에 친구 3명을 태우고 바다를 달려 봐요' },
   { k: 'cart5', icon: '🚴', n: '레일바이크 만점', hint: '광산 안 레일바이크로 광맥 5곳 문제를 모두 맞혀 봐요' },
@@ -37356,7 +37341,7 @@ function openTbT() {
       if (!r?.ok) toast('⚠️ 경기를 열지 못했어요 (database.rules.json 게시 필요)', 'warn'); else toast('⚾ 경기를 열었어요! 이 기기가 심판이에요', 'success'); }, '#9BE08A'));
   }; draw(); });
 }
-buildBeach(); /* 🗑️ 1106m 모래성 지움 (buildSand) */ buildShopStreet(); try { buildDeptExt(); buildDeptIn(); } catch (e) { console.warn('dept', e); } /* 🏬 1108z84 */ buildVilDecor('hv'); buildEgHall(); buildRunHall(); /* 🏃 1108z32 예전 의자 달리기장(buildMrunHall) 대신 */ buildCapsMachine(); buildVilDecor('ev'); buildSeaFun(); /* 🛒 수레 레이스는 1024b에 없앴어요 (광산 안 레일바이크로) */ buildEngHunt(); initTalk(); buildBoardCafe(); buildBoardRooms(); buildGwacheo(); initBoard(); initVname();
+buildBeach(); /* 🗑️ 1106m 모래성 지움 (buildSand) */ /* 🗑️ 1108z88 buildShopStreet */ try { buildDeptExt(); buildDeptIn(); } catch (e) { console.warn('dept', e); } /* 🏬 1108z84 */ buildVilDecor('hv'); buildEgHall(); buildRunHall(); /* 🏃 1108z32 예전 의자 달리기장(buildMrunHall) 대신 */ buildCapsMachine(); buildVilDecor('ev'); buildSeaFun(); /* 🛒 수레 레이스는 1024b에 없앴어요 (광산 안 레일바이크로) */ buildEngHunt(); initTalk(); buildBoardCafe(); buildBoardRooms(); buildGwacheo(); initBoard(); initVname();
 buildPretty();
 buildMountain();
 buildTbField(); /* ⚾ 1108z46 */
