@@ -513,6 +513,19 @@
   .ride-row .ride-ic { font-size: 32px; width: 44px; text-align: center; }
   .ride-row .ride-tx { flex: 1; display: flex; flex-direction: column; font-size: 16px; }
   .ride-row .ride-tx b { font-size: 18px; }
+  /* 🏆 1108z89 시상식: 화면 위 버튼을 숨기고 장면만 · 선생님 진행 막대 */
+  body.aw-on > *:not(#scene):not(.modal):not(#toast):not(#awBar):not(#awCount):not(#awMsg):not(script):not(style) { visibility: hidden !important; }
+  #awBar { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 60; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; max-width: min(96vw, 1100px); padding: 8px 10px; background: rgba(255,250,238,0.96); }
+  #awBar[hidden], #awCount[hidden], #awMsg[hidden] { display: none; }
+  #awBar .aw-info { flex: 1 1 100%; text-align: center; font-weight: 800; font-size: 15px; }
+  #awBar .aw-reason { font-weight: 600; font-size: 17px; line-height: 1.5; max-height: 7em; overflow: auto; margin-top: 4px; white-space: pre-wrap; }
+  #awBar .aw-thumb { height: 64px; border-radius: 6px; border: 2px solid #F5C54D; }
+  #awBar .pulse { animation: awPulse 0.8s infinite alternate; } @keyframes awPulse { to { background: #FFD23C; } }
+  #awCount { position: fixed; inset: 0; z-index: 59; display: grid; place-items: center; font-size: min(38vh, 320px); font-weight: 900; color: #FFF6E2; text-shadow: 0 0 30px rgba(255,200,80,0.9), 0 6px 0 #B8860B; pointer-events: none; }
+  #awMsg { position: fixed; left: 0; right: 0; top: 24vh; transform: translateY(-50%); z-index: 58; text-align: center; font-weight: 900; font-size: clamp(24px, 4.3vw, 76px); letter-spacing: 0.02em; color: #FFF4D6; text-shadow: 0 0 18px rgba(255,214,120,0.75), 0 4px 0 rgba(40,30,90,0.55); pointer-events: none; padding: 0 4vw; transition: opacity 0.4s; }
+  body.aw-cap #awBar, body.aw-cap #awCount, body.aw-cap #awMsg { visibility: hidden !important; }
+  body.aw-flash::after { content: ''; position: fixed; inset: 0; background: #fff; opacity: 0.85; z-index: 70; pointer-events: none; animation: awFlash 0.38s forwards; } @keyframes awFlash { to { opacity: 0; } }
+  .aw-row { border-bottom: 1px dashed #E5D7B5; padding: 4px 0; gap: 4px; }
   #emoteBtn {
     position: fixed; right: calc(20px + env(safe-area-inset-right, 0px)); bottom: calc(96px + var(--safe-bottom));
     width: 52px; height: 52px; padding: 0; border-radius: 50%; font-size: 26px; background: #fff;
@@ -1132,6 +1145,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
 </header>
 
 <div id="toast" class="hide" role="status" aria-live="polite"></div>
+<div id="awBar" class="sticker" hidden role="group" aria-label="시상식 진행"></div><div id="awCount" hidden aria-live="assertive"></div><div id="awMsg" hidden></div>
 
 <button id="heroChip" class="btn hidden" style="position:fixed;left:50%;transform:translateX(-50%);top:104px;z-index:30;font-size:15px;padding:6px 14px;background:#FFF6C8;border:3px solid #FFC83A;border-radius:999px;box-shadow:0 2px 6px #0003">🌟</button>
 <button id="miniBtn" class="hidden" aria-label="지도 크게 보기 (M)" title="지도 크게 보기 (M)"><canvas id="miniMap" width="150" height="150" aria-hidden="true"></canvas></button>
@@ -1561,6 +1575,11 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <h3>📦 우리 반 타임캡슐</h3>
     <p class="hint">광장 📦 타임캡슐에 학생들이 올해의 나를 탭으로 골라 넣어요. 방학식 날 열고 🎁 하나씩 꺼내면 모든 화면에 크게 나와요.</p>
     <div class="row-center"><button class="btn" id="tpTcap" style="background:#FFE7A8">📦 타임캡슐 관리</button></div>
+    <h3>🏆 우리 반 시상식</h3>
+    <p class="hint">뒷산 아래 시상식장에서 열어요. 상을 적어 두고 <b>시상식 시작</b> → 아래 진행 막대로 입장 → 호명 → 트로피 수여 → 단체사진 → 엔딩을 넘겨요. 음악은 이 기기에서만 나와요 (학생 기기는 같은 장면만).</p>
+    <div class="row-center wrap"><label>학급 이름 <input id="awCls" class="tinput" maxlength="30" style="width:12em"></label><label>마지막 문구 <input id="awMsgIn" class="tinput" maxlength="40" style="width:16em"></label></div>
+    <div id="awListBox"></div>
+    <div class="row-center wrap"><button class="btn" id="awAdd" type="button" style="background:#fff">➕ 상 추가</button><button class="btn" id="awSave" type="button" style="background:#E3F6DC">💾 상 목록 저장</button><button class="btn" id="awGo" type="button" style="background:#FFD23C;font-size:18px">🎬 시상식 시작</button></div>
 
     <h3>⚾ 뒷산 티볼 경기</h3>
     <p class="hint">뒷산 서쪽 🏟️ 티볼 구장에서 팀을 나눠 경기해요. 전원 타격제 · 잔루 유지 · 안타는 1루씩 · 뜬공 잡으면 플라이 아웃 · 홈런은 야구처럼. 이 기기가 심판이에요.</p>
@@ -2443,7 +2462,7 @@ function sanitizeState(raw) {
 
 
 const bxNorm = (o) => Object.fromEntries(Object.entries(plainObj(o)).filter(([t, x]) => /^t[0-2]$/.test(t) && x && typeof x.j === 'string' && x.j.length <= 12000).map(([t, x]) => [t, { j: x.j, at: +x.at || 0 }])); /* 🔐🧩 1108z70 */
-function emptyState() { return { ssnd: null, cmk: {}, cmkp: {}, critd: null, dv: {}, rk: {}, ctt: {}, sglv: {}, xmt: {}, xmpok: {}, sw: null, om: {}, qscope: null, chatOff: false, scap: {}, roster: '', emo: {}, raid: null, hm: null, vname: null, sgive: {}, shgive: {}, cmp: {}, mtev: {}, wrap: null, wrapa: {}, ssp: {}, swm: {}, aq: {}, snw: {}, vt: {}, sgb: {}, mrr: {}, potoff: 0, evoff: {}, scr: null, scrp: {}, kkw: {}, ssnc: '', gw: null, gwa: {}, gwc: null, caps: null, capsw: null, tgive: {}, pq: {}, pqo: {}, pqv: {}, eg: null, ega: {}, egc: null, egcnt: {}, mrun: null, mrunp: {}, mrunc: null, praise: {}, talk: null, lvx: {}, pgb: {}, pgq: {}, pgym: {}, pb: { o: {}, m: {} }, stage: null, evc: {}, sdUrl: null, attr: {}, attrq: {}, fest: null, festv: {}, festc: {}, festp: {}, rank: {}, rides: {}, picks: 0, built: {}, crates: {}, garden: {}, decoCount: 0, decos: {}, bell: 0, decor: {}, mission: null, missions: {}, unlocks: {}, vote: { round: '', open: true, proposals: {}, votes: {} }, activity: null, actDone: {}, actHistory: {}, thanks: {}, notice: null, rvote: null, jump: {}, areas: {}, starDone: {}, libDone: {}, gardenDone: {}, artDone: {}, plots: {}, plotOwner: {}, plotExtra: {}, coins: 0, dex: {}, control: {}, quiz: null, hv: { picks: 0, crates: {}, built: {}, kite: {} }, mural: {}, meeting: null, meetVotes: {}, meetLikes: {}, meetLog: {}, meetCfg: {}, ctf: null, econ: {}, fund: null, math: {}, sand: { c: {}, p: {}, ev: null, v: {} }, thx: {}, read: {}, art: {}, gym: {}, hide: null, pots: {}, pest: null, hist: { n: {}, b: {} }, histSrc: null, siege: null, nv: null, esc: {}, stg: null, kpoem: {}, kpw: '', kpoemv: {}, kb: null, kba: {}, evtk: {}, cal: { ev: {} }, cloth: {}, clothv: {}, clothshop: {}, kdet: null, kdetp: {}, kdeta: {}, wc: {}, atlg: {}, atlr: {}, atlx: 0, sgser: null, jmp: {}, lib: {}, pbl: null }; }
+function emptyState() { return { awd: null, awl: [], ssnd: null, cmk: {}, cmkp: {}, critd: null, dv: {}, rk: {}, ctt: {}, sglv: {}, xmt: {}, xmpok: {}, sw: null, om: {}, qscope: null, chatOff: false, scap: {}, roster: '', emo: {}, raid: null, hm: null, vname: null, sgive: {}, shgive: {}, cmp: {}, mtev: {}, wrap: null, wrapa: {}, ssp: {}, swm: {}, aq: {}, snw: {}, vt: {}, sgb: {}, mrr: {}, potoff: 0, evoff: {}, scr: null, scrp: {}, kkw: {}, ssnc: '', gw: null, gwa: {}, gwc: null, caps: null, capsw: null, tgive: {}, pq: {}, pqo: {}, pqv: {}, eg: null, ega: {}, egc: null, egcnt: {}, mrun: null, mrunp: {}, mrunc: null, praise: {}, talk: null, lvx: {}, pgb: {}, pgq: {}, pgym: {}, pb: { o: {}, m: {} }, stage: null, evc: {}, sdUrl: null, attr: {}, attrq: {}, fest: null, festv: {}, festc: {}, festp: {}, rank: {}, rides: {}, picks: 0, built: {}, crates: {}, garden: {}, decoCount: 0, decos: {}, bell: 0, decor: {}, mission: null, missions: {}, unlocks: {}, vote: { round: '', open: true, proposals: {}, votes: {} }, activity: null, actDone: {}, actHistory: {}, thanks: {}, notice: null, rvote: null, jump: {}, areas: {}, starDone: {}, libDone: {}, gardenDone: {}, artDone: {}, plots: {}, plotOwner: {}, plotExtra: {}, coins: 0, dex: {}, control: {}, quiz: null, hv: { picks: 0, crates: {}, built: {}, kite: {} }, mural: {}, meeting: null, meetVotes: {}, meetLikes: {}, meetLog: {}, meetCfg: {}, ctf: null, econ: {}, fund: null, math: {}, sand: { c: {}, p: {}, ev: null, v: {} }, thx: {}, read: {}, art: {}, gym: {}, hide: null, pots: {}, pest: null, hist: { n: {}, b: {} }, histSrc: null, siege: null, nv: null, esc: {}, stg: null, kpoem: {}, kpw: '', kpoemv: {}, kb: null, kba: {}, evtk: {}, cal: { ev: {} }, cloth: {}, clothv: {}, clothshop: {}, kdet: null, kdetp: {}, kdeta: {}, wc: {}, atlg: {}, atlr: {}, atlx: 0, sgser: null, jmp: {}, lib: {}, pbl: null }; }
 function toObj(v) {
   if (!v) return {};
   if (Array.isArray(v)) { const o = {}; v.forEach((x, i) => { if (x != null) o[i] = x; }); return o; }
@@ -2537,6 +2556,8 @@ function normalize(v) {
     om: Object.fromEntries(Object.entries(plainObj(v.om)).filter(([t, x]) => /^t[0-2]$/.test(t) && x && typeof x === 'object').map(([t, x]) => [t, { v: +x.v || 15, b: String(x.b || ''), w: String(x.w || ''), nb: String(x.nb || ''), nw: String(x.nw || ''), m: String(x.m || '').replace(/[^0-9a-z]/g, '').slice(0, 800), at: +x.at || 0, win: x.win && typeof x.win === 'object' ? { c: x.win.c === 'w' ? 'w' : 'b', u: String(x.win.u || ''), n: String(x.win.n || ''), l: String(x.win.l || ''), at: +x.win.at || 0 } : null }])), /* ⚫ 1105zd 오목 */
     wc: Object.fromEntries(Object.entries(plainObj(v.wc)).filter(([t, x]) => /^t[0-3]$/.test(t) && x && typeof x === 'object').map(([t, x]) => { const keep = (o, n) => Object.fromEntries(Object.entries(toObj(o)).filter(([k, y]) => /^i\d{1,3}$/.test(k) && typeof y === 'string').map(([k, y]) => [k, y.slice(0, n)])); const p = Object.fromEntries(Object.entries(toObj(x.p)).filter(([u, y]) => u.length <= 64 && y && typeof y === 'object').slice(0, 12).map(([u, y]) => [u, { n: String(y.n || '친구').slice(0, 12), j: +y.j || 0, o: y.o ? 1 : 0 }])); return [t, { w: keep(x.w, 8), u: keep(x.u, 64), n: keep(x.n, 12), at: +x.at || 0, p, tn: typeof x.tn === 'string' ? x.tn.slice(0, 64) : '', end: x.end && typeof x.end === 'object' ? { u: String(x.end.u || '').slice(0, 64), n: String(x.end.n || '').slice(0, 12), at: +x.end.at || 0 } : null }]; })), /* 🔤 1102x · 👥 1105i 차례 */
     evtk: Object.fromEntries(Object.entries(plainObj(v.evtk)).filter(([p, w]) => /^p[0-7]$/.test(p) && w && typeof w === 'object').map(([p, w]) => [p, { ...(ANON_ID.test(w.a || '') ? { a: w.a, an: String(w.an || '').slice(0, 12) } : {}), ...(ANON_ID.test(w.b || '') ? { b: w.b, bn: String(w.bn || '').slice(0, 12) } : {}), ...(isInt(w.lv, 7, 12) ? { lv: w.lv, sc: isInt(w.sc, 0, 9) ? w.sc : 0, i: isInt(w.i, 0, 20) ? w.i : 0, at: +w.at || 0, t: Object.fromEntries(Object.entries(toObj(w.t)).filter(([k, x]) => /^\d{1,2}$/.test(k) && typeof x === 'string').map(([k, x]) => [k, x.slice(0, 80)])) } : {}) }])), // 🗣️ 1102s
+    awd: (() => { const a = plainObj(v.awd); if (!a.on) return null; return { on: 1, ev: +a.ev || 0, ph: String(a.ph || 'enter'), i: Math.max(0, +a.i | 0), at: +a.at || 0, tu: String(a.tu || ''), seat: plainObj(a.seat), ps: a.ps ? plainObj(a.ps) : null, yr: +a.yr || 0, cls: String(a.cls || '').slice(0, 30), msg: String(a.msg || '').slice(0, 40) }; })(), /* 🏆 1108z89 */
+    awl: (Array.isArray(v.awl) ? v.awl : Object.values(plainObj(v.awl))).filter(x => x && x.n).slice(0, 40).map(x => ({ n: String(x.n).slice(0, 30), u: String(x.u || ''), r: String(x.r || '').slice(0, 300) })),
     ssnd: (() => { const o = plainObj(v.ssnd), r = {}; for (const k of ['s1', 's2', 'fin']) { const x = o[k]; if (x && Number.isInteger(x.f) && Number.isInteger(x.t) && x.t >= x.f) r[k] = { f: x.f, t: x.t }; } return Object.keys(r).length ? r : null; })(), /* 🗓️ 1108z87 시즌 날짜 */
     cmk: Object.fromEntries(Object.entries(plainObj(v.cmk)).filter(([u, x]) => ANON_ID.test(u) && x && Number.isInteger(x.p)).slice(0, 80).map(([u, x]) => [u, { p: Math.max(CMK_MIN, Math.min(CMK_MAX, x.p)), n: String(x.n || '').slice(0, 12), at: +x.at || 0 }])), /* 🛒 1108z84 디자이너 마켓 */
     cmkp: Object.fromEntries(Object.entries(plainObj(v.cmkp)).filter(([u]) => ANON_ID.test(u)).map(([u, B]) => [u, Object.fromEntries(Object.entries(plainObj(B)).filter(([b, x]) => ANON_ID.test(b) && x).slice(0, 60).map(([b, x]) => [b, { p: Math.max(0, Math.min(CMK_MAX, x.p | 0)), at: +x.at || 0 }]))])),
@@ -5017,7 +5038,7 @@ function updatePlayer(dt) {
   let iz = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) + joy.y;
   if (spec.on) { specPan(clamp(ix, -1, 1), clamp(iz, -1, 1), dt); ix = iz = 0; jumpBuffer = 0; } // 👁️ 관전: 화면만 날아다녀요
   if (attr.on && jumpBuffer > 0) { jumpBuffer = 0; attrExit(); } // 🎠 놀이기구: 점프하면 내려요
-  if (isFrozen() || kite.active || hv.travel || hideBlind() || hideLocked() || sgFrozen() || attr.on || cart.on || mrail.on || mrc.on || sbt.on || SZW.ride || lift.on || bgOpen() || boardW.on || sgFerry.on || sled.on || swim.on || slideW.on || swFrozenMe() || tbW.bench) { ix = iz = 0; jumpBuffer = 0; } // ✋ 선생님 잠깐 멈춤 · 연날리기 · 배 타는 중
+  if (isFrozen() || kite.active || hv.travel || hideBlind() || hideLocked() || sgFrozen() || attr.on || cart.on || mrail.on || mrc.on || sbt.on || SZW.ride || lift.on || bgOpen() || boardW.on || sgFerry.on || sled.on || swim.on || slideW.on || swFrozenMe() || tbW.bench || awBusy()) { ix = iz = 0; jumpBuffer = 0; } // ✋ 선생님 잠깐 멈춤 · 연날리기 · 배 타는 중
   const il = Math.hypot(ix, iz);
   if (il > 1) { ix /= il; iz /= il; }
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
@@ -6562,6 +6583,7 @@ function kickMe() {
 }
 function fillTeacherPanel() {
   try { gateNowFill(); } catch (e) { } /* 🔐 1105k */
+  try { if (!awW.edit || !$('awListBox')?.childElementCount) fillAwPanel(true); } catch (e) { console.warn('aw panel', e); } /* 🏆 1108z89 */
   fillFestAdmin(); fillWhoAdmin(); fillNickAdmin(); fillIdeaAdmin(); fillPlotAdmin(); fillHvAdmin(); fillHistAdmin(); fillSiegeAdmin(); fillMathAdmin(); fillThxAdmin(); fillRoomAdmin(); fillHideAdmin(); fillMeetAdmin(); fillCtfAdmin(); fillEconAdmin(); try { fillPgymAdmin(); fillChatAdmin(); } catch (e) { console.warn(e); }
   $('tpForm').classList.toggle('hidden', !isTeacher); $('tpTabs')?.classList.toggle('hidden', !isTeacher);
   $('tpSetup').classList.toggle('hidden', isTeacher);
@@ -6651,7 +6673,7 @@ function initMissionUI() {
   $('missionFold').onclick = () => { const t = $('missionDock').dataset.title; if (!t) return; store.set('sv-mfold', $('missionDock').classList.contains('mini') ? 'open:' + t : t); renderMission(); };
   addEventListener('resize', () => { if (activeMissions().length) renderMission(); });
   $('mpClose').onclick = () => $('missionPanel').classList.add('hidden');
-  $('teacherBtn').onclick = () => { closeModals(); $('teacherPanel').classList.remove('hidden'); fillTeacherPanel(); };
+  $('teacherBtn').onclick = () => { closeModals(); $('teacherPanel').classList.remove('hidden'); awW.edit = null; fillTeacherPanel(); };
   $('tpStart').onclick = startMissionFromPanel;
   $('tpMClean').onclick = async () => {
     const done = missionList().filter(m => m.count >= m.goal); if (!done.length) return;
@@ -9801,6 +9823,7 @@ function applyEnv(force = false) {
   if (atk) window.__atlEnv(); /* 🔱 1104a 심해 방탈출 */
   if (nvEnvOn()) nvEnv(); // ⚓ 1031g 해전 바다
   if (joined && roomNow() === 'stg') stgEnv(); // 🎤 1101d 어두운 숲 무대
+  try { awEnvApply(); } catch (e) { } /* 🏆 1108z89 */
 }
 function updateEnv(dt) {
   env.t -= dt; if (env.t <= 0) { env.t = 5; applyEnv(); } // 5초마다 시각 확인
@@ -13529,6 +13552,7 @@ function mtRaw(x, z) {
   h += rim * clamp((-60.5 - z) / 10, 0, 1);
   if (oe > 16) h = Math.min(h, -(oe - 16) * 0.5 + 0.3); // 바닷가 쪽 끝은 물 아래로
   { const sd = tbSd(x, z); if (sd < 9) { const e = clamp(sd / 9, 0, 1), k = e * e * (3 - 2 * e); h = TB.y + (h - TB.y) * k; } } // ⚾ 1108z46 티볼 구장 자리는 산을 깎아 평평하게
+  { const k = awPadK(x, z); if (k < 1) h *= k; } // 🏆 1108z89 시상식장 터는 땅 높이 0으로 골라요
   // 개울·연못 파기
   const sd = polyDist(x, z, MT_STREAM);
   if (sd < 2.4) h -= 0.5 * (1 - sd / 2.4) ** 0.6;
@@ -13628,12 +13652,12 @@ function buildMountain() {
     const inside = x > MT.x0 - 1 && x < MT.x1 + 1 && z > MT.z0 - 1;
     if (x > 66 || tbSd(x, z) < 4 || (inside && (!clear(x, z, 4) || rnd() < 0.72)) || (!inside && rnd() < 0.35)) continue; /* ⚾ 구장 둘레 소나무 없음 */
     const s = 0.8 + rnd() * 0.6;
-    pineAt(g, x, z, s, inside);
+    pineAt(awZone(x, z) ? new THREE.Group() : g, x, z, s, inside); /* 🏆 시상식장 자리엔 소나무를 안 세워요 (rnd 순서는 그대로) */
     if (inside && shakeable.length < 10 && polyDist(x, z, MT_TRAIL) < 6) shakeable.push({ x, z, y: terrainH(x, z) });
   }
   // 오솔길 옆 흔들 수 있는 소나무 몇 그루
   for (const t of shakeable) (world.trees ||= []).push(t);
-  const boulder = (x, z, s, solid = true) => mesh(SPH_LO, g, s * 1.2, s * 0.8, s, 0xA8A294, x, terrainH(x, z) + s * 0.25, z, { flat: true, solid, rx: rnd() * 0.4, ry: rnd() * 6 });
+  const boulder = (x, z, s, solid = true) => { const rx = rnd() * 0.4, ry = rnd() * 6; if (awZone(x, z)) return null; /* 🏆 시상식장 자리는 비워요 (rnd 순서는 그대로) */ return mesh(SPH_LO, g, s * 1.2, s * 0.8, s, 0xA8A294, x, terrainH(x, z) + s * 0.25, z, { flat: true, solid, rx, ry }); };
   for (let k = 0; k < 40; k++) { const x = MT.x0 + 3 + rnd() * (MT.x1 - MT.x0 - 6), z = MT.z0 + 3 + rnd() * (MT.z1 - MT.z0 - 8); if (clear(x, z, 2.6)) boulder(x, z, 0.6 + rnd() * 0.9); }
   // 캘 수 있는 돌 (산에서도 돌 캐기)
   for (const [x, z] of [[-14, -92], [14, -72], [-2, -101], [46, -75]]) { /* ⚾ (-24, -77) 바위는 구장 자리라 뺐어요 */ boulder(x + 1.6, z, 0.55, false); pretty.rockPos?.push({ x: x + 1.6, z, y: terrainH(x + 1.6, z) }); }
@@ -16330,7 +16354,7 @@ const TP_LAYOUT = { /* 🗂️ 1108y */
   heart: [/마음 우체통/, /학급회의/, /의견함/, /감사 게시판/, /건의함/, /이모티콘/, /채팅/, /닉네임 관리/],
   subj: [['📖 국어', [/쑥쑥 문해력/]], ['🔤 영어', [/영어 마을 레슨 열기/, /영어 골든벨/]], ['🧮 수학', [/수학 광산/, /수학 달리기장/]], ['🏯 사회 (역사)', [/역사 마을/, /과거시험장/]], ['🏃 체육', [/체육 마당/]]],
   play: [/할 일 먼저/, /성 공방전/, /* 🗑️ 1108z62 🎪 행사(예쁜 집 자랑 대회) · 🕵️ 히든 미션 빼요 */ /눈싸움 공방전/, /숨바꼭질/],
-  season: [/🗓️ 시즌 고르기/, /🗓️ 시즌 날짜/, /우리 반 타임캡슐/], /* 📦 방학식(마무리 축제) 타임캡슐 관리도 여기 — 전에는 어느 탭에도 없어 숨어 있었어요 */ /* 🗂️ 1108z87 🏘️ 마을 운영(가게와 반 기부 · 재화 현황 · 자료실)은 지워요 · 🎄 광장 트리 관리도 지워요 (트리는 그대로) */
+  season: [/🗓️ 시즌 고르기/, /🗓️ 시즌 날짜/, /우리 반 시상식/, /우리 반 타임캡슐/], /* 📦 방학식(마무리 축제) 타임캡슐 관리도 여기 — 전에는 어느 탭에도 없어 숨어 있었어요 */ /* 🗂️ 1108z87 🏘️ 마을 운영(가게와 반 기부 · 재화 현황 · 자료실)은 지워요 · 🎄 광장 트리 관리도 지워요 (트리는 그대로) */
   setup: [/계정 점검/, /개인정보/, /접속한 친구/, /선생님 걷기 속도/, /계절·시간/, /규칙 점검/, /상태 파일/, /초기화/],
 };
 function initTpTabs() {
@@ -16362,6 +16386,9 @@ function initTpTabs() {
   $('tpTcap')?.addEventListener('click', () => { closeModals(); openTcapT(); }); /* 📦 1108z29 */
   $('tpTb')?.addEventListener('click', () => { closeModals(); openTbT(); }); $('tpTbTop')?.addEventListener('click', () => { closeModals(); openTbT(); }); /* ⚾ 1108z46 · 1108z51 맨 위에도 */ $('tpAlb')?.addEventListener('click', () => { closeModals(); albOpen(); }); $('tpRep')?.addEventListener('click', () => { closeModals(); openRepT(); }); /* 🎓 📊 1108z39 */
   $('tpMhKws')?.addEventListener('click', () => { closeModals(); const el = kwsEl(); el.classList.remove('hidden'); kws.on = true; kws.ro = false; kwsPickNo(); }); $('tpMhGo')?.addEventListener('click', () => { closeModals(); try { enterRoom('kst'); } catch (e) { console.warn(e); } }); /* 🗂️ 1108z87 */
+  $('awAdd')?.addEventListener('click', () => { (awW.edit ||= []).push({ n: '', u: '', r: '' }); fillAwPanel(false); });
+  $('awSave')?.addEventListener('click', () => { const L = (awW.edit || []).filter(x => (x.n || '').trim()).map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', r: (x.r || '').trim().slice(0, 300) })); adminDo({ awl: L.length ? L : null }, `🏆 상 ${L.length}개를 저장했어요`); });
+  $('awGo')?.addEventListener('click', async () => { const L = (awW.edit || []).filter(x => (x.n || '').trim()); if (L.length && JSON.stringify(L) !== JSON.stringify(awList())) await backend.adminUpdate({ awl: L.map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', r: (x.r || '').trim().slice(0, 300) })) }); awStart(); });
   $('tpSsnDSave')?.addEventListener('click', ssnDSave); $('tpSsnDReset')?.addEventListener('click', () => adminDo({ ssnd: null }, '↩️ 시즌 날짜를 처음대로 돌렸어요').then(() => setTimeout(ssnDFill, 400)));
   $('tpMhBig')?.addEventListener('click', async () => { closeModals(); await mhLoad(); await mhCfg(); mhBig(kws.mt || 1); }); /* 📺 1108s */
   if ($('tpWalk')) { $('tpWalk').value = String(bag.tWalk || 1); $('tpWalk').onchange = () => { bag.tWalk = +$('tpWalk').value || 1; saveBag(); toast(`🏃 선생님 걷기 속도: ${bag.tWalk === 1 ? '기본' : bag.tWalk === 2 ? '2배' : `+${Math.round((bag.tWalk - 1) * 100)}%`}`, 'success'); }; } /* 🏃 1108r */
@@ -21298,6 +21325,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z89', d: '12월 19일', items: ['🏆 뒷산 아래에 우리 반 시상식장이 생겼어요! 금빛 별 · 빨간 커튼 · 레드카펫 · 트로피', '🎬 시상식 날: 입장 → 호명 → 트로피 수여 → 단체사진 📸 → 불꽃놀이 엔딩 🎆 (선생님이 진행해요)'] },
   { id: '1108z88', d: '12월 19일', items: ['🛍️ 해변 상점가 건물이 없어졌어요 → 가게는 모두 🏬 무지개 백화점에 있어요'] },
   { id: '1108z87', d: '12월 19일', items: ['🧑‍🏫 선생님 관리 화면을 간단하게 정리했어요 (🗓️ 시즌 탭 · 시즌 날짜를 선생님이 정해요)'] },
   { id: '1108z86', d: '12월 18일', items: ['⚔️ 무기 스킨을 직업마다 하나씩 새 모양으로! 🎖️ 비취 창 · ⚔️ 푸른 보석 검 · 👑 황금 왕의 검 · 🏹 청록 황금 활 · ⚒️ 용암 망치 (예전에 산 스킨은 🐚로 돌려줘요)'] },
@@ -36917,6 +36945,453 @@ function tbBallAt(T, t) { // [x, 땅 위 높이, z, 굴러가는 중?]
   else { dist = T.dStop; y = 0.14; }
   return [TB.hx + T.ux * dist, y, TB.hz + T.uz * dist, t >= T.tL];
 }
+/* ================= 🏆 1108z89 우리 반 시상식장 (뒷산 아래 평평한 터 · 시안 01~04와 같은 무대 하나) =================
+   무대는 남쪽(+Z, 객석)을 봐요 · 땅은 높이 0으로 고른 터 (mtRaw에서 AW 자리를 깎아요)
+   치수는 무대 폭 W 기준 (시안에서 잰 비율): 전광판 0.47W×0.18W · 트로피 ±0.29W · 별 꼭대기 · 금 기둥 · 접힌 커튼 */
+const AW = { x: 0, W: 16, zf: -71, T: 1.25, pad: [-14, 14, -88, -52], seats: [], on: false, NSEAT: 16,
+  /* 시안 4장을 함께 맞춘 치수 (1108z89 · 🧮 최소제곱 맞춤) */ D: 7.26, PZ: -73.67, PX: 7.9, TOPH: 6.41, BALLH: 0.21, STARH: 0.76, SCY: 3.04, SCH: 1.52, SCW: 4.65, RR: 1.9, RZ: 2.3,
+  TX: 5.03, PEDH: 1.26, PEDZ: -74.45, LX: 5.93, LZ: -71.74, LH: 1.73, SD: 1.6, PYX: 9.26, PYH: 2.58, PYZ: -73.33, CW: 2.72, POX: 0.68, POSTZ: [-66.36, -63.7, -61.04], CIN: 3.55, CS: 1.36, ROWZ: [-62.64, -64.12], BALX: 7.45, BALZ: -59.6,
+  PH_Z: [-71.32, -72.85, -74.35], PH_Y: [0, 0.5, 1.05] };
+AW.zb = AW.zf - AW.D; AW.TOP = AW.T + AW.TOPH; AW.ringZ = AW.zf - AW.RZ;
+const awZone = (x, z) => x > AW.pad[0] - 1 && x < AW.pad[1] + 1 && z > AW.pad[2] + 2 && z < AW.pad[3] + 6;
+function awPadK(x, z) { // 1 = 산 그대로 · 0 = 고른 터 (가장자리 7m는 부드럽게)
+  const dx = Math.max(AW.pad[0] - x, 0, x - AW.pad[1]), dz = Math.max(AW.pad[2] - z, 0, z - AW.pad[3]), d = Math.hypot(dx, dz);
+  const e = clamp(d / 7, 0, 1); return e * e * (3 - 2 * e);
+}
+const AWC = { navy: 0x111D42, wine: 0xAA1235, red: 0xD21C3C, gold: 0xF5C54D, bulb: 0xFFE8AE, wood: 0xDDA066, cream: 0xF3EEE6 };
+const awMatC = new Map();
+function awMat(c, o = {}) { const k = c + JSON.stringify(o); if (!awMatC.has(k)) awMatC.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.62, metalness: o.m ?? 0, flatShading: !!o.flat, emissive: o.e ? c : 0x000000, emissiveIntensity: o.e || 0, envMapIntensity: ENV_I, side: o.ds ? THREE.DoubleSide : THREE.FrontSide })); return awMatC.get(k); }
+function awStarShape(R, r) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; i ? s.lineTo(Math.cos(a) * q, Math.sin(a) * q) : s.moveTo(Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; }
+/* 🎭 접힌 커튼: 위는 넓게 · 금띠에서 묶이고 · 아래로 조금 퍼져요 (주름 = 삼각 면) */
+function awCurtainGeo(o) {
+  const NU = 18, NV = 16, pos = [], idx = [];
+  for (let j = 0; j <= NV; j++) {
+    const v = j / NV, y = o.yTop + (o.yBot - o.yTop) * v;
+    let w; if (v < o.vt) { const s = v / o.vt; w = o.wTop + (o.wTie - o.wTop) * (s * s * (3 - 2 * s)) + Math.sin(Math.PI * s) * o.bulge; } else { const s = (v - o.vt) / (1 - o.vt); w = o.wTie + (o.wBot - o.wTie) * Math.sqrt(s); }
+    const amp = o.amp * (0.45 + 0.55 * Math.min(1, (o.wTop / Math.max(0.3, w)) * 0.35));
+    for (let i = 0; i <= NU; i++) { const u = i / NU, x = o.x0 + w * u, z = (i % 2 ? amp : 0) + (v > o.vt ? 0.05 : 0); pos.push(x, y, z); }
+  }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + 1, c = a + NU + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function buildAwardStage() {
+  const g = new THREE.Group(); g.name = 'AwardStage'; scene.add(g); AW.g = g;
+  const { x: X, W, zf, T } = AW, D = AW.D, zb = AW.zb, zc = (zf + zb) / 2, o = { solid: false, surf: null };
+  const B = (w, h, d, c, x, y, z, op = {}) => box(g, w, h, d, c, x, y, z, { surf: null, ...op });
+  const add = (geo, mat, x, y, z, keep) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.userData.solid = false; if (keep) m.userData.keep = true; g.add(m); return m; };
+  const GOLD = awMat(AWC.gold, { m: 0.12, r: 0.42, e: 0.1 }), GOLDE = awMat(AWC.gold, { m: 0.1, r: 0.38, e: 0.22 });
+  const PZ = AW.PZ, PX = AW.PX, TOP = AW.TOP;
+  // ---- 무대 몸통: 남색 치마 · 금줄 · 금별 · 나무 바닥 ----
+  B(W, T - 0.16, D, AWC.navy, X, (T - 0.16) / 2, zc);
+  B(W + 0.24, 0.18, D + 0.12, 0xB9784A, X, T - 0.07, zc + 0.06, o);
+  B(W, 0.04, D, AWC.wood, X, T + 0.02, zc, o);
+  for (let k = 1; k < 9; k++) B(W, 0.012, 0.03, 0xA86F40, X, T + 0.045, zf - k * (D / 9), o);
+  for (const y of [T - 0.27, 0.13]) B(W + 0.02, 0.07, 0.03, AWC.gold, X, y, zf + 0.02, o);
+  for (const sx of [-1, 1]) for (const y of [T - 0.27, 0.13]) B(0.03, 0.07, D, AWC.gold, X + sx * (W / 2 + 0.01), y, zc, o);
+  { const sg = new THREE.ShapeGeometry(awStarShape(0.25, 0.105)); for (const sx of [-1, 1]) for (const ax of [3.55, 5.1, 6.65]) add(sg, GOLDE, X + sx * ax, (T - 0.27 + 0.13) / 2, zf + 0.04); }
+  // ---- 흰 계단 4칸 + 빨간 카펫 ----
+  const NS = 4, rise = T / NS, run = AW.SD / NS, SW = 4.4;
+  for (let k = 0; k < NS; k++) { const h = T - k * rise, z = zf + run * (k + 0.5); B(SW, h, run, AWC.cream, X, h / 2, z, { surf: null, emissive: 0.12 }); B(2.3, 0.03, run + 0.01, AWC.red, X, h + 0.015, z, o); B(2.3, rise, 0.03, AWC.red, X, h - rise / 2, z + run / 2 + 0.01, o); }
+  AW.stepZ = zf + AW.SD;
+  B(2.3, 0.03, zf - AW.ringZ - AW.RR + 0.1, AWC.red, X, T + 0.055, (zf + AW.ringZ + AW.RR) / 2, o);
+  // ---- 원형 수상대 (금 테 · 크림 안쪽 · 반투명 빛) ----
+  { const R = AW.RR, c1 = new THREE.CylinderGeometry(R, R + 0.04, 0.09, 56), c2 = new THREE.CylinderGeometry(R - 0.27, R - 0.27, 0.1, 56), c3 = new THREE.CircleGeometry(R + 0.6, 56);
+    add(c1, GOLDE, X, T + 0.07, AW.ringZ); add(c2, awMat(0xFFF0CC, { e: 0.08 }), X, T + 0.075, AW.ringZ);
+    const glow = add(c3, new THREE.MeshBasicMaterial({ color: 0xFFE7A0, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending }), X, T + 0.13, AW.ringZ, true); glow.rotation.x = -Math.PI / 2; AW.ringGlow = glow; }
+  // ---- 뒤판 (남색 · 전체 폭 · 땅부터) + 옆으로 접은 면 (기둥까지) ----
+  B(W + 0.6, TOP - 0.2, 0.3, AWC.navy, X, (TOP - 0.2) / 2, zb + 0.15);
+  for (const sx of [-1, 1]) B(0.3, TOP - 0.2, PZ - zb, AWC.navy, X + sx * (W / 2 + 0.15), (TOP - 0.2) / 2, (zb + PZ) / 2);
+  B(W + 0.6, 0.3, PZ - zb, AWC.navy, X, TOP - 0.5, (zb + PZ) / 2, o);                                   // 위 덮개 (위에서 봐도 틈 없이)
+  // ---- 금 기둥 (동전을 쌓은 줄무늬) + 금 공 ----
+  for (const sx of [-1, 1]) { const px = X + sx * PX, ph = TOP - 0.25;
+    add(new THREE.CylinderGeometry(0.4, 0.42, ph, 24), GOLD, px, ph / 2, PZ);
+    for (let y = 0.4; y < ph - 0.1; y += 0.36) add(new THREE.CylinderGeometry(0.43, 0.43, 0.045, 24), awMat(0xE0AE38, { m: 0.1, r: 0.45, e: 0.08 }), px, y, PZ);
+    add(new THREE.CylinderGeometry(0.47, 0.43, 0.2, 24), GOLD, px, ph + 0.02, PZ);
+    add(new THREE.SphereGeometry(0.52, 28, 18), GOLDE, px, TOP + AW.BALLH, PZ); }
+  // ---- 빨간 머리띠 + 가운데 받침 + 금별 · 월계수 ----
+  B(2 * PX - 0.7, 0.78, 0.55, AWC.red, X, TOP - 0.39, PZ, { surf: null, emissive: 0.12 });
+  B(2 * PX - 0.7, 0.08, 0.57, 0x8E0F2B, X, TOP - 0.78, PZ, o);
+  B(1.4, 0.24, 0.5, AWC.red, X, TOP + 0.12, PZ, { surf: null, emissive: 0.12 });
+  { const sh = AW.STARH, sg = new THREE.ExtrudeGeometry(awStarShape(0.95, 0.42), { depth: 0.24, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.07, bevelSegments: 2 }); sg.translate(0, 0, -0.12);
+    const st = add(sg, awMat(0xFFD23C, { m: 0.25, r: 0.3, e: 0.25 }), X, TOP + sh, PZ + 0.05); st.castShadow = true; AW.star = st;
+    const leaf = new THREE.SphereGeometry(1, 12, 8);
+    for (const sx of [-1, 1]) { const pts2 = []; for (let k = 0; k <= 6; k++) { const u = k / 6, a = -0.1 + u * 1.25; pts2.push([X + sx * (0.75 + Math.sin(a) * 1.25), TOP + 0.05 + (1 - Math.cos(a)) * 1.3]); }
+      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2.map(([x, y]) => new V3(x, y, PZ + 0.12))), 16, 0.04, 6), GOLD, 0, 0, 0);
+      for (let k = 1; k <= 5; k++) { const [lx2, ly2] = pts2[k], [nx, ny] = pts2[k + 1] || pts2[k], ang = Math.atan2(ny - ly2, nx - lx2);
+        for (const side of [1, -1]) { const l = add(leaf, GOLDE, lx2 + Math.cos(ang + side * 1.2) * 0.22, ly2 + Math.sin(ang + side * 1.2) * 0.22, PZ + 0.12); l.scale.set(0.24, 0.1, 0.05); l.rotation.z = ang + side * 0.75; } }
+      const tip = add(leaf, GOLDE, pts2[6][0], pts2[6][1] + 0.12, PZ + 0.12); tip.scale.set(0.11, 0.22, 0.05); } }
+  // ---- 금빛 전구 (머리띠 아래 한 줄 · 인스턴싱) ----
+  { const N = 14, im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 14, 10), new THREE.MeshStandardMaterial({ color: 0xFFE2A0, emissive: 0xFFC860, emissiveIntensity: 1.25, roughness: 0.4 }), N), m4 = new THREE.Matrix4();
+    for (let k = 0; k < N; k++) { m4.makeTranslation(X - 6.8 + k * (13.6 / (N - 1)), TOP - 0.98, PZ + 0.05); im.setMatrixAt(k, m4); }
+    im.userData.keep = true; im.userData.solid = false; g.add(im); AW.bulbs = im;
+    for (let k = 0; k < N; k++) B(0.06, 0.14, 0.06, 0x7A5A2A, X - 6.8 + k * (13.6 / (N - 1)), TOP - 0.83, PZ + 0.05, o); }
+  // ---- 접힌 진홍 커튼 (금띠로 묶었어요) ----
+  { const mat = awMat(0xC4143C, { flat: true, r: 0.68, ds: true, e: 0.08 }), yT = TOP - 0.78, yB = T + 0.05, vt = 0.5, ty = yB + (yT - yB) * (1 - vt);
+    for (const sx of [-1, 1]) { const cg = awCurtainGeo({ x0: 0, yTop: yT, yBot: yB, vt, wTop: 3.0, wTie: 0.85, wBot: 1.45, bulge: 0.3, amp: 0.24 });
+      const c = add(cg, mat, X + sx * (PX - 0.3), 0, PZ - 0.45); c.scale.x = -sx; c.castShadow = true;
+      B(0.95, 0.44, 0.62, AWC.gold, X + sx * (PX - 0.62), ty, PZ - 0.35, o); B(0.22, 0.4, 0.55, 0xE2AE34, X + sx * (PX - 1.18), ty, PZ - 0.35, o); } }
+  // ---- 가운데 전광판 ----
+  { const sw = AW.SCW * 2, sh = AW.SCH * 2, sy = T + AW.SCY, sz = zb + 0.37; AW.scr = { w: sw, h: sh, y: sy, z: sz };
+    B(sw + 0.24, sh + 0.24, 0.08, 0x0B1430, X, sy, sz - 0.02, o);
+    const cv = document.createElement('canvas'); cv.width = 1600; cv.height = Math.round(1600 * sh / sw); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const scr = add(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), X, sy, sz + 0.03, true); AW.scrCv = cv; AW.scrTex = tex; AW.scrMesh = scr; AW.scrKey = null; awScreen(['2026 우리 반 시상식', '한 해 동안 반짝반짝 빛난 5학년 1반']); }
+  // ---- 트로피 두 개 (남색 받침 위) ----
+  for (const sx of [-1, 1]) { const tx = X + sx * AW.TX, tz = AW.PEDZ, ph = AW.PEDH;
+    B(1.25, ph, 1.05, AWC.navy, tx, T + ph / 2, tz); B(1.32, 0.05, 1.12, 0x1C2A5C, tx, T + ph + 0.02, tz, o);
+    awTrophy(g, tx, T + ph + 0.03, tz, 1.0); }
+  // ---- 연단 (왼쪽 앞) · 마이크 ----
+  { const lx = X - AW.LX, lz = AW.LZ, lh = AW.LH;
+    B(1.3, lh - 0.1, 0.8, 0x7B4526, lx, T + (lh - 0.1) / 2, lz); B(1.5, 0.12, 0.95, 0x6A3A1E, lx, T + lh - 0.04, lz - 0.03, { solid: false, surf: null, rx: -0.12 });
+    B(1.42, 0.08, 0.9, 0x6A3A1E, lx, T + 0.04, lz, o);
+    const em = add(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 28), GOLDE, lx, T + lh * 0.58, lz + 0.42); em.rotation.x = Math.PI / 2;
+    const mc = new THREE.CatmullRomCurve3([new V3(lx - 0.35, T + lh, lz - 0.2), new V3(lx - 0.32, T + lh + 0.32, lz - 0.05), new V3(lx - 0.22, T + lh + 0.47, lz + 0.15)]); add(new THREE.TubeGeometry(mc, 10, 0.025, 6), awMat(0x2B2B33), 0, 0, 0);
+    add(new THREE.SphereGeometry(0.08, 12, 8), awMat(0xEDEDED), lx - 0.2, T + lh + 0.51, lz + 0.2); }
+  // ---- 무대 양옆 금 피라미드 등 (남색 기둥) ----
+  for (const sx of [-1, 1]) { const fx = X + sx * AW.PYX, fz = AW.PYZ, h = AW.PYH - 0.85;
+    B(1.0, h, 1.0, AWC.navy, fx, h / 2, fz); B(1.18, 0.22, 1.18, AWC.gold, fx, h + 0.02, fz, o);
+    const py = add(new THREE.ConeGeometry(0.62, 0.85, 4), GOLDE, fx, h + 0.55, fz); py.rotation.y = Math.PI / 4; }
+  // ---- 조명탑 두 개 ----
+  for (const sx of [-1, 1]) { const lx = X + sx * 10.9, lz = -74, ly = 4.0;
+    add(new THREE.CylinderGeometry(0.09, 0.12, ly, 10), awMat(0x232634), lx, ly / 2, lz); B(0.6, 0.08, 0.6, 0x232634, lx, 0.04, lz, o);
+    const hd = new THREE.Group(); hd.position.set(lx, ly + 0.2, lz); g.add(hd); hd.lookAt(X, T + 1.0, zf - 2);
+    box(hd, 0.8, 0.52, 0.7, 0x232634, 0, 0, 0, { solid: false, surf: null }); box(hd, 0.66, 0.4, 0.05, 0xFFE7A6, 0, 0, 0.36, { solid: false, surf: null, emissive: 1.0 }); }
+  // ---- 레드카펫 (금 테두리 · 객석 통로) ----
+  const CW = AW.CW, cz0 = AW.stepZ, cz1 = -44, cL = cz1 - cz0;
+  B(CW - 0.36, 0.04, cL, AWC.red, X, 0.02, cz0 + cL / 2, o);
+  for (const sx of [-1, 1]) B(0.18, 0.05, cL, AWC.gold, X + sx * (CW / 2 - 0.09), 0.025, cz0 + cL / 2, o);
+  // ---- 로프 기둥 (계단 앞 출입구는 비워요) ----
+  { const pz = AW.POSTZ, px0 = CW / 2 + AW.POX;
+    for (const sx of [-1, 1]) { const px = X + sx * px0;
+      for (const z of pz) { add(new THREE.CylinderGeometry(0.07, 0.07, 1.05, 12), GOLD, px, 0.55, z); add(new THREE.CylinderGeometry(0.26, 0.3, 0.08, 18), GOLD, px, 0.04, z); add(new THREE.CylinderGeometry(0.11, 0.09, 0.08, 12), GOLD, px, 1.02, z); add(new THREE.SphereGeometry(0.15, 16, 12), GOLDE, px, 1.13, z); }
+      for (let k = 0; k < pz.length - 1; k++) { const z0 = pz[k], z1 = pz[k + 1], c = new THREE.QuadraticBezierCurve3(new V3(px, 0.98, z0), new V3(px, 0.5, (z0 + z1) / 2), new V3(px, 0.98, z1)); add(new THREE.TubeGeometry(c, 14, 0.045, 8), awMat(0xC21A36, { r: 0.5 }), 0, 0, 0); } } }
+  // ---- 객석 (등받이가 카메라 쪽 · 금 테 · 인스턴싱) · 시안의 2줄 × 3자리 + 바깥 한 자리씩 ----
+  { const list = [], cw = 0.98;
+    for (const rz of AW.ROWZ) for (const sx of [-1, 1]) for (let c = 0; c < 4; c++) list.push([X + sx * (AW.CIN + c * AW.CS), rz]);
+    for (let r = 0; list.length < AW.NSEAT; r++) for (const sx of [-1, 1]) for (let c = 0; c < 4; c++) list.push([X + sx * (AW.CIN + c * AW.CS), -44 + r * 1.5]); // 인원이 많으면 카메라 뒤쪽으로 줄을 늘려요
+    const N = list.length, parts = [[cw, 0.14, 0.92, 0, 0.62, -0.02, AWC.red], [cw, 0.98, 0.16, 0, 1.17, 0.4, AWC.red], [cw + 0.04, 0.1, 0.2, 0, 1.69, 0.4, AWC.gold], [0.1, 0.56, 0.1, -0.4, 0.28, -0.38, 0x3A2B24], [0.1, 0.56, 0.1, 0.4, 0.28, -0.38, 0x3A2B24], [0.1, 0.56, 0.1, -0.4, 0.28, 0.4, 0x3A2B24], [0.1, 0.56, 0.1, 0.4, 0.28, 0.4, 0x3A2B24]];
+    const m4 = new THREE.Matrix4();
+    for (const [w, h, d, ox, oy, oz, c] of parts) { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(w, h, d), c === AWC.gold ? GOLD : awMat(c, { r: 0.55 }), N); list.forEach(([x, z], i) => { m4.makeTranslation(x + ox, oy, z + oz); im.setMatrixAt(i, m4); }); im.userData.keep = true; im.userData.solid = false; im.castShadow = true; g.add(im); }
+    AW.seats = list.map(([x, z]) => ({ x, z, y: 0.69 })); }
+  // ---- 입구 양옆 풍선 (크림 · 금 · 남색) ----
+  { const bg = new THREE.SphereGeometry(1, 26, 18), BL = [[0, 0.72, 0, 0.78, 0], [0.35, 1.7, -0.45, 0.8, 1], [-0.35, 0.8, 1.15, 0.76, 2], [0.45, 2.55, 0.5, 0.72, 0], [0.7, 0.85, -1.25, 0.74, 2], [-0.3, 1.75, 1.3, 0.7, 1], [0.95, 2.4, -1.1, 0.66, 0]], BC = [0xF3E7CB, 0xE8B443, 0x1A2450];
+    for (const sx of [-1, 1]) for (const [dx, dy, dz, r, ci] of BL) { const m = add(bg, awMat(BC[ci], { r: 0.28, m: ci === 1 ? 0.3 : 0 }), X + sx * (AW.BALX + dx), dy, AW.BALZ + dz); m.scale.set(r, r * 1.1, r); } }
+  // ---- 전구 두른 소나무 ----
+  { const pos = [[-17.5, -86, 1.35], [17.5, -86, 1.35], [-20.5, -72, 1.1], [20.5, -73, 1.1]], bulbs = [];
+    for (const [tx, tz, s] of pos) { const gy = terrainH(tx, tz); pineAt(g, tx, tz, s, true);
+      for (let k = 0; k < 44; k++) { const u = k / 44, a = u * Math.PI * 8, y = gy + (1.4 + u * 4.0) * s, r = (2.15 - u * 1.85) * s; bulbs.push([tx + Math.cos(a) * r, y, tz + Math.sin(a) * r]); } }
+    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshStandardMaterial({ color: 0xFFC94A, emissive: 0xFFB830, emissiveIntensity: 1.5 }), bulbs.length), m4 = new THREE.Matrix4();
+    bulbs.forEach((p, i) => { m4.makeTranslation(...p); im.setMatrixAt(i, m4); }); im.userData.keep = true; im.userData.solid = false; g.add(im); }
+  // ---- 단체사진 임시 단 (사진 찍을 때만) ----
+  { const rs = new THREE.Group(); rs.visible = false; g.add(rs); AW.riser = rs; const rz = AW.PH_Z[2];
+    const h1 = AW.PH_Y[1], h2 = AW.PH_Y[2], z1 = AW.PH_Z[1];
+    box(rs, W - 2.4, h2, 1.3, 0x8A5530, X, T + h2 / 2, rz, { solid: false, surf: null }); box(rs, W - 2.4, 0.05, 1.32, 0xC08452, X, T + h2 + 0.02, rz, { solid: false, surf: null });
+    box(rs, W - 2.4, h1, 1.2, 0x9A6038, X, T + h1 / 2, z1 - 0.05, { solid: false, surf: null }); box(rs, W - 2.4, 0.05, 1.22, 0xC08452, X, T + h1 + 0.02, z1 - 0.05, { solid: false, surf: null }); }
+  registerSolids(g, 'award'); batchStatic(g);
+}
+function awTrophy(par, x, y, z, s, keep) { // 금 트로피 (네모 손잡이 · 흰 공)
+  const G = awMat(AWC.gold, { m: 0.1, r: 0.38, e: 0.16 }), t = new THREE.Group(); t.position.set(x, y, z); t.scale.setScalar(s); par.add(t);
+  const P = (geo, m, px, py, pz, rx) => { const q = new THREE.Mesh(geo, m); q.position.set(px, py, pz); if (rx) q.rotation.x = rx; q.userData.solid = false; if (keep) q.userData.keep = true; t.add(q); return q; };
+  P(new THREE.BoxGeometry(0.78, 0.2, 0.62), G, 0, 0.1, 0); P(new THREE.BoxGeometry(0.56, 0.18, 0.46), G, 0, 0.29, 0);
+  P(new THREE.CylinderGeometry(0.11, 0.15, 0.55, 8), G, 0, 0.65, 0); P(new THREE.CylinderGeometry(0.22, 0.12, 0.14, 8), G, 0, 0.97, 0);
+  P(new THREE.CylinderGeometry(0.74, 0.24, 0.95, 8), G, 0, 1.5, 0); P(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 8), G, 0, 1.99, 0);
+  for (const sx of [-1, 1]) { P(new THREE.BoxGeometry(0.1, 0.62, 0.1), G, sx * 0.98, 1.58, 0); P(new THREE.BoxGeometry(0.32, 0.1, 0.1), G, sx * 0.85, 1.85, 0); P(new THREE.BoxGeometry(0.4, 0.1, 0.1), G, sx * 0.8, 1.3, 0); }
+  P(new THREE.SphereGeometry(0.3, 20, 14), awMat(0xFFFDF5, { e: 0.45 }), 0, 2.25, 0);
+  return t;
+}
+/* 📺 전광판 글자 (CanvasTexture · 긴 글자는 measureText로 줄여요) · 금 테 · 위 가운데 별 · 아래 점 별 */
+function awScreen(lines, o = {}) {
+  const cv = AW.scrCv; if (!cv) return; const key = JSON.stringify([lines, o]); if (AW.scrKey === key) return; AW.scrKey = key;
+  const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
+  c.fillStyle = '#121C45'; c.fillRect(0, 0, w, h);
+  const m = 34, gold = '#F5C54D'; c.strokeStyle = gold; c.lineWidth = 9; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(w / 2 - 70, m); c.lineTo(m, m); c.lineTo(m, h - m); c.lineTo(w - m, h - m); c.lineTo(w - m, m); c.lineTo(w / 2 + 70, m); c.stroke();
+  const star = (cx, cy, R) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? R * 0.45 : R; c.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } c.closePath(); c.fillStyle = gold; c.fill(); };
+  star(w / 2, m, 30); if (!o.noDots && !o.top) { star(w / 2, h - m - 42, 16); c.beginPath(); c.arc(w / 2 - 60, h - m - 40, 6, 0, 7); c.arc(w / 2 + 60, h - m - 40, 6, 0, 7); c.fill(); }
+  const fam = CANVAS_FONT;
+  const L = lines.filter(x => x != null && x !== ''), sizes = o.sizes || (L.length === 1 ? [128] : [118, 84]), cols = o.cols || (L.length === 1 ? ['#FFE58A'] : ['#FFD54A', '#FFF6E2']);
+  const ys = o.top ? (L.length === 1 ? [h * 0.3] : [h * 0.2, h * 0.38]) : L.length === 1 ? [h / 2 + 6] : [h * 0.39, h * 0.66];
+  L.forEach((t, i) => { let f = sizes[i]; c.font = `900 ${f}px ${fam}`; while (c.measureText(t).width > w - 2 * m - 90 && f > 30) { f -= 4; c.font = `900 ${f}px ${fam}`; }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = Math.max(4, f * 0.09); c.strokeStyle = 'rgba(8,14,40,0.9)'; c.strokeText(t, w / 2, ys[i]); c.fillStyle = o.alpha?.[i] != null ? `rgba(255,246,226,${o.alpha[i]})` : cols[i]; c.fillText(t, w / 2, ys[i]); });
+  AW.scrTex.needsUpdate = true;
+}
+/* ================= 🏆 1108z89 시상식 진행 (선생님만 진행 · 모든 화면이 같은 장면) =================
+   state/awd { on, ev(진행 번호), ph: enter|call|award|photo|shot|end, i(몇 번째 상), at(그 단계 시작 · 서버 시각), tu(선생님 uid), seat{uid: 자리}, ps{uid: 사진 자리 · T=선생님}, yr, cls, msg }
+   state/awl [{ n 상 이름, u 학생 uid, r 상장 내용 }] — 미리 적어 둔 상 목록
+   소리는 선생님 기기에서만 (audio/awards/*.mp3) · 같은 ev는 다시 틀지 않아요 */
+const AW_AUD = { welcome: ['audio/awards/01-welcome.mp3', 0.32], reveal: ['audio/awards/02-reveal.mp3', 0.42], trophy: ['audio/awards/03-trophy.mp3', 0.28], memory: ['audio/awards/04-memory.mp3', 0.34] };
+/* 🎥 장면별 카메라 (시안 1672×941 · 세로 화각 fov) — 시안 대조로 맞춘 값 */
+const AW_CAM = {
+  stage: { p: [0, 6.02, -49.69], l: [0, 1.58, -74], fov: 40 },     // 01 입장 전경
+  seated: { p: [0, 9.6, -45.5], l: [0, 2.6, -74], fov: 40 },        // 01 다음: 학생들이 앉은 뒤 (머리 너머로 무대가 보이게)
+  winner: { p: [0, 8.39, -56.51], l: [0, 3.61, -74], fov: 34.73 },  // 02 수상
+  photo: { p: [0, 7.11, -56.35], l: [0, 3.91, -74], fov: 34 },     // 03 단체사진 (수상 구도에서 조금 낮고 뒤로)
+  fire: { p: [0, 5.14, -52.17], l: [0, 6.23, -74], fov: 47.6 },     // 04 불꽃놀이 (사진 구도에서 뒤로 빠지며 올려다봐요)
+};
+const awS = () => (S.awd && S.awd.on ? S.awd : null);
+const awList = () => (Array.isArray(S.awl) ? S.awl : []).filter(x => x && x.n);
+const awT = () => { const A = awS(); return A ? Math.max(0, (backend.now() - (A.at || 0)) / 1000) : 0; };
+const awBusy = () => !!(joined && awS() && !isTeacher);
+const awW = { cam: null, look: null, fov: 42, env: null, prev: null, conf: null, fw: null, aud: null, audEv: null, shotEv: null, props: new Map(), seen: new Set() };
+const awYr = () => awS()?.yr || new Date().getFullYear();
+const awCls = () => awS()?.cls || '반월초 5학년 1반';
+const awNick = (u) => { if (!u) return ''; if (u === backend?.uid) return cleanNick(myNick) || '나'; const r = remotes.get(u); return nickOf(u, r?.target) || S.nick?.[u] || '친구'; };
+function awTeacherUid() { return awS()?.tu || ''; }
+function awAvatarOf(u) { if (!u) return null; if (u === backend?.uid) return player.avatar; return remotes.get(u)?.a || null; }
+/* 👥 참가자: 시작할 때 접속한 학생 → 자리 번호 고정 (뒤늦게 온 학생은 남은 자리) */
+function awSeatMap() {
+  const A = awS(); if (!A) return new Map(); const m = new Map(Object.entries(A.seat || {}).map(([u, k]) => [u, k | 0])), used = new Set(m.values());
+  const late = [...remotes.keys(), backend?.uid].filter(u => u && u !== awTeacherUid() && !m.has(u) && !(u === backend?.uid && isTeacher)).sort();
+  let k = 0; for (const u of late) { while (used.has(k)) k++; if (k >= AW.seats.length) break; m.set(u, k); used.add(k); }
+  return m;
+}
+/* 📸 단체사진 자리: 앞줄 무대 끝에 앉고 · 가운데 줄 서고(선생님 정가운데) · 뒷줄 단 위 · 줄마다 반 칸 엇갈림 */
+function awPhotoLayout(uids) {
+  const n = uids.length, f = Math.ceil(n / 3), m = Math.ceil((n - f) / 2), b = n - f - m, rows = [f, m + 1, b], maxN = Math.max(...rows, 1);
+  const sc = clamp(1.22 - maxN * 0.025, 0.95, 1.08), sp = Math.min(1.8 * sc, (AW.W - 3.4) / Math.max(1, maxN - 1)), out = new Map(), Z = AW.PH_Z, Y = [AW.T - 0.1 * sc, AW.T + AW.PH_Y[1] + 0.02, AW.T + AW.PH_Y[2] + 0.02], kind = ['sit', 'stand', 'stand'];
+  let i = 0, prevOff = null;
+  rows.forEach((cnt, r) => { if (!cnt) return; let off = 0; const par = cnt % 2; if (prevOff !== null && par === prevOff.par && prevOff.off === 0) off = sp / 2; prevOff = { par, off };
+    const ids = r === 1 ? (() => { const s = uids.slice(i, i + cnt - 1); i += cnt - 1; s.splice(Math.floor(s.length / 2), 0, 'T'); return s; })() : (() => { const s = uids.slice(i, i + cnt); i += cnt; return s; })();
+    ids.forEach((u, k) => out.set(u, { x: AW.x + (k - (cnt - 1) / 2) * sp + off, y: Y[r], z: Z[r], row: r, k, pose: kind[r], sc })); });
+  AW.riserW = (Math.max(rows[1], rows[2]) - 1) * sp + 1.7; return out;
+}
+function awPhotoMap() { const A = awS(); if (!A?.ps) return null; const ids = Object.entries(A.ps).sort((a, b) => a[1] - b[1]).map(([u]) => u).filter(u => u !== 'T'); return awPhotoLayout(ids); }
+/* ---- 🧍 자세 (기존 아바타 그대로 · 팔다리만) ---- */
+function awPose(a, kind, t, k = 0) {
+  if (!a) return; if (a.act) playAct(a, null); if (a.mot) motEnd(a);
+  const R = a.rig; R.rotation.set(0, 0, 0); a.armL.rotation.set(0, 0, 0); a.armR.rotation.set(0, 0, 0); a.legL.rotation.set(0, 0, 0); a.legR.rotation.set(0, 0, 0); a.head.rotation.set(0, 0, 0);
+  R.position.y = Math.sin(t * 2 + k) * 0.015;
+  const sit = kind.startsWith('sit'), base = sit ? kind.slice(3) : kind;
+  if (sit) { a.legL.rotation.x = a.legR.rotation.x = -1.45; R.position.y -= 0.3; a.armL.rotation.x = a.armR.rotation.x = -0.5; }
+  const w = Math.sin(t * 7 + k * 1.3);
+  switch (base) {
+    case 'wave': a.armR.rotation.x = -2.75; a.armR.rotation.z = 0.25 + w * 0.32; a.head.rotation.z = 0.08; break;
+    case 'wave2': a.armL.rotation.x = -2.75; a.armL.rotation.z = -0.25 - w * 0.32; a.head.rotation.z = -0.08; break;
+    case 'clap': { a.armL.rotation.x = a.armR.rotation.x = -1.3; const c = 0.24 + Math.abs(Math.sin(t * 8 + k)) * 0.28; a.armL.rotation.z = c; a.armR.rotation.z = -c; break; }
+    case 'fist': a.armR.rotation.x = -2.5 + Math.abs(w) * 0.25; a.armR.rotation.z = 0.15; a.armL.rotation.x = -0.9; a.armL.rotation.z = 0.35; break;
+    case 'cheek': a.armL.rotation.x = a.armR.rotation.x = -2.15; a.armL.rotation.z = 0.55; a.armR.rotation.z = -0.55; a.head.rotation.z = Math.sin(t * 2 + k) * 0.08; break;
+    case 'vee': a.armR.rotation.x = -2.35; a.armR.rotation.z = 0.35; a.armL.rotation.x = -2.35; a.armL.rotation.z = -0.35; break;
+    case 'hold': a.armL.rotation.x = a.armR.rotation.x = -1.05; a.armL.rotation.z = 0.32; a.armR.rotation.z = -0.32; break;
+    case 'raise': a.armR.rotation.x = -2.85; a.armR.rotation.z = 0.12; a.armL.rotation.x = -0.25; a.head.rotation.x = -0.12; break;
+    case 'cheer': a.armL.rotation.x = -2.7 + w * 0.2; a.armR.rotation.x = -2.7 - w * 0.2; break;
+    case 'walk': { const s = Math.sin(t * 9); a.legL.rotation.x = s * 0.6; a.legR.rotation.x = -s * 0.6; a.armL.rotation.x = -s * 0.6; a.armR.rotation.x = s * 0.6; R.position.y = Math.abs(s) * 0.07; break; }
+  }
+}
+function awProp(a, kind) { // 🏆 손에 든 작은 트로피 ('raise' = 오른손 위 · 'hold' = 가슴 앞)
+  if (!a) return; let p = awW.props.get(a);
+  if (!kind) { if (p) { p.g.parent?.remove(p.g); awW.props.delete(a); } return; }
+  if (p && p.kind === kind) return; if (p) p.g.parent?.remove(p.g);
+  const holder = new THREE.Group(); const t = awTrophy(holder, 0, 0, 0, 0.17, true); t.position.set(0, 0, 0);
+  if (kind === 'raise') { holder.position.set(0, -0.6, 0.02); holder.rotation.x = Math.PI; a.armR.add(holder); } else { holder.position.set(0, 0.78, 0.42); a.rig.add(holder); }
+  awW.props.set(a, { g: holder, kind });
+}
+function awPlace(a, x, y, z, ry, sc = 1) { if (!a) return; a.g.position.set(x, y, z); a.g.rotation.y = ry; a.g.visible = true; a.g.scale.setScalar(sc); if (a.badge) a.badge.visible = false; if (a.glow) a.glow.visible = false; if (a.tlAura) a.tlAura.visible = false; if (a.ttFx) a.ttFx.g.visible = false; for (const c of a.g.children) if (c.material === tlRingMat) c.visible = false; } /* 무대 위 인물은 시안처럼 조금 크게 · 선생님 금빛 아우라·고리는 잠깐 숨겨요 */
+/* 단계마다 모든 아바타 자리 · 자세 (모든 화면이 같은 규칙으로 계산해요) */
+function awPoseTick(dt) {
+  const A = awS(); if (!A) return; const t = awT(), ph = A.ph, seats = awSeatMap(), tu = A.tu, L = awList(), cur = L[A.i | 0], win = (ph === 'call' || ph === 'award') ? cur?.u : null;
+  const photo = ['photo', 'shot', 'end'].includes(ph) ? awPhotoMap() : null, winners = new Set(L.map(x => x.u));
+  const all = new Map(); if (player.avatar && backend) all.set(backend.uid, player.avatar); for (const [u, r] of remotes) all.set(u, r.a);
+  for (const [u, a] of all) {
+    let P = null, pose = 'stand', ry = 0, prop = null, sc = 1;
+    if (u === tu) {
+      if (photo) { const q = photo.get('T'); if (q) { P = [q.x, q.y, q.z]; sc = q.sc * 1.08; pose = ph === 'end' ? (t < 14 ? 'wave' : 'clap') : 'clap'; } }
+      else if (ph === 'call' || ph === 'award') { P = [AW.x - 1.7, AW.T + 0.12, AW.ringZ + 0.35]; ry = 0.2; sc = 1.28; pose = ph === 'award' ? 'clap' : 'stand'; }
+      else if (ph === 'enter' && t < 14) P = null; /* 🎪 입장 전경(01)은 빈 무대 · 학생들이 다 앉으면 연단으로 */
+      else { P = [AW.x - AW.LX + 0.1, AW.T + 0.06, AW.LZ - 0.75]; pose = 'stand'; }
+    } else if (photo) { const q = photo.get(u); if (q) { P = [q.x, q.y, q.z]; sc = q.sc; const v = ['wave', 'fist', 'cheek', 'vee', 'clap', 'wave2', 'cheer'][(q.k + q.row * 3) % 7]; pose = (q.pose === 'sit' ? 'sit' : '') + (winners.has(u) ? 'hold' : ph === 'end' && t < 5 ? 'wave' : v); prop = winners.has(u) ? 'hold' : null; } }
+    else if (u === win) {
+      const si = seats.get(u), s = si != null ? AW.seats[si] : { x: AW.x + 3, z: AW.stepZ + 4 }, end = [AW.x + 0.95, AW.T + 0.12, AW.ringZ + 0.55];
+      const path = [[s.x, 0, s.z], [AW.x + 0.6, 0, s.z], [AW.x + 0.6, 0, AW.stepZ + 0.4], [AW.x + 0.6, AW.T + 0.06, AW.zf - 0.2], end];
+      const walk = ph === 'call' ? clamp((t - 0.6) / 4.2, 0, 1) : 1;
+      if (walk < 1) { let len = 0; const seg = []; for (let k = 1; k < path.length; k++) { const d = Math.hypot(path[k][0] - path[k - 1][0], path[k][2] - path[k - 1][2]) + Math.abs(path[k][1] - path[k - 1][1]); seg.push(d); len += d; }
+        let rem = walk * len, k = 0; while (k < seg.length - 1 && rem > seg[k]) { rem -= seg[k]; k++; } const u2 = seg[k] ? rem / seg[k] : 1, a0 = path[k], a1 = path[k + 1];
+        P = [a0[0] + (a1[0] - a0[0]) * u2, a0[1] + (a1[1] - a0[1]) * u2, a0[2] + (a1[2] - a0[2]) * u2]; ry = Math.atan2(a1[0] - a0[0], a1[2] - a0[2]); pose = 'walk'; }
+      else { P = end; ry = -0.12; pose = ph === 'award' ? 'raise' : 'stand'; prop = ph === 'award' ? 'raise' : null; } sc = 1 + 0.28 * clamp(1 - Math.abs(P[2] - AW.ringZ) / 3, 0, 1) * (P[1] > 0.5 ? 1 : 0);
+    } else { const si = seats.get(u); if (si != null && !photo) { const s = AW.seats[si]; P = [s.x, s.y - 0.12, s.z - 0.05]; ry = Math.PI; pose = ph === 'award' ? 'sitclap' : 'sit';
+        if (ph === 'enter') { /* 🚶 카메라 뒤 입구 → 레드카펫 → 자기 줄 → 자리 (한 명씩 0.45초 간격) */
+          const side = Math.sign(s.x - AW.x) || 1, path = [[AW.x + side * 0.55, 0, -38], [AW.x + side * 0.55, 0, s.z + 0.95], [s.x, 0, s.z + 0.95], [s.x, 0, s.z - 0.05]];
+          let len = 0; const seg = []; for (let k = 1; k < path.length; k++) { const d = Math.hypot(path[k][0] - path[k - 1][0], path[k][2] - path[k - 1][2]); seg.push(d); len += d; }
+          const st = 3.5 + si * 0.45, dist = (t - st) * 3.6;
+          if (dist < len) { if (dist < 0) P = null; else { let rem = dist, k = 0; while (k < seg.length - 1 && rem > seg[k]) { rem -= seg[k]; k++; } const u2 = seg[k] ? rem / seg[k] : 1, a0 = path[k], a1 = path[k + 1]; P = [a0[0] + (a1[0] - a0[0]) * u2, 0, a0[2] + (a1[2] - a0[2]) * u2]; ry = Math.atan2(a1[0] - a0[0], a1[2] - a0[2]); pose = 'walk'; } } } } }
+    if (!P) { a.g.visible = false; if (a.badge) a.badge.visible = false; awProp(a, null); continue; }
+    awPlace(a, P[0], P[1], P[2], ry, sc); awPose(a, pose, t + (u.charCodeAt(0) % 7), u.charCodeAt(1) | 0); awProp(a, prop);
+    if (u === backend?.uid) { player.pos.set(P[0], P[1], P[2]); player.vy = 0; player.heading = ry; }
+  }
+}
+/* ---- 🎥 카메라 (시상식 중에는 모두 같은 구도) ---- */
+function awCamAt(k) { const c = AW_CAM[k]; return { p: new V3(...c.p), l: new V3(...c.l), fov: c.fov }; }
+function awCamWant() {
+  const A = awS(); if (!A) return null; const t = awT();
+  if (A.ph === 'enter') { const a = awCamAt('stage'), b = awCamAt('seated'), u = clamp((awT() - 13) / 4, 0, 1), e = u * u * (3 - 2 * u); return { p: a.p.lerp(b.p, e), l: a.l.lerp(b.l, e), fov: a.fov }; }
+  if (A.ph === 'call' || A.ph === 'award') return awCamAt('winner');
+  if (A.ph === 'photo' || A.ph === 'shot') return awCamAt('photo');
+  if (A.ph === 'end') { const a = awCamAt('photo'), b = awCamAt('fire'); if (awW.calm) return b; const u = clamp((t - 5) / 9, 0, 1), e = u * u * (3 - 2 * u); return { p: a.p.lerp(b.p, e), l: a.l.lerp(b.l, e), fov: a.fov + (b.fov - a.fov) * e }; }
+  return awCamAt('stage');
+}
+function awCamTick(dt) { /* 장면이 바뀌면 1.8초 동안 부드럽게 (화면 속도와 상관없이) */
+  const w = awCamWant(); if (!w) return false; const ph = awS()?.ph, key = ph === 'shot' ? 'photo' : ph === 'award' ? 'call' : ph, now = performance.now();
+  if (!awW.cam) { awW.cam = w.p.clone(); awW.look = w.l.clone(); awW.fov = w.fov; awW.camKey = key; }
+  if (awW.camKey !== key) { awW.camKey = key; awW.from = { p: awW.cam.clone(), l: awW.look.clone(), fov: awW.fov, t: now }; }
+  const F = awW.from, u = F && ph !== 'end' ? clamp((now - F.t) / 1800, 0, 1) : 1, e = u * u * (3 - 2 * u);
+  if (u < 1) { awW.cam.copy(F.p).lerp(w.p, e); awW.look.copy(F.l).lerp(w.l, e); awW.fov = F.fov + (w.fov - F.fov) * e; } else { awW.cam.copy(w.p); awW.look.copy(w.l); awW.fov = w.fov; }
+  const asp = innerWidth / Math.max(1, innerHeight), fv = asp < 16 / 9 ? 2 * Math.atan(Math.tan(awW.fov * Math.PI / 360) * (16 / 9) / asp) * 180 / Math.PI : awW.fov; /* 📱 화면이 좁으면 가로 화각을 지켜요 */
+  camera.position.copy(awW.cam); camera.lookAt(awW.look); if (Math.abs(camera.fov - fv) > 0.01) { camera.fov = fv; camera.updateProjectionMatrix(); }
+  return true;
+}
+/* ---- 🌌 시상식 하늘 (시상식 화면에서만 · 끝나면 되돌려요) ---- */
+function awEnvApply() { /* 🌌 시안의 보랏빛 저녁 (눈은 연보라 흰빛 · 먼 산은 보라 안개) */
+  if (!AW.envOn) return; const sky = pretty.sky?.material.uniforms, end = awS()?.ph === 'end', u = end ? clamp((awT() - 5) / 9, 0, 1) : 0;
+  const top = new THREE.Color(0x2E3BB8).lerp(new THREE.Color(0x141C66), u), bot = new THREE.Color(0x9FA3F0).lerp(new THREE.Color(0x5254B0), u);
+  if (sky) { sky.top.value.copy(top); sky.bottom.value.copy(bot); }
+  scene.background.copy(bot); scene.fog.color.copy(new THREE.Color(0x8E92E8).lerp(new THREE.Color(0x3E4296), u)); scene.fog.near = 30; scene.fog.far = 135 + u * 60;
+  if (world.hemi) { world.hemi.intensity = 0.95 - u * 0.3; world.hemi.color.setHex(0x9E9EFF); world.hemi.groundColor.setHex(0x7E7CC0); }
+  if (world.sun) { world.sun.intensity = 1.5 - u * 0.75; world.sun.color.setHex(0xFFF0E0); }
+  renderer.toneMappingExposure = 1.0;
+  env.stars.visible = true;
+  for (const g of [world.ground?.material, mtn.ground?.material, mtn.outer?.material]) if (g) { g.emissive.setHex(0xAEB0FF); g.emissiveIntensity = 0.52 - u * 0.22; }
+}
+function awEnvOn(on) {
+  if (on === !!AW.envOn) return;
+  if (on) { awW.env = { ...envView }; envView.season = 'wi'; envView.time = 'night'; AW.envOn = true; applyEnv(true); }
+  else { AW.envOn = false; if (world.hemi) world.hemi.groundColor.setHex(0x6E8F4E); Object.assign(envView, awW.env || { season: 'auto', time: 'auto' }); applyEnv(true); }
+}
+/* ---- 📺 전광판 · 🎊 꽃가루 · 🎆 불꽃 ---- */
+function awScreenTick() {
+  const A = awS(); if (!A) { awScreen(['2026 우리 반 시상식', '한 해 동안 반짝반짝 빛난 5학년 1반']); return; }
+  const L = awList(), cur = L[A.i | 0], t = awT(), yr = awYr();
+  if (A.ph === 'enter') awScreen([`${yr} 우리 반 시상식`, `한 해 동안 반짝반짝 빛난 ${awCls().replace(/^.*?(\d학년)/, '$1')}`]);
+  else if (A.ph === 'call' || A.ph === 'award') { const nm = awNick(cur?.u); if (A.ph === 'call' && t < 2.2) awScreen([cur?.n || '', '두구두구…'], { cols: ['#FFD54A', 'rgba(255,246,226,0.55)'] }); else awScreen([cur?.n || '', nm], { sizes: [118, 128], noDots: true }); }
+  else if (A.ph === 'end' && t >= 5) awScreen([awCls()], { sizes: [112], top: 1 });
+  else awScreen([`${yr} 우리 반 시상식`, awCls()], { top: 1, sizes: [96, 74] }); /* 📸 사진·엔딩: 뒷줄 머리 위로 보이게 글자를 위쪽에 */
+}
+function awConfTick(dt) { /* 🎊 금색 꽃가루: 전광판 양옆에서만 2초 (점 묶음 하나) */
+  const A = awS(), on = A?.ph === 'award' && awT() < 2.4;
+  if (!awW.conf) { const N = LOW_GFX ? 60 : 110, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.46, vertexColors: true, sizeAttenuation: true, fog: false, toneMapped: false, transparent: true, depthWrite: false, depthTest: false })); pts.frustumCulled = false; pts.visible = false; scene.add(pts); awW.conf = { pts, N, p: [] }; }
+  const C = awW.conf;
+  if (!on) { if (C.p.length) C.p.length = 0; C.pts.visible = false; return; }
+  if (!C.p.length) { const cols = [0xFFD54A, 0xF5C54D, 0xFFE58A, 0xE8B443]; for (let i = 0; i < C.N; i++) { const sx = i % 2 ? 1 : -1; C.p.push({ x: AW.x + sx * (2.6 + Math.random() * 2.6), y: AW.T + 3.0 + Math.random() * 2.2, z: AW.PZ + 0.3 + Math.random() * 0.6, vx: sx * (0.4 + Math.random() * 1.6), vy: 0.8 + Math.random() * 2.0, vz: Math.random() * 1.0, c: new THREE.Color(cols[i % 4]) }); } }
+  const P = C.pts.geometry.attributes.position.array, Cc = C.pts.geometry.attributes.color.array, tw = Math.sin(time * 18);
+  C.p.forEach((p, i) => { p.vy -= 3.0 * dt; p.vx *= 0.985; p.x += p.vx * dt + Math.sin(time * 6 + i) * 0.01; p.y += p.vy * dt; p.z += p.vz * dt; P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; const k = 0.75 + 0.35 * Math.sin(time * 14 + i); Cc[i * 3] = p.c.r * k; Cc[i * 3 + 1] = p.c.g * k; Cc[i * 3 + 2] = p.c.b * k; });
+  C.pts.geometry.attributes.position.needsUpdate = C.pts.geometry.attributes.color.needsUpdate = true; C.pts.visible = true;
+}
+/* 🎆 불꽃: 정해진 시각표대로 (재접속해도 같은 장면) · THREE.Points 하나를 다시 써요 · 중력 + 빛 감쇠 */
+const AW_FW = (() => { const L = [], add = (t, side, col, big) => L.push({ t, side, col, big });
+  [[14.2, 'L', 0xFFC947, 1], [15.6, 'R', 0x4FB8FF, 1], [16.8, 'R2', 0xFF5FA8, 0], [18.4, 'L2', 0xFFD86B, 0], [19.6, 'R', 0x6FD0FF, 1], [21, 'L', 0xFFC947, 1], [22.3, 'R2', 0xFF5FA8, 1], [23.6, 'R3', 0xFFC947, 0], [25, 'L2', 0xFFE07A, 1],
+   [27.5, 'L', 0xFFC947, 1], [28.2, 'R', 0x4FB8FF, 1], [28.8, 'R2', 0xFF5FA8, 1], [29.4, 'R3', 0xFFD86B, 0], [31.5, 'L2', 0xFFE07A, 0], [32.2, 'R', 0x58C2FF, 1], [33.6, 'L', 0xFFC947, 1], [34.2, 'R2', 0xFF6FB0, 1], [34.8, 'R', 0x4FB8FF, 1], [35.3, 'R3', 0xFFD86B, 0], [37, 'L', 0xFFC947, 1], [37.4, 'R', 0x58C2FF, 1], [37.8, 'R2', 0xFF5FA8, 1], [38.3, 'R3', 0xFFE07A, 0]] /* 마지막 13초는 왼쪽 금색 + 오른쪽 하늘색·분홍색이 함께 */.forEach(a => add(...a)); return L; })();
+const AW_FW_POS = { L: [-0.69, 0.68], L2: [-0.5, 0.42], R: [0.57, 0.76], R2: [0.8, 0.57], R3: [0.67, 0.4] }; // 마지막 구도 화면에서 터지는 자리 (NDC)
+function awFwWorld(k) { const c = AW_CAM.fire, cam = new THREE.PerspectiveCamera(c.fov, 1672 / 941, 0.1, 900); cam.position.set(...c.p); cam.lookAt(...c.l); cam.updateMatrixWorld(); const [nx, ny] = AW_FW_POS[k]; const v = new V3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize(); return cam.position.clone().add(v.multiplyScalar(60)); }
+function awFwTick() {
+  const A = awS(), on = A?.ph === 'end' && !awW.calm; if (!on) { if (awW.fw) awW.fw.pts.visible = false; return; }
+  const per = LOW_GFX ? 70 : 130, maxB = LOW_GFX ? 3 : 5, TR = LOW_GFX ? 4 : 7; /* 📱 태블릿은 입자를 줄여요 */
+  if (!awW.fw) { const N = per * TR * maxB + 60, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, sizeAttenuation: true, toneMapped: false, depthTest: false })); pts.frustumCulled = false; pts.renderOrder = 5; /* 하늘에 그려요 (뒷산에 가리지 않게) */ scene.add(pts); awW.fw = { pts, N, pos: {} }; }
+  const F = awW.fw, t = awT(), P = F.pts.geometry.attributes.position.array, Cc = F.pts.geometry.attributes.color.array, col = new THREE.Color(), wc = new THREE.Color(0xFFFFFF); let n = 0;
+  const put = (x, y, z, c, k) => { if (n >= F.N) return; P[n * 3] = x; P[n * 3 + 1] = y; P[n * 3 + 2] = z; Cc[n * 3] = c.r * k; Cc[n * 3 + 1] = c.g * k; Cc[n * 3 + 2] = c.b * k; n++; };
+  const act = AW_FW.filter(b => t >= b.t - 1.1 && t < b.t + 3.4).slice(-maxB);
+  for (const b of act) { const c = (F.pos[b.side] ||= awFwWorld(b.side)), tau = t - b.t, sc = b.big ? 1 : 0.62; col.setHex(b.col);
+    if (tau < 0) { const u = 1 + tau / 1.1; for (let j = 0; j < 10; j++) put(c.x + Math.sin(j) * 0.05, c.y - 30 * (1 - u) ** 1.6 - j * 0.9, c.z, col, 1.2 * (1 - j / 10)); continue; }
+    const fade = Math.max(0, 1 - tau / 3.4) ** 0.75, flash = tau < 0.12 ? 1.5 : 1;
+    for (let j = 0; j < per; j++) { const a = j * 2.399963, z = 1 - 2 * ((j + 0.5) / per), r = Math.sqrt(1 - z * z), sp = 15 * sc * (0.88 + ((j * 37) % 13) / 70), tw = ((j * 7) % 5) / 5;
+      for (let q = 0; q < TR; q++) { const tq = Math.max(0, tau - q * 0.045), dr = (1 - Math.exp(-1.7 * tq)) / 1.7, k = fade * flash * (1 - q / TR) ** 0.8 * (0.8 + 0.3 * Math.sin(t * 20 + j * tw)) * 1.9;
+        put(c.x + Math.cos(a) * r * sp * dr, c.y + z * sp * dr - 0.8 * tq * tq, c.z + Math.sin(a) * r * sp * dr * 0.35, q === 0 && tau < 0.5 ? col.clone().lerp(wc, 0.5) : col, k); } } }
+  for (let j = n; j < F.N; j++) P[j * 3 + 1] = -999;
+  F.pts.geometry.attributes.position.needsUpdate = F.pts.geometry.attributes.color.needsUpdate = true; F.pts.geometry.setDrawRange(0, n); F.pts.visible = true;
+}
+/* ---- 🔊 소리 (선생님 기기에서만 · audio 하나 · 250ms 페이드) ---- */
+function awAudio(key, at, ev) {
+  if (!isTeacher) return; const A = AW_AUD[key]; if (!A) return;
+  const tag = ev + ':' + key; if (awW.audTag === tag) return; awW.audTag = tag;
+  try { if (sessionStorage.getItem('aw-aud') === tag) return; sessionStorage.setItem('aw-aud', tag); } catch (e) { }
+  const off = Math.max(0, (backend.now() - at) / 1000); const old = awW.aud;
+  if (old) { const v0 = old.volume; let s = 0; const iv = setInterval(() => { s += 50; old.volume = Math.max(0, v0 * (1 - s / 250)); if (s >= 250) { clearInterval(iv); old.pause(); } }, 50); }
+  if (!sfx.on) return; const el = new Audio(A[0]); el.volume = A[1]; awW.aud = el; awW.audBase = A[1];
+  el.addEventListener('loadedmetadata', () => { if (off > 0.4 && off < el.duration) el.currentTime = off; }, { once: true });
+  el.play().catch(() => { const b = $('awSoundBtn'); if (b) b.classList.add('pulse'); });
+}
+function awAudioTick() {
+  const A = awS(); if (!isTeacher) return; if (!A) { if (awW.aud) { awW.aud.pause(); awW.aud = null; } return; }
+  if (!sfx.on && awW.aud) { awW.aud.pause(); awW.aud = null; }
+  const t = awT(), ev = A.ev | 0;
+  if (A.ph === 'enter' && t < 22) awAudio('welcome', A.at, ev);
+  if (A.ph === 'call' && t >= 2.2 && t < 5) awAudio('reveal', A.at + 2200, ev);
+  if (A.ph === 'award' && t < 6.5) awAudio('trophy', A.at, ev);
+  if (A.ph === 'end' && t < 42) awAudio('memory', A.at, ev);
+  if (awW.aud && A.ph === 'award' && t > 7) awW.aud.volume = Math.min(awW.aud.volume, (awW.audBase || 0.3) * 0.2); // 상장 읽는 동안 20%
+}
+/* ---- 📸 단체사진: 3·2·1 → 선생님 기기에서 HUD·이름표 없이 16:9 PNG ---- */
+function awShotTick() {
+  const A = awS(), cd = $('awCount'); if (!cd) return; const t = awT();
+  if (A?.ph !== 'shot') { cd.hidden = true; return; }
+  const n = 3 - Math.floor(t); cd.hidden = !(n >= 1 && n <= 3); cd.textContent = n;
+  if (t >= 3 && awW.shotEv !== A.ev) { awW.shotEv = A.ev; document.body.classList.add('aw-flash'); setTimeout(() => document.body.classList.remove('aw-flash'), 380); if (isTeacher) setTimeout(awCapture, 30); }
+}
+function awCapture() {
+  const W2 = 1920, H2 = 1080, sz = new THREE.Vector2(); renderer.getSize(sz); const pr = renderer.getPixelRatio(), asp = camera.aspect, fov = camera.fov;
+  const c = awCamAt('photo'); const hid = []; scene.traverse(o => { if (o.isSprite && o.visible) { o.visible = false; hid.push(o); } });
+  try { renderer.setPixelRatio(1); renderer.setSize(W2, H2, false); camera.aspect = W2 / H2; camera.fov = c.fov; camera.updateProjectionMatrix(); camera.position.copy(c.p); camera.lookAt(c.l); renderer.render(scene, camera); awW.png = renderer.domElement.toDataURL('image/png'); }
+  finally { renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); camera.aspect = asp; camera.fov = fov; camera.updateProjectionMatrix(); for (const o of hid) o.visible = true; }
+  awBar(true);
+}
+/* ---- 🎛️ 선생님 진행 막대 · 학생 안내 ---- */
+async function awSet(upd, msg) { const A = awS(); const ev = ((A?.ev | 0) + 1); const r = await backend.adminUpdate(Object.fromEntries(Object.entries({ ...upd, ev, at: backend.now() }).map(([k, v]) => ['awd/' + k, v]))); if (!r.ok) toast('바꾸지 못했어요 · Firebase 규칙(awd)을 확인해 주세요', 'warn'); else if (msg) toast(msg, 'info'); }
+async function awStart() {
+  const L = awList(); if (!L.length && !(await confirmAction({ title: '🏆 상 목록이 비어 있어요', body: '상 없이 단체사진·엔딩만 할까요?', okText: '시작' }))) return;
+  const seat = {}; let k = 0; for (const u of [...remotes.keys()].sort()) { const r = remotes.get(u); if (r?.target?.t) continue; if (k < AW.seats.length) seat[u] = k++; }
+  const cls = ($('awCls')?.value || '').trim() || awCls(), msg = ($('awMsgIn')?.value || '').trim() || '6학년이 될 너희를 응원해!';
+  const r = await backend.adminUpdate({ awd: { on: 1, ev: 1, ph: 'enter', i: 0, at: backend.now(), tu: backend.uid, seat, yr: new Date().getFullYear(), cls, msg } });
+  if (!r.ok) { toast('시상식을 열지 못했어요 · Firebase 규칙(awd)을 먼저 게시해 주세요', 'warn'); return; }
+  closeModals(); toast('🏆 시상식을 열었어요 · 학생들이 객석에 앉아요', 'success');
+}
+function awPhotoReady() { const A = awS(); const ids = [...awSeatMap().keys()].filter(u => u !== A?.tu).sort((a, b) => (awSeatMap().get(a) - awSeatMap().get(b))); const ps = { T: -1 }; ids.forEach((u, i) => { ps[u] = i; }); return awSet({ ph: 'photo', ps }, '📸 단체사진 자리로 모였어요'); }
+function awBar(force) {
+  const bar = $('awBar'); if (!bar) return; const A = awS();
+  document.body.classList.toggle('aw-on', !!(A && joined)); if (!A || !isTeacher) { bar.hidden = true; return; }
+  const L = awList(), i = A.i | 0, key = JSON.stringify([A.ph, A.ev, i, L.length, !!awW.png, sfx.on, awW.calm]); if (!force && bar.dataset.k === key) return; bar.dataset.k = key; bar.hidden = false; bar.textContent = '';
+  const btn = (t, bg, fn, id) => { const b = el2('button', 'btn', t); b.style.background = bg; b.onclick = fn; if (id) b.id = id; bar.append(b); return b; };
+  const info = el2('div', 'aw-info'); bar.append(info);
+  if (A.ph === 'enter') { info.textContent = `🎪 입장 · 학생들이 객석에 앉았어요 (${awSeatMap().size}명)`; btn(L.length ? `🥁 첫 상 호명 (${L[0].n})` : '📸 단체사진 준비', '#FFD23C', () => L.length ? awSet({ ph: 'call', i: 0 }) : awPhotoReady()); }
+  else if (A.ph === 'call') { info.textContent = `🥁 ${i + 1}/${L.length} ${L[i]?.n || ''} · ${awNick(L[i]?.u)} 무대로 나와요`; btn('🏆 트로피 수여', '#FFD23C', () => awSet({ ph: 'award' })); }
+  else if (A.ph === 'award') { info.innerHTML = ''; info.append(el2('b', '', `🏆 ${L[i]?.n || ''} · ${awNick(L[i]?.u)}`), el2('div', 'aw-reason', L[i]?.r || '(상장 내용을 읽어 주세요)'));
+    if (i + 1 < L.length) btn(`▶ 다음 상 (${L[i + 1].n})`, '#FFD23C', () => awSet({ ph: 'call', i: i + 1 })); else btn('📸 단체사진 준비', '#FFD23C', awPhotoReady); }
+  else if (A.ph === 'photo' || A.ph === 'shot') { const ids = Object.keys(A.ps || {}).filter(u => u !== 'T'), names = ids.map(awNick), ros = rosterNames(), miss = ros.filter(n => !names.includes(n)), dup = names.filter((n, k) => names.indexOf(n) !== k), extra = ros.length ? names.filter(n => !ros.includes(n)) : [];
+    info.textContent = `📸 단체사진 ${ids.length}명 + 선생님${miss.length ? ` · 빠진 학생: ${miss.join(', ')}` : ' · 명단 모두 있어요'}${dup.length ? ` · 같은 이름: ${[...new Set(dup)].join(', ')}` : ''}${extra.length ? ` · 명단에 없는 이름: ${extra.join(', ')}` : ''}`;
+    btn(awW.png && A.ph === 'shot' ? '🔁 다시 찍기 (3·2·1)' : '📸 촬영 (3·2·1)', '#FFD23C', () => { awW.png = null; awSet({ ph: 'shot' }); });
+    btn('🔄 자리 다시 정하기', '#fff', awPhotoReady);
+    if (awW.png && A.ph === 'shot') { const im = document.createElement('img'); im.src = awW.png; im.className = 'aw-thumb'; bar.insertBefore(im, info.nextSibling); const a = el2('a', 'btn', '💾 PNG 저장'); a.href = awW.png; a.download = `${awYr()}-우리반-단체사진.png`; a.style.background = '#E3F6DC'; bar.append(a); btn('🎆 엔딩 시작', '#C9B8FF', () => awSet({ ph: 'end' })); } }
+  else if (A.ph === 'end') { info.textContent = '🎆 엔딩 · 43초 (음악·카메라·불꽃·응원 문구)'; btn('⏭️ 엔딩 건너뛰기', '#fff', () => backend.adminUpdate({ 'awd/at': backend.now() - 39500 })); btn('✏️ 응원 문구', '#fff', async () => { const v = prompt('마지막 응원 문구', A.msg || '6학년이 될 너희를 응원해!'); if (v != null && v.trim()) await backend.adminUpdate({ 'awd/msg': v.trim().slice(0, 40) }); }); btn('🔁 엔딩 다시', '#fff', () => awSet({ ph: 'end' })); }
+  btn(sfx.on ? '🔊 소리 켬' : '🔇 소리 꺼짐', '#fff', () => { $('soundBtn')?.click(); setTimeout(() => awBar(true), 100); }, 'awSoundBtn');
+  btn('⏹️ 시상식 마치기', '#FFE1EC', async () => { if (await confirmAction({ title: '⏹️ 시상식을 마칠까요?', body: '모두 원래 자리와 화면으로 돌아가요', okText: '마치기' })) { await backend.adminUpdate({ awd: null }); awW.png = null; } });
+}
+function awMsgTick() {
+  const el = $('awMsg'); if (!el) return; const A = awS(), t = awT(), on = A?.ph === 'end' && t >= 26;
+  if (!on) { el.hidden = true; return; } el.hidden = false; el.textContent = A.msg || '6학년이 될 너희를 응원해!'; el.style.opacity = String(clamp((t - 26) / 1.6, 0, 1) * (t > 41 ? 1 : 1));
+}
+/* ---- 매 프레임 (마을 그리기 직전) ---- */
+function awTick(dt) {
+  const A = awS(), on = !!(A && joined);
+  if (on && !AW.on) { AW.on = true; awW.prev = { x: player.pos.x, y: player.pos.y, z: player.pos.z, h: player.heading, fov: camera.fov }; awW.cam = null; awW.calm = matchMedia?.('(prefers-reduced-motion: reduce)').matches; if (bag.ride) { bag.ride = ''; saveBag(); } closeModals?.(); awEnvOn(true); if (AW.riser) AW.riser.visible = false; }
+  if (!on && AW.on) { AW.on = false; awEnvOn(false); const P = awW.prev; if (P) { player.pos.set(P.x, P.y, P.z); player.heading = P.h; camera.fov = P.fov; camera.updateProjectionMatrix(); camYaw = P.h + Math.PI; }
+    for (const [a] of awW.props) awProp(a, null); for (const r of remotes.values()) { if (r.a.badge) r.a.badge.visible = true; playAct(r.a, ACTS[(r.target.m | 0) % 32] || null); } for (const a of [player.avatar, ...[...remotes.values()].map(r => r.a)]) { if (!a) continue; a.g.visible = true; a.g.scale.setScalar(1); if (a.badge) a.badge.visible = true; if (a.glow) a.glow.visible = true; if (a.tlAura) a.tlAura.visible = true; for (const c of a.g.children) if (c.material === tlRingMat) c.visible = true; }
+    if (awW.aud) { awW.aud.pause(); awW.aud = null; } if (awW.fw) awW.fw.pts.visible = false; awW.png = null; }
+  awScreenTick(); awBar(); awAudioTick(); awShotTick(); awMsgTick();
+  if (!on) { if (awW.conf) awW.conf.pts.visible = false; return; }
+  if (AW.riser) { AW.riser.visible = ['photo', 'shot', 'end'].includes(A.ph); if (AW.riser.visible && AW.riserW) AW.riser.scale.x = Math.min(1, AW.riserW / (AW.W - 2.4)); }
+  awEnvApply(); awPoseTick(dt); awConfTick(dt); awFwTick(); awCamTick(dt);
+  if (AW.ringGlow) AW.ringGlow.material.opacity = 0.1 + Math.sin(time * 2.4) * 0.03;
+}
+function fillAwPanel(reload = true) { /* 🏆 선생님 관리 → 🗓️ 시즌 → 우리 반 시상식 */
+  const box = $('awListBox'); if (!box) return; box.textContent = '';
+  if ($('awCls') && !$('awCls').value) $('awCls').value = S.awd?.cls || '반월초 5학년 1반'; if ($('awMsgIn') && !$('awMsgIn').value) $('awMsgIn').value = S.awd?.msg || '6학년이 될 너희를 응원해!';
+  const us = new Map(); for (const u of Object.keys(S.nick || {})) if (S.nick[u]) us.set(u, S.nick[u]); for (const [u, r] of remotes) if (!r.target?.t) us.set(u, nickOf(u, r.target) || '친구');
+  if (reload || !awW.edit) awW.edit = awList().map(x => ({ ...x })); const rows = awW.edit;
+  const draw = () => { box.textContent = ''; rows.forEach((x, k) => { const r = el2('div', 'row-center wrap aw-row');
+    const sel = document.createElement('select'); sel.className = 'tinput'; sel.style.width = 'auto'; sel.append(new Option('학생 고르기', '')); for (const [u, n] of [...us].sort((a, b) => a[1].localeCompare(b[1], 'ko'))) sel.append(new Option(n, u)); if (x.u && !us.has(x.u)) sel.append(new Option(awNick(x.u), x.u)); sel.value = x.u || ''; sel.onchange = () => { x.u = sel.value; };
+    const nm = document.createElement('input'); nm.className = 'tinput'; nm.placeholder = '상 이름 (예: 끝까지 도전상)'; nm.maxLength = 30; nm.value = x.n || ''; nm.style.width = '13em'; nm.oninput = () => { x.n = nm.value; };
+    const rs = document.createElement('textarea'); rs.className = 'tinput'; rs.placeholder = '상장 내용 (선생님이 읽어 줄 말)'; rs.maxLength = 300; rs.rows = 2; rs.value = x.r || ''; rs.style.cssText = 'width:100%;min-height:3em'; rs.oninput = () => { x.r = rs.value; };
+    const up = el2('button', 'btn', '⬆️'); up.disabled = !k; up.onclick = () => { rows.splice(k - 1, 0, rows.splice(k, 1)[0]); draw(); }; const del = el2('button', 'btn', '🗑️'); del.onclick = () => { rows.splice(k, 1); draw(); };
+    r.append(el2('b', '', `${k + 1}.`), sel, nm, up, del, rs); box.append(r); }); };
+  draw();
+}
 function buildTbField() {
   const g = new THREE.Group(); g.name = 'TeeBall'; scene.add(g); const Y = TB.y, o = { solid: false }, { hx, hz, R, B } = TB;
   const flat = (geo, col, x, y, z, po, ex = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, polygonOffset: true, polygonOffsetFactor: -po, polygonOffsetUnits: -po * 2, ...ex })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = SHADOWS; m.userData.keep = true; scene.add(m); return m; };
@@ -37344,7 +37819,7 @@ function openTbT() {
 buildBeach(); /* 🗑️ 1106m 모래성 지움 (buildSand) */ /* 🗑️ 1108z88 buildShopStreet */ try { buildDeptExt(); buildDeptIn(); } catch (e) { console.warn('dept', e); } /* 🏬 1108z84 */ buildVilDecor('hv'); buildEgHall(); buildRunHall(); /* 🏃 1108z32 예전 의자 달리기장(buildMrunHall) 대신 */ buildCapsMachine(); buildVilDecor('ev'); buildSeaFun(); /* 🛒 수레 레이스는 1024b에 없앴어요 (광산 안 레일바이크로) */ buildEngHunt(); initTalk(); buildBoardCafe(); buildBoardRooms(); buildGwacheo(); initBoard(); initVname();
 buildPretty();
 buildMountain();
-buildTbField(); /* ⚾ 1108z46 */
+buildTbField(); /* ⚾ 1108z46 */ try { buildAwardStage(); } catch (e) { console.warn('award', e); } /* 🏆 1108z89 */
 buildQuizBoard();
 buildLibBoard(); /* 📚 1105j */
 /* 🗑️ 1108n 반월몬스터즈 경기장 삭제: buildMonArena() 안 불러요 */
@@ -37955,6 +38430,7 @@ function loop() {
   /* 🗑️ 1106n 심해 방탈출 지움 (atlTick 멈춤) */
   try { jmpTick(dt); } catch (e) { console.warn('jmp', e); } /* 🏁 1105a */
   try { libTick(); } catch (e) { console.warn('lib', e); } /* 📚 1105j */
+  try { awTick(dt); } catch (e) { console.warn('aw', e); } /* 🏆 1108z89 시상식 (아바타 자리를 다 정한 뒤 · 카메라 덮어쓰기) */
   /* 🗑️ 1108n arenaTick 삭제 */
 
   world.crates.forEach((c, k) => {
