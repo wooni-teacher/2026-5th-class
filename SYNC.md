@@ -3776,3 +3776,8 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 영어 마을 탈락식 골든벨(state/eg·ega·egc·egcnt)과 꿈끼(kb·kkw)는 그대로
 - 규칙: state/gb · state/gba/$uid(본인 · 열림+ph q · r=지금 회차 · a는 지금 문항 ck만) · state/gbr(우승자 본인 또는 선생님 · 같은 회차 한 번 · ph end) · state/gbc(선생님) · 연습 모드 저장(sanitizeState)에 gb·gba·gbr·gbc
 - 음원 audio/golden-bell/01~05.mp3
+
+## §502 1108z95 🎓 마무리 축제 탈것 전부 열림 · 무지개 다리/알록달록 천막 삭제
+- rideFin() = 지금 시즌(ssnNow, 선생님 날짜·강제 시즌 반영)이 'fin'(5학년 마무리 축제) → rideOpen 첫 조건(영웅과 같은 자리, nohero 특수 병력 말은 제외) + skyHave · droneHave · balloonHave · planeHave · stegoHave · eagleHave · broomHave · rocketHave에 추가. 🛠️ 나만의 탈것은 만든 학생만. 축제가 끝나면 원래대로(사서 가진 것은 그대로). 탈것 가게 맨 위에 축제 안내
+- REWARD_OFF에 'rainbow'(무지개 다리 자리·하루 선물 없음 · 그 보상 미션은 조개돈만) · DECOR_OFF에 'tent'(알록달록 천막 · 두더지 잡기 입구 숨김). 저장된 unlocks 값은 그대로 둠
+- 규칙 변경 없음

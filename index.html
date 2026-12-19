@@ -7104,7 +7104,7 @@ const rewardHas = (id, st = S) => ACT_REWARD[id]?.type === 'place' ? !!st.unlock
 const actDecor = {};
 // ---------- 🎁 공동 미션 꾸미기 보상 (장소 5곳 + 꾸미기 14가지) ----------
 // 꾸미기 보상은 열리면 정해진 자리에 생겨요. 저장: unlocks/{id} = 연 미션 번호 (예전 마을 활동 보상은 actDone/{id})
-const DECOR_OFF = new Set(['arch', 'cherry', 'lights', 'pinwheel', 'snowman', 'sandbox', 'lantern', 'clock', 'icecream', 'bigtree']), REWARD_OFF = new Set(['camp', 'sunflower', 'carousel', 'stage']); /* 🎤 1106h 꿈끼 발표회(11/20)가 끝나서 꿈나무 무대 · 대본 게시판 · 공연장 입구를 없애요 */ // 1101d 🎠 회전목마는 없애고 그 자리에 🎤 꿈나무 무대 // 1017i 광장 마을 정리 (렉 줄이기 · 선생님 요청) — 저장된 기록은 그대로, 보이지만 않아요
+const DECOR_OFF = new Set(['arch', 'cherry', 'lights', 'pinwheel', 'snowman', 'sandbox', 'lantern', 'clock', 'icecream', 'bigtree', 'tent']), REWARD_OFF = new Set(['camp', 'sunflower', 'carousel', 'stage', 'rainbow']); /* 🗑️ 1108z95 알록달록 천막 · 무지개 다리 삭제 (마지막 콘텐츠 자리) */ /* 🎤 1106h 꿈끼 발표회(11/20)가 끝나서 꿈나무 무대 · 대본 게시판 · 공연장 입구를 없애요 */ // 1101d 🎠 회전목마는 없애고 그 자리에 🎤 꿈나무 무대 // 1017i 광장 마을 정리 (렉 줄이기 · 선생님 요청) — 저장된 기록은 그대로, 보이지만 않아요
 const NEW_DECOR = [
   { id: 'arch',     icon: '🎈', name: '풍선 아치',      where: '학교 앞 길',       pos: [0, -24] },
   { id: 'cherry',   icon: '🌸', name: '벚꽃 나무',      where: '박물관 북쪽',     pos: [-36, -36] },
@@ -11631,7 +11631,7 @@ function openMole() { // 🔨 두더지 잡기 (1분)
 function updatePlaces(dt) {
   if (!backend || !stateLoaded) return; if (!plc.init) placesInit();
   // 🎪 천막 입구
-  if (decorOn('tent')) plc.moleIt.pos.set(-36, 1, -45); else plc.moleIt.pos.set(0, -99, 0);
+  if (!DECOR_OFF.has('tent') && decorOn('tent')) plc.moleIt.pos.set(-36, 1, -45); else plc.moleIt.pos.set(0, -99, 0);
   // 🌈 무지개 다리: 아치 밑을 지나가면 하루 한 번
   { const rb = rewardSpots.rainbow; if (rb?.built && rb.group && bag.rbD !== dayNum()) { const v = rb.group.worldToLocal(player.pos.clone()); if (Math.abs(v.x) < 3.2 && Math.abs(v.z) < 1.6) rainbowGift(); } }
   // 🎤 무대
@@ -11704,11 +11704,11 @@ const RIDE_ROCKET = { k: 'rocket', icon: '🚀', name: '로켓', mul: 1.75, v: 3
 const RIDE_BROOM = { k: 'broom', icon: '🧹', name: '마녀 빗자루', mul: 1.6, v: 40, ss: '📚 마법 도서관', desc: '🧹 빗자루에 걸터앉아 반짝이 가루를 날리며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +60%' }; /* 🧹 1108z78 쑥쑥 문해력 학습지 70점 이상 BROOM_N장이면 계속 */
 const RIDE_EAGLE = { k: 'eagle', icon: '🦅', name: '독수리', mul: 1.7, v: 41, desc: '커다란 독수리 등에 올라 힘차게 날갯짓하며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +70%' }; /* 🦅 1108z83 탈것 가게에서 🐚로 사요 (한 번 사면 계속) */
 const RIDE_STEGO = { k: 'stego', icon: '🦕', name: '스테고 공룡', mul: 1.45, v: 42, desc: '등에 골판이 솟은 공룡을 타고 쿵쿵 달려요 · 빠르기 +45%' }; /* 🦕 1108z85 탈것 가게에서 🐚로 사요 (한 번 사면 계속) */
-const STEGO_PRICE = 2000, stegoHave = () => isTeacher || heroMe() || !!bag.ssOwn?.stego;
-const EAGLE_PRICE = 3000, eagleHave = () => isTeacher || heroMe() || !!bag.ssOwn?.eagle;
-const BROOM_N = 5, broomHave = () => isTeacher || heroMe() || !!bag.ssOwn?.broom, broomDone = () => Object.keys(bag.mh70 || {}).length;
+const STEGO_PRICE = 2000, stegoHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.stego;
+const EAGLE_PRICE = 3000, eagleHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.eagle;
+const BROOM_N = 5, broomHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.broom, broomDone = () => Object.keys(bag.mh70 || {}).length;
 const ROCKET_D0 = Date.UTC(2026, 11, 15) / 864e5, ROCKET_D1 = Date.UTC(2026, 11, 18) / 864e5, ROCKET_DAYS = ROCKET_D1 - ROCKET_D0 + 1; /* 🚀 1108z73 우주 비행사 훈련: 12/15(화) ~ 12/18(금) 4일 모두 오늘의 할 일 완료 */
-const rocketHave = () => isTeacher || heroMe() || !!bag.ssOwn?.rocket;
+const rocketHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.rocket;
 const rocketDone = () => (bag.rktD || []).filter(d => d >= ROCKET_D0 && d <= ROCKET_D1).length;
 setInterval(() => { try { if (!joined || isTeacher || bag.ssOwn?.rocket) return; const d = dayNum(); if (d < ROCKET_D0 || d > ROCKET_D1 || !bag.dq?.all || bag.dq.d !== d) return; bag.rktD ||= []; if (bag.rktD.includes(d)) return; bag.rktD.push(d); const n = rocketDone();
   if (n >= ROCKET_DAYS) { (bag.ssOwn ||= {}).rocket = 1; saveBag(); playSfx('fanfare'); showBanner('🚀 로켓을 받았어요!', '우주 비행사 훈련 4일 완주! 🚲 탈것 가게에서 타요 (하늘을 날아요!)', 6000); } else { saveBag(); toast(`🚀 우주 비행사 훈련 ${n}/${ROCKET_DAYS}일 · 금요일까지 매일 오늘의 할 일을 모두 끝내요!`, 'success'); } } catch (e) { } }, 4000);
@@ -11720,13 +11720,14 @@ const DUO_BY_V = Object.fromEntries(RIDES.filter(r => r.duo).map(r => [r.v, r]))
 const RIDE_ROYAL = { k: 'royal', icon: '🐎', name: '왕의 말', mul: 1.3 }; // 👑 공성전 왕만 (사지 않아요)
 const RIDE_SKY = { k: 'sky', icon: '🐲', name: '하늘을 나는 용', mul: 1.7, v: 11, duo: { seats: [[0, -1.75]], pseat: 2.32, ppose: 'straddle' } /* 👫 1107x 친구 1명이 뒤에 타요 */, desc: '하늘을 훨훨! 스페이스·⬆️로 오르고 Shift·⬇️로 내려요 · 빠르기 +70%' }; // 🐲 지난주 능력치 합계 1등 보상 (이 기기 · 선생님은 늘)
 DUO_BY_V[11] = RIDE_SKY; DUO_BY_V[29] = RIDE_RUDOLPH; /* 🦌 1108h */ /* 👫 1107x 용 뒷자리 */
-const RIDE_SKY_V = 11, skyHave = () => isTeacher || heroMe() || !!bag.skyOwn || bag.rx?.sky === weekNum() || bag.skyDay === dayNum(); // 🥚 1102i 알에서 부화하면 계속 // 🐲 + 반 기부함 선물: 받은 날 하루 // 🐲 받은 주(월~일)에만 · 다음 월요일에 초기화 (예전에 1로 받은 것도 끝나요)
+const RIDE_SKY_V = 11, skyHave = () => isTeacher || heroMe() || rideFin() || !!bag.skyOwn || bag.rx?.sky === weekNum() || bag.skyDay === dayNum(); // 🥚 1102i 알에서 부화하면 계속 // 🐲 + 반 기부함 선물: 받은 날 하루 // 🐲 받은 주(월~일)에만 · 다음 월요일에 초기화 (예전에 1로 받은 것도 끝나요)
 const RIDE_K = RIDES.map(r => r.k), RIDE_BY = Object.fromEntries([...RIDES, ...PET_RIDES, RIDE_ROYAL, RIDE_SKY, RIDE_SLED, RIDE_DRONE, RIDE_BALLOON, RIDE_PLANE, RIDE_RUDOLPH, RIDE_MYR, RIDE_UFO, RIDE_ROCKET, RIDE_BROOM, RIDE_EAGLE, RIDE_STEGO].map(r => [r.k, r]));  RIDE_BY.pegs = { k: 'pegs', icon: '🪽', name: '페가수스', mul: 1.15, nohero: 1 }; RIDE_BY.gmh = { k: 'gmh', icon: '🐎', name: '철갑 말', mul: 1.3, nohero: 1 }; RIDE_BY.bhh = { k: 'bhh', icon: '🐎', name: '발해 말', mul: 1.3, nohero: 1 }; /* 🐎 1105zu 특수 병력 말 */ /* 🚂 1102j 기관사(선생님) */
-const droneHave = () => isTeacher || heroMe() || !!bag.ssOwn?.drone || bag.rx?.drone === weekNum(); /* 🚁 1107p 능력치 합계 1등(그 주) · 1107x 시즌 2 패스 8단계에서 고르면 계속 */
-const balloonHave = () => isTeacher || heroMe() || !!bag.ssOwn?.balloon; /* 🎈 1107x */
-const planeHave = () => isTeacher || heroMe() || !!bag.ssOwn?.plane; /* ✈️ 1108a */
+const droneHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.drone || bag.rx?.drone === weekNum(); /* 🚁 1107p 능력치 합계 1등(그 주) · 1107x 시즌 2 패스 8단계에서 고르면 계속 */
+const balloonHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.balloon; /* 🎈 1107x */
+const planeHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.plane; /* ✈️ 1108a */
 const airPicked = () => !!(bag.ssOwn?.drone || bag.ssOwn?.balloon || bag.ssOwn?.plane);
-const rideOpen = (k) => (k !== 'myr' && RIDE_BY[k] && !RIDE_BY[k].nohero && heroMe()) || (k === 'stego' ? stegoHave() : k === 'eagle' ? eagleHave() : k === 'broom' ? broomHave() : k === 'rocket' ? rocketHave() : k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k]);
+const rideFin = () => { try { return !!joined && ssnNow()?.id === 'fin'; } catch (e) { return false; } }; /* 🎓 1108z95 마지막 시즌(5학년 마무리 축제)에는 학생 모두 모든 탈것 (나만의 탈것은 만든 친구만) */
+const rideOpen = (k) => (k !== 'myr' && RIDE_BY[k] && !RIDE_BY[k].nohero && (heroMe() || rideFin())) || (k === 'stego' ? stegoHave() : k === 'eagle' ? eagleHave() : k === 'broom' ? broomHave() : k === 'rocket' ? rocketHave() : k === 'ufo' ? (isTeacher || !!bag.ssOwn?.ufo) : k === 'myr' ? myrHave() : k === 'rudolph' ? (isTeacher || !!bag.ssOwn?.rdr) /* 🦌 1108z2 펫 루돌프 뿔(5단계)과 키가 겹쳐 'rdr'로 따로 */ : k === 'plane' ? planeHave() : k === 'balloon' ? balloonHave() : k === 'drone' ? droneHave() : k === 'sky' ? skyHave() : k === 'sled' ? (isTeacher || !!bag.ssOwn?.sled) : RIDE_BY[k]?.pet ? (isTeacher || !!bag.hpet?.pets?.[RIDE_BY[k].pet]) : !!S.rides?.[k]);
 // 🎨 탈것 꾸미기: 색·장식은 🐚로 한 번 열면 모든 탈것에 쓸 수 있어요 (⭐표는 주간 랭킹 보상으로만) · 친구 화면엔 players/{uid}/q = 색×10 + 장식
 const RIDE_COLORS = [{ n: '기본' }, { n: '빨강', c: 0xE2584A }, { n: '주황', c: 0xF08A24 }, { n: '노랑', c: 0xFFD23C }, { n: '초록', c: 0x5FBE5A }, { n: '파랑', c: 0x4A9AE8 }, { n: '보라', c: 0x9A5AD8 }, { n: '분홍', c: 0xF29BB8 }, { n: '검정', c: 0x3B3F46 }, { n: '하양', c: 0xF7F4EE }, { n: '금색', c: 0xE8C547, star: 1 }];
 const RIDE_ACC = [{ icon: '·', n: '없음' }, { icon: '🚩', n: '깃발' }, { icon: '🎈', n: '풍선' }, { icon: '🌸', n: '꽃 화환' }, { icon: '🔔', n: '방울' }, { icon: '⭐', n: '별 반짝이', star: 1 }, { icon: '👑', n: '왕관', star: 1 }, { icon: '🌈', n: '무지개 꼬리', star: 1 }, { icon: '💎', n: '보석 장식', gem: 2 }, { icon: '💫', n: '오로라 고리', star: 1 }];
@@ -12029,6 +12030,7 @@ function openRides() {
     box.append(el2('p', 'lp-big', `🪙 쓸 수 있는 반 동전 ${coinAvail()}`));
     box.append(el2('p', 'hint', `반 동전으로 탈것을 한 번 열면 우리 반 모두가 계속 탈 수 있어요. 값이 비싸니 친구들과 의논해서 골라요! 한 사람은 하루 1번만 열 수 있어요. 탈것은 마을·들판·바닷가·광산에서 타고, 건물 안·경기장·공성전·숨바꼭질에서는 저절로 내려요. (V 키 · 🚲 버튼으로 타기/내리기)`));
     const why = rideBlockMe(); if (why && bag.ride) box.append(el2('p', 'hint', `지금은 ${why}`));
+    if (rideFin() && !isTeacher) { const f = el2('p', 'lp-big', '🎓 5학년 마무리 축제! 축제 동안 모든 탈것을 마음껏 타요'); f.style.cssText = 'background:#FFF1C9;border-radius:14px;padding:6px 10px'; box.append(f); } /* 🎓 1108z95 */
     { const have = myrHave(), on = have && bag.ride === 'myr', row = el2('div', 'ride-row' + (on ? ' on' : '')), tx = el2('span', 'ride-tx'), mk = el2('button', 'btn', '🛠️ 조립 공방'), b = el2('button', 'btn'); /* 🛠️ 1108z4 */
       tx.append(el2('b', '', have ? `${myrName()} ✅` : '🛠️ 나만의 탈것 만들기'), el2('span', 'hint', have ? `내가 조립한 탈것 · 빠르기 +40%${myrFly() ? ' · 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기)' : ''}` : '몸체 · 바퀴나 날개 · 장식 · 색 · 깃발 · 이름을 골라 직접 만들어요! 놀이에서 모은 🔩 🪵 ⚙️ 재료로 부품을 더 열어요'));
       mk.style.background = '#FFF1C2'; mk.onclick = openMyr; b.textContent = on ? '내리기' : '타기'; b.disabled = !have; if (have && !on) b.style.background = '#FFF1C2'; b.onclick = () => { if (on) { bag.ride = ''; saveBag(); } else rideMount('myr'); refillLife(); };
@@ -21425,6 +21427,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z95', d: '12월 19일', items: ['🎓 5학년 마무리 축제 동안에는 모든 탈것을 누구나 탈 수 있어요!', '🗑️ 무지개 다리 · 알록달록 천막이 사라졌어요 (새 콘텐츠 준비 중)'] },
   { id: '1108z94', d: '12월 19일', items: ['🔔 학교 옆 공터에 반월 골든벨 홀이 생겼어요! 🌀 포털에서 바로 가요', '🙌 탈락 없이 모두 마지막 문제까지 · 가장 많이 맞힌 친구가 무대의 황금 종을 직접 울려요'] },
   { id: '1108z93', d: '12월 19일', items: ['🏮 소원 등불 날리기! 학교 앞 광장에서 6학년 소원을 고르거나 직접 써서 등불을 날려요', '🌌 마을 하늘에 소원 등불 15개가 계속 떠 있어요'] },
   { id: '1108z92', d: '12월 19일', items: ['🔔 우리 반 1년 골든벨: 친구들이 만든 문제로 골든벨 홀에서 열려요'] },
