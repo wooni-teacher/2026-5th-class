@@ -1579,7 +1579,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <p class="hint">뒷산 아래 시상식장에서 열어요. 상을 적어 두고 <b>시상식 시작</b> → 아래 진행 막대로 입장 → 호명 → 트로피 수여 → 단체사진 → 엔딩을 넘겨요. 음악은 이 기기에서만 나와요 (학생 기기는 같은 장면만).</p>
     <div class="row-center wrap"><label>학급 이름 <input id="awCls" class="tinput" maxlength="30" style="width:12em"></label><label>마지막 문구 <input id="awMsgIn" class="tinput" maxlength="40" style="width:16em"></label></div>
     <div id="awListBox"></div>
-    <div class="row-center wrap"><button class="btn" id="awAdd" type="button" style="background:#fff">➕ 상 추가</button><button class="btn" id="awSave" type="button" style="background:#E3F6DC">💾 상 목록 저장</button><button class="btn" id="awGo" type="button" style="background:#FFD23C;font-size:18px">🎬 시상식 시작</button></div>
+    <div class="row-center wrap"><button class="btn" id="awRec" type="button" style="background:#E8F0FF">📊 기록으로 상 추천</button><button class="btn" id="awAdd" type="button" style="background:#fff">➕ 상 추가</button><button class="btn" id="awSave" type="button" style="background:#E3F6DC">💾 상 목록 저장</button><button class="btn" id="awGo" type="button" style="background:#FFD23C;font-size:18px">🎬 시상식 시작</button></div>
 
     <h3>⚾ 뒷산 티볼 경기</h3>
     <p class="hint">뒷산 서쪽 🏟️ 티볼 구장에서 팀을 나눠 경기해요. 전원 타격제 · 잔루 유지 · 안타는 1루씩 · 뜬공 잡으면 플라이 아웃 · 홈런은 야구처럼. 이 기기가 심판이에요.</p>
@@ -16386,6 +16386,7 @@ function initTpTabs() {
   $('tpTcap')?.addEventListener('click', () => { closeModals(); openTcapT(); }); /* 📦 1108z29 */
   $('tpTb')?.addEventListener('click', () => { closeModals(); openTbT(); }); $('tpTbTop')?.addEventListener('click', () => { closeModals(); openTbT(); }); /* ⚾ 1108z46 · 1108z51 맨 위에도 */ $('tpAlb')?.addEventListener('click', () => { closeModals(); albOpen(); }); $('tpRep')?.addEventListener('click', () => { closeModals(); openRepT(); }); /* 🎓 📊 1108z39 */
   $('tpMhKws')?.addEventListener('click', () => { closeModals(); const el = kwsEl(); el.classList.remove('hidden'); kws.on = true; kws.ro = false; kwsPickNo(); }); $('tpMhGo')?.addEventListener('click', () => { closeModals(); try { enterRoom('kst'); } catch (e) { console.warn(e); } }); /* 🗂️ 1108z87 */
+  $('awRec')?.addEventListener('click', () => openAwRec().catch(e => { console.warn(e); toast('기록을 모으지 못했어요', 'warn'); }));
   $('awAdd')?.addEventListener('click', () => { (awW.edit ||= []).push({ n: '', u: '', r: '' }); fillAwPanel(false); });
   $('awSave')?.addEventListener('click', () => { const L = (awW.edit || []).filter(x => (x.n || '').trim()).map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', r: (x.r || '').trim().slice(0, 300) })); adminDo({ awl: L.length ? L : null }, `🏆 상 ${L.length}개를 저장했어요`); });
   $('awGo')?.addEventListener('click', async () => { const L = (awW.edit || []).filter(x => (x.n || '').trim()); if (L.length && JSON.stringify(L) !== JSON.stringify(awList())) await backend.adminUpdate({ awl: L.map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', r: (x.r || '').trim().slice(0, 300) })) }); awStart(); });
@@ -21325,6 +21326,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z90', d: '12월 19일', items: ['📊 시상식 상 목록을 기록으로 추천해요 (독서 · 문해력 · 능력치 · 골든벨 · 방탈출 · 펫)'] },
   { id: '1108z89', d: '12월 19일', items: ['🏆 뒷산 아래에 우리 반 시상식장이 생겼어요! 금빛 별 · 빨간 커튼 · 레드카펫 · 트로피', '🎬 시상식 날: 입장 → 호명 → 트로피 수여 → 단체사진 📸 → 불꽃놀이 엔딩 🎆 (선생님이 진행해요)'] },
   { id: '1108z88', d: '12월 19일', items: ['🛍️ 해변 상점가 건물이 없어졌어요 → 가게는 모두 🏬 무지개 백화점에 있어요'] },
   { id: '1108z87', d: '12월 19일', items: ['🧑‍🏫 선생님 관리 화면을 간단하게 정리했어요 (🗓️ 시즌 탭 · 시즌 날짜를 선생님이 정해요)'] },
@@ -37378,6 +37380,47 @@ function awTick(dt) {
   if (AW.riser) { AW.riser.visible = ['photo', 'shot', 'end'].includes(A.ph); if (AW.riser.visible && AW.riserW) AW.riser.scale.x = Math.min(1, AW.riserW / (AW.W - 2.4)); }
   awEnvApply(); awPoseTick(dt); awConfTick(dt); awFwTick(); awCamTick(dt);
   if (AW.ringGlow) AW.ringGlow.material.opacity = 0.1 + Math.sin(time * 2.4) * 0.03;
+}
+/* 📊 1108z90 기록 상 추천: 반 가방(rooms/{반}/bags) + 골든벨 기록에서 상마다 1~3등을 보여 주고, 한 명당 한 상씩 상 목록을 채워요 (🌟 주인공상은 없어요) */
+const AW_REC = [
+  ['read', '📚 독서왕', (m) => m.read, (v) => `한 해 동안 독서 기록장에 책 ${v}권을 인증하며 꾸준히 읽었어요.`],
+  ['mh', '📰 문해력 꾸준상', (m) => m.mh * 100 + m.mh70, (v, m) => `쑥쑥 문해력 학습지를 ${m.mh}장 풀고, 그중 ${m.mh70}장은 70점을 넘었어요.`],
+  ['all', '🌟 만능 능력치상', (m) => m.all, (v) => `영어·수학·사회·국어·체육 능력치를 골고루 키워 모두 합쳐 ${v}점을 모았어요.`],
+  ['eng', '🔤 영어 박사상', (m) => m.eng, (v) => `영어 능력치 ${v}점! 영어 마을에서 가장 열심히 공부했어요.`],
+  ['math', '🧮 수학왕상', (m) => m.math, (v) => `수학 능력치 ${v}점! 어려운 문제도 끝까지 풀어냈어요.`],
+  ['soc', '🏯 역사 박사상', (m) => m.soc, (v) => `사회(역사) 능력치 ${v}점! 우리 역사를 누구보다 많이 알아요.`],
+  ['rd', '📖 국어 능력자상', (m) => m.rd, (v) => `국어 능력치 ${v}점! 읽고 생각하는 힘이 쑥쑥 자랐어요.`],
+  ['pe', '🏃 체육왕상', (m) => m.pe, (v) => `체육 능력치 ${v}점! 몸을 움직이는 활동에 늘 앞장섰어요.`],
+  ['bell', '🔔 골든벨상', (m) => m.bell, (v) => `영어 골든벨에서 ${v}번이나 끝까지 살아남았어요.`],
+  ['esc', '🔐 방탈출 해결사상', (m) => m.esc, (v) => `방탈출 ${v}곳을 풀어낸 끈기 있는 탐정이에요.`],
+  ['pet', '🐾 펫 사랑상', (m) => m.pet, (v) => `펫들을 정성껏 돌봐 레벨을 모두 합쳐 ${v}까지 키웠어요.`],
+];
+async function awRecCalc() {
+  if (backend?.mode !== 'firebase') { toast('반 마을(Firebase)에 선생님으로 들어와야 기록을 모을 수 있어요', 'warn'); return null; }
+  const bags = (await backend.rawGet(`rooms/${currentRoom}/bags`)) || {}, ros = rosterNames(), by = new Map();
+  for (const [u, x] of Object.entries(bags)) { if (u === backend.uid) continue; let o = {}; try { o = JSON.parse(x?.j || '{}') || {}; } catch (e) { continue; }
+    const name = cleanNick(S.nick?.[u] || x?.nk || o.nn || ''); if (!name || (ros.length && !ros.includes(name))) continue;
+    const st = o.stat || {}, m = { u, name, at: +x?.at || 0, read: o.rlCnt | 0, mh: Object.keys(o.mhRw || {}).length, mh70: Object.keys(o.mh70 || {}).length, eng: st.eng | 0, math: st.math | 0, soc: st.soc | 0, rd: st.read | 0, pe: st.pe | 0,
+      esc: Object.keys(o.escBest || {}).length, pet: Object.values(o.pets || {}).reduce((a, q) => a + (q?.lv | 0), 0), bell: (S.egcnt?.[name] || S.egcnt?.[u] || 0) | 0 };
+    m.all = m.eng + m.math + m.soc + m.rd + m.pe; m.score = m.all + m.read * 30 + m.mh * 30;
+    const k = nickKey(name), old = by.get(k); if (!old || m.at > old.at) by.set(k, old && old.score > m.score ? { ...old, u: m.u, at: m.at } : m); } /* 닉네임마다 하나 (가장 최근 계정 · 기록은 더 많은 쪽) */
+  return [...by.values()];
+}
+function awRecPlan(M) { /* 상마다 아직 상을 안 받은 학생 중 1등 → 한 명당 한 상 · 남은 학생은 선생님 특별상 칸 */
+  const used = new Set(), rows = [];
+  for (const [k, n, f, why] of AW_REC) { const best = M.filter(m => f(m) > 0 && !used.has(m.u)).sort((a, b) => f(b) - f(a) || a.name.localeCompare(b.name, 'ko'))[0]; if (!best) continue; used.add(best.u); rows.push({ n: n.replace(/^\S+\s/, ''), u: best.u, r: why(k === 'mh' ? best.mh : f(best), best) }); }
+  for (const m of M.filter(m => !used.has(m.u)).sort((a, b) => a.name.localeCompare(b.name, 'ko'))) rows.push({ n: '선생님 특별상', u: m.u, r: '' });
+  return rows;
+}
+async function openAwRec() {
+  const M = await awRecCalc(); if (!M) return; if (!M.length) { toast('가방 기록이 있는 학생을 찾지 못했어요 (학생 명단·닉네임을 확인해 주세요)', 'warn'); return; }
+  openLife('📊 기록으로 상 추천', (box) => { if (box.dataset.hk === 'awrec') return; box.dataset.hk = 'awrec'; box.textContent = '';
+    box.append(el2('p', 'hint', `학생 ${M.length}명의 기록(가방 · 골든벨)으로 계산했어요. 상마다 1~3등이에요. 아래 버튼을 누르면 상을 안 받은 학생부터 한 명당 한 상씩 상 목록을 채워요 (🌟 주인공상은 넣지 않아요).`));
+    for (const [k, n, f, why] of AW_REC) { const top = M.filter(m => f(m) > 0).sort((a, b) => f(b) - f(a)).slice(0, 3), val = (m) => k === 'mh' ? `${m.mh}장 (70점↑ ${m.mh70})` : k === 'read' ? `${m.read}권` : k === 'bell' ? `${m.bell}번` : k === 'esc' ? `${m.esc}곳` : k === 'pet' ? `Lv ${m.pet}` : `${f(m)}점`;
+      const c = el2('div', 'lp-card done'); c.style.cssText = 'display:block;text-align:left;padding:8px 12px;margin:5px 0'; c.append(el2('b', '', n), el2('div', 'hint', top.length ? top.map((m, i) => `${['🥇', '🥈', '🥉'][i]} ${m.name} ${val(m)}`).join('   ') : '기록이 없어요')); box.append(c); }
+    const plan = awRecPlan(M), go = el2('button', 'btn', `📝 상 목록에 넣기 (${plan.filter(r => r.n !== '선생님 특별상').length}개 기록 상 + 특별상 ${plan.filter(r => r.n === '선생님 특별상').length}칸)`); go.style.cssText = 'background:#FFD23C;font-size:17px;display:block;margin:10px auto';
+    go.onclick = () => { awW.edit = plan.map(r => ({ ...r })); closeLife?.(); $('teacherPanel').classList.remove('hidden'); fillAwPanel(false); tpTab('season'); setTimeout(() => $('awListBox')?.scrollIntoView({ block: 'center' }), 60); toast('📝 상 목록에 넣었어요 · 고친 뒤 💾 상 목록 저장을 눌러요', 'info'); };
+    box.append(go, el2('p', 'hint', '선생님 특별상 칸은 상 이름과 상장 내용을 직접 써 주세요. 기록은 학생 기기에서 마지막으로 저장된 가방 기준이에요.')); });
 }
 function fillAwPanel(reload = true) { /* 🏆 선생님 관리 → 🗓️ 시즌 → 우리 반 시상식 */
   const box = $('awListBox'); if (!box) return; box.textContent = '';
