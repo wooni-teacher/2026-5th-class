@@ -3066,7 +3066,8 @@ function createLocalBackend(storage = createBrowserStorage(), { onWarning = () =
     async gbAnswer(o) { const g = st.gb; if (!g?.open || g.ph !== 'q' || g.n !== o.n || String(g.cur | 0) !== String(o.i)) return { ok: false }; const A = (st.gba ||= {}).me && st.gba.me.r === o.n ? st.gba.me : { r: o.n, a: {} }; st.gba.me = { r: o.n, nm: o.nm, a: { ...(A.a || {}), [o.i]: o.v } }; emit(); return { ok: true }; }, /* 🔔 1108z94 */
     async gbRing(o) { const g = st.gb; if (!g || g.ph !== 'end' || g.n !== o.n || (st.gbr && st.gbr.n === o.n)) return { ok: false }; st.gbr = { ...o }; emit(); return { ok: true }; },
     async ltrPut(o) { if (!st.ltron && !isTeacher) return { ok: false }; (st.ltr ||= {}).me = JSON.parse(JSON.stringify(o)); emit(); return { ok: true }; }, /* 📮 1108z96 */
-    async ltrPub(to, upd) { return this.adminUpdate(upd); }, /* 연습 모드: 이 반으로만 */ /* 🏮 1108z93 */
+    async ltrPub(to, upd) { return this.adminUpdate(upd); }, /* 연습 모드: 이 반으로만 */
+    async ltrDel() { if (st.ltr) delete st.ltr.me; emit(); return { ok: true }; }, /* 🗑️ 1108z97 */ /* 🏮 1108z93 */
     async cmkSet(v) { (st.cmk ||= {}).me = v ? { ...v } : null; if (!v) delete st.cmk.me; emit(); return { ok: true }; }, async cmkPay(u, v) { ((st.cmkp ||= {})[u] ||= {}).me = { ...v }; emit(); return { ok: true }; }, /* 🛒 1108z84 */
     async lockSet(n, v) { st.lockr ||= {}; if (v) st.lockr[n] = { ...v }; else delete st.lockr[n]; emit(); return { ok: true }; }, /* 🎒 1108z69 */
     async mhThanks(h, key, v) { (((st.mhty ||= {})[h] ||= {}).me ||= {})[key] = { ...v }; emit(); return { ok: true }; }, /* 💌 1108z53 */
@@ -3596,7 +3597,8 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
     async egsqSet(k, v) { try { await D.set(R(`state/egsq/${uid}/${k}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📝 1108z91 학생이 만든 골든벨 문제 */
     async lntPut(v) { try { await D.set(R(`state/lntu/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } },
     async gbAnswer(o) { try { await D.update(R(`state/gba/${uid}`), { r: o.n, nm: o.nm, [`a/${o.i}`]: o.v }); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🔔 1108z94 지금 문항 답만 (규칙: 출제 중 · 지금 문항) */
-    async ltrPut(o) { try { await D.set(R(`state/ltr/${uid}`), o); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📮 1108z96 내 편지 원본 (규칙: 받기 켜짐 · st는 sub만) */
+    async ltrPut(o) { try { await D.set(R(`state/ltr/${uid}`), o); return { ok: true }; } catch (e) { return { ok: false }; } },
+    async ltrDel() { try { await D.set(R(`state/ltr/${uid}`), null); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🗑️ 1108z97 내 편지 지우기 (받기가 닫혀도) */ /* 📮 1108z96 내 편지 원본 (규칙: 받기 켜짐 · st는 sub만) */
     async ltrPub(to, upd) { try { if (!/^[a-z0-9가-힣-]{1,20}$/.test(to || '')) return { ok: false }; await D.update(D.ref(db, `${DB_ROOT}/rooms/${to}/state`), upd); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 📮 대상 학급 공개본 (선생님만 · 규칙이 확인) */
     async gbRing(o) { try { const r = await D.runTransaction(R('state/gbr'), cur => (cur && cur.n === o.n) ? undefined : { n: o.n, at: now(), by: uid }); return { ok: r.committed }; } catch (e) { return { ok: false }; } }, /* 🔔 같은 회차는 한 번만 (여럿이 동시에 눌러도) */ /* 🏮 1108z93 날렸다는 표시만 (소원 문장 없음) */
     async cmkSet(v) { try { await D.set(R(`state/cmk/${uid}`), v || null); return { ok: true }; } catch (e) { return { ok: false }; } }, async cmkPay(u, v) { if (!ANON_ID.test(u)) return { ok: false }; try { await D.set(R(`state/cmkp/${u}/${uid}`), v); return { ok: true }; } catch (e) { return { ok: false }; } }, /* 🛒 1108z84 */
@@ -21467,6 +21469,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z97', d: '12월 19일', items: ['📖 편지를 열고 책장을 넘길 때 종이 넘기는 소리로 바뀌었어요', '🗑️ 우체국에서 내가 보낸 편지를 지울 수 있어요'] },
   { id: '1108z96', d: '12월 19일', items: ['📮 학교 왼쪽 뒤에 추억의 우체국 · 💌 선배들의 편지 나무 · 📖 선생님 사용 설명서가 생겼어요', '✉️ 다음 학년 친구들에게 선생님을 소개하는 편지를 써요 (이름 없이 전해져요)'] },
   { id: '1108z95', d: '12월 19일', items: ['🎓 5학년 마무리 축제 동안에는 모든 탈것을 누구나 탈 수 있어요!', '🗑️ 무지개 다리 · 알록달록 천막이 사라졌어요 (새 콘텐츠 준비 중)'] },
   { id: '1108z94', d: '12월 19일', items: ['🔔 학교 옆 공터에 반월 골든벨 홀이 생겼어요! 🌀 포털에서 바로 가요', '🙌 탈락 없이 모두 마지막 문제까지 · 가장 많이 맞힌 친구가 무대의 황금 종을 직접 울려요'] },
@@ -31719,7 +31722,7 @@ const LTR_POS = { post: [-42.5, -51, 0.22], tree: [-30, -57.5, 0], book: [-18.5,
 const LTR_Q = [['q0', '선생님 소개', '선생님은 어떤 분이야?'], ['q1', '자주 하시는 말', '선생님이 자주 하시는 말씀은?'], ['q2', '함께한 순간', '고마웠거나 함께 웃었던 순간은?'], ['q3', '친해지는 팁', '선생님과 친해지는 나만의 팁은?'], ['q4', '꼭 해 볼 활동', '우리 반에서 꼭 해 봤으면 하는 활동은?'], ['q5', '후배에게', '처음 만날 후배에게 해 주고 싶은 말은?']];
 const LTR_COL = [['y', '#FFBC63', '#FFF1D6', 0xffbc63], ['p', '#F58B8B', '#FFE7E4', 0xf58b8b], ['b', '#94D7EC', '#E5F6FB', 0x94d7ec], ['v', '#C9AFF4', '#F1EAFF', 0xc9aff4], ['g', '#99DBB0', '#E6F7EC', 0x99dbb0]];
 const LTR_MAX = 90, LTR_PICK = 3, LTR_BATCH = 30;
-const LTR_AUD = { post: ['audio/letters/post.flac', 'audio/letters/post.mp3'], tree: ['audio/letters/tree.flac', 'audio/letters/tree.mp3'], send: ['audio/letters/send.wav'], open: ['audio/letters/open.wav'], page: ['audio/letters/page.wav'] };
+const LTR_AUD = { post: ['audio/letters/post.flac', 'audio/letters/post.mp3'], tree: ['audio/letters/tree.flac', 'audio/letters/tree.mp3'], send: ['audio/letters/send.wav'], open: ['audio/letters/open.wav?v=2'], page: ['audio/letters/page.wav?v=2'] }; /* 📖 1108z97 종이 넘김 소리로 바꿨어요 */
 const ltrW = { post: null, tree: null, book: null, envs: [], page: 0, spread: 0, spreads: [], key: '', bookKey: '', view: null, open: false, draft: null, sending: false, zone: null, aud: null, lastMute: null, envMap: [], seen: '' };
 const ltrColOf = (c) => LTR_COL.find(x => x[0] === c) || LTR_COL[0];
 const ltrQ = (k) => LTR_Q.find(x => x[0] === k);
@@ -32148,6 +32151,7 @@ function openLtrWrite() {
   openLife('📮 추억의 우체국', (box) => {
     box.textContent = ''; const open = !!S.ltron, d = ltrDraftLoad(), yr = ltrYear();
     if (M) { const st = M.st === 'ok' ? ['✅ 선생님이 승인했어요', '#CDEFC2'] : M.st === 'req' ? ['✏️ 선생님이 고쳐 달라고 했어요', '#FFE1C2'] : ['⏳ 선생님이 읽고 있어요', '#E8F0FF'], s = el2('p', 'lp-big', st[0]); s.style.cssText = `background:${st[1]};border-radius:12px;padding:6px 10px`; box.append(s); if (M.st === 'req' && M.note) box.append(el2('p', 'err', `선생님: ${M.note}`)); }
+    if (M) { const del = el2('button', 'btn', '🗑️ 내 편지 지우기'); del.style.background = '#fff'; del.onclick = () => ltrDelMine(); const r = el2('div', 'row-center'); r.append(del); box.append(r); }
     if (!open) { box.append(el2('p', 'hint', '지금은 편지를 받지 않아요. 선생님이 편지 받기를 열면 써요.')); if (M) box.append(ltrPaper(M.a, M.c, yr)); return; }
     box.append(el2('p', 'hint', `✉️ 내년에 이 교실에서 선생님을 만날 후배들에게 선생님을 소개해 줘요. 이름 없이 「${yr}년 선배가」로만 전해져요. 내 이름이나 친구 이름, 친구의 개인 이야기는 적지 않아요.`));
     box.append(el2('h3', 'lp-sec', `① 질문 ${LTR_PICK}개 고르기 (${d.pick.length}/${LTR_PICK})`)); const qw = el2('div', 'ltr-qs');
@@ -32165,6 +32169,10 @@ function openLtrWrite() {
     go.disabled = !!why() || ltrW.sending; err.textContent = why(); go.onclick = () => ltrSend(); box.append(err, go);
   });
 }
+async function ltrDelMine() { /* 🗑️ 1108z97 잘못 쓴 편지 지우기 · 이미 전해진 편지는 선생님 기기가 바로 거둬요 */
+  if (!(await confirmAction({ title: '🗑️ 내 편지를 지울까요?', body: '보낸 편지가 사라져요. 다음 학년에 이미 전해졌다면 선생님 화면에서 바로 거둬져요. 다시 쓰고 싶으면 편지 받기가 열려 있을 때 새로 써요.', okText: '지우기' }))) return;
+  const r = await backend.ltrDel(); if (!r.ok) return toast('⚠️ 지우지 못했어요 · database.rules.json 게시를 확인해요', 'warn');
+  ltrW.draft = null; try { localStorage.removeItem('sv-ltr-draft'); } catch (e) { } toast('🗑️ 편지를 지웠어요', 'success'); refillLife(); }
 async function ltrSend() {
   const d = ltrW.draft; if (!d || ltrW.sending) return; ltrW.sending = true; refillLife();
   const a = Object.fromEntries(d.pick.map(k => [k, String(d.a[k] || '').trim().slice(0, LTR_MAX)])), o = { a, c: d.c, ok: true, st: 'sub', nk: (cleanNick(myNick) || '친구').slice(0, 12), at: backend.now() };
@@ -32238,6 +32246,7 @@ function openLtrAdmin() {
       if (x.st !== 'ok') A('✅ 승인', '#CDEFC2', () => adminDo({ [`ltr/${u}/st`]: 'ok', [`ltr/${u}/note`]: null }, '✅ 승인했어요 · 발행하면 전해져요').then(() => setTimeout(refillLife, 250)));
       A('✏️ 수정 요청', '#FFE1C2', () => { const n = prompt('학생에게 보낼 한 줄 (80자)', x.note || '친구 이름은 빼고, 선생님 이야기로 다시 써 줄래?'); if (n == null) return; adminDo({ [`ltr/${u}/st`]: 'req', [`ltr/${u}/note`]: String(n).slice(0, 80) }, '✏️ 수정 요청을 보냈어요').then(() => setTimeout(refillLife, 250)); });
       if (pm[u] || x.st === 'ok') A(pm[u] ? '🗑️ 공개 취소' : '↩️ 승인 취소', '#fff', () => ltrUnpublish(u));
+      A('🗑️ 편지 지우기', '#FFE1EC', async () => { if (!(await confirmAction({ title: '🗑️ 이 편지를 지울까요?', body: `${ltrName(u, x)}의 편지가 완전히 사라져요${pm[u] ? ' (다음 학급에 공개된 것도 거둬요)' : ''}.`, okText: '지우기' }))) return; if (pm[u]) await ltrUnpublish(u); adminDo({ [`ltr/${u}`]: null }, '🗑️ 편지를 지웠어요').then(() => setTimeout(refillLife, 250)); });
       c.append(r); box.append(c); }
   });
 }
@@ -32271,6 +32280,7 @@ function ltrTick() {
   if (ltrW.open && !ltrW.view && !document.querySelector('.ltr-send')) ltrW.open = false;
   if (ltrW.view && (!joined || roomNow())) ltrViewClose();
   ltrZoneTick();
+  if (isTeacher && stateLoaded && S.ltpub?.m && !ltrW.gone) { const gone = Object.keys(S.ltpub.m).filter(u => !S.ltr?.[u]); if (gone.length) { ltrW.gone = true; (async () => { for (const u of gone) { const p = S.ltpub?.m?.[u]; if (!p) continue; const left = Object.keys(S.ltpub.m).filter(x => x !== u && S.ltr?.[x]).length; const r = await backend.ltrPub(S.ltpub.to, { [`ltp/${p}`]: null, ...(left ? { 'ltpf/n': left } : { ltpf: null }) }); if (r.ok) await backend.adminUpdate({ [`ltpub/m/${u}`]: null }); } })().finally(() => setTimeout(() => { ltrW.gone = false; }, 3000)); } } /* 🗑️ 학생이 지운 편지는 대상 반에서도 거둬요 */
   if (isTeacher && !$('lifePanel').classList.contains('hidden') && $('lpTitle').textContent === '📮 추억의 우체국 (선생님)') { const k = JSON.stringify([S.ltron, S.ltr, S.ltpub]); if (k !== ltrW.aKey) { ltrW.aKey = k; if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) refillLife(); } }
   if (!isTeacher && joined) { const M = ltrMine(), k = M ? M.st + '|' + (M.note || '') : ''; if (k !== ltrW.seen) { if (ltrW.seen && M?.st === 'req') toast('✏️ 선생님이 편지를 고쳐 달라고 했어요 · 📮 우체국에서 확인해요', 'info'); if (ltrW.seen && M?.st === 'ok') toast('✅ 선생님이 내 편지를 승인했어요!', 'success'); ltrW.seen = k; } }
 }
