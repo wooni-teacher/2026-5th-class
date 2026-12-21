@@ -21560,6 +21560,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z100', d: '12월 21일', items: ['🔐 방탈출 카페의 수학 비밀 금고 · 영어 마법 도서관 · 과학 실험실 · 역사 수장고가 문을 닫았어요 (보드게임 방은 그대로)'] },
   { id: '1108z99', d: '12월 21일', items: ['🧩 숫자 조각 방(루미큐브) 탁자가 6개로 늘었어요!'] },
   { id: '1108z98', d: '12월 21일', items: ['🌀 마을 포털 목록에서 반월 골든벨 홀이 빠졌어요 (학교 옆 홀로 걸어가요)'] },
   { id: '1108z97', d: '12월 19일', items: ['📖 편지를 열고 책장을 넘길 때 종이 넘기는 소리로 바뀌었어요', '🗑️ 우체국에서 내가 보낸 편지를 지울 수 있어요'] },
@@ -32705,7 +32706,7 @@ const DQ_FUN = [
   { id: 'pet', icon: '🐾', t: '우리 집 펫 한 번 돌보기', hint: '우리 집에서 펫에게 밥·간식·놀이', goal: 1, cur: () => Object.values(bag.hpet?.pets || {}).some(p => p?.day?.d === dayNum() && Object.keys(p.day).length > 1) ? 1 : 0 },
   { id: 'cart', icon: '🚴', t: '레일바이크 한 번 완주하기', hint: '수학 광산 마을 → 광산 안 🚴 레일바이크 승강장', goal: 1, cur: () => (bag.mrDay?.d === dayNum() && (bag.mrDay.r | 0) > 0) || (bag.cartDay?.d === dayNum() && (bag.cartDay.n | 0) > 0) ? 1 : 0 }, // 🚴 1102f 수레 레이스(1024b에 없어짐) → 레일바이크
   /* 🗑️ 1106n 🤿 바닷속 미션 지움 */
-  { id: 'esc', icon: '🔐', t: '방탈출 1곳 탈출하기', hint: '광장 북서쪽 🔐 반월 방탈출 카페', goal: 1, cur: () => bag.escDay?.d === dayNum() ? Object.keys(bag.escDay.got || {}).length : 0, from: 20759 }, // 🔐 1101c (11월 2일부터)
+  /* 🗑️ 1108z100 방탈출 4방을 없애서 「방탈출 1곳 탈출하기」 할 일도 지움 */
   { id: 'swim', icon: '🏊', t: '수영 경주 한 판', hint: '광장 옆 🏊 수영장·배드민턴장 → 🏁 출발대 옆 (또는 우리 집 어항 먹이 주기)', goal: 1, cur: () => (bag.swimDay?.d === dayNum() && (bag.swimDay.n | 0) > 0) || (bag.swmDay?.d === dayNum() && bag.swmDay.p) || bag.feedDay === dayNum() ? 1 : 0 }, // 🐠 1106a 수영 경주 대신
 ];
 const DQ_SCR = { id: 'scr', icon: '🎭', t: '꿈끼 대본 퀴즈 한 판 풀기', hint: '🎤 꿈나무 무대 옆 대본 게시판 → 빈칸 퀴즈나 다음 구절', goal: 1, cur: () => bag.scrDay?.d === dayNum() && (bag.scrDay.n | 0) > 0 ? 1 : 0, bonus: true }; // 🎭 1029c 대본이 올라와 있으면 보너스 미션
@@ -38209,8 +38210,8 @@ function buildBoardCafe() {
   // 문 옆 큰 주사위 · 말
   { const dc = box(g, 1.3, 1.3, 1.3, 0xFFFFFF, x - w / 2 - 1.2, 0.65, z + d / 2 - 0.3); dc.rotation.y = 0.4; for (const [dx, dy] of [[0, 0], [-0.3, 0.3], [0.3, -0.3]]) ball(g, 0.1, 0xE2584A, x - w / 2 - 1.2 + dx * 0.9, 0.65 + dy, z + d / 2 + 0.38, o); }
   { const mx = x + w / 2 + 1.2, mz = z + d / 2 - 0.4; cyl(g, 0.5, 0.25, 0x5FBE5A, mx, 0.12, mz); mesh(CONE, g, 0.45, 1.0, 0.45, 0x5FBE5A, mx, 0.25, mz, o); ball(g, 0.32, 0x5FBE5A, mx, 1.4, mz, o); }
-  makeLabel(g, ['🔐 반월 방탈출 카페', `방탈출 4곳 · ${BOARD_GAMES.map(G => `${G.icon} ${G.n}`).join(' · ')}`], 1.2, x, 7.4, z);
-  addInteract({ pos: new V3(x, 1, z + d / 2 + 1.4), r: 2.8, text: () => ['🔐 반월 방탈출 카페 들어가기', '🔐 방탈출 4방 · 🎲 보드게임 · 😈 데블스플랜'], run: openBoardCafe });
+  makeLabel(g, ['🔐 반월 방탈출 카페', `${BOARD_GAMES.map(G => `${G.icon} ${G.n}`).join(' · ')}`], 1.2, x, 7.4, z);
+  addInteract({ pos: new V3(x, 1, z + d / 2 + 1.4), r: 2.8, text: () => ['🔐 반월 방탈출 카페 들어가기', '🎲 보드게임 · 😈 데블스플랜'], run: openBoardCafe });
   registerSolids(g, 'boardcafe'); batchStatic(g);
 }
 /* ================= ⚫ 1105zd 오목 (반월쉼터 오목 방 · 탁자 3개) =================
@@ -38497,8 +38498,8 @@ function rkRender(c, M, B) {
 function openBoardCafe() { // 🔐 1101c 반월쉼터 = 방탈출 카페 (보드게임 방도 그대로)
   openLife('🔐 반월 방탈출 카페', (box) => {
     box.textContent = '';
-    box.append(el2('h3', 'lp-sec', '🔐 방탈출')); box.append(el2('p', 'hint', '단서 상자 3개 → 자물쇠 → 탈출구! 방마다 하루 한 번 보상 (🐚 + 그 과목 능력치) · 네 방을 모두 탈출하면 🦎히로친구 칭호')); /* 🗑️ 1108g 히로의 타임캡슐 이야기 삭제 */
-    const g2 = el2('div', 'lp-grid'); for (const [rk, E] of Object.entries(ESC_ROOMS)) { const today = bag.escDay?.d === dayNum() && bag.escDay.got?.[rk], card = el2('div', 'lp-card' + (bag.escBest?.[rk] ? ' done' : '')); card.append(el2('div', 'lp-icon', E.icon), el2('div', 'lp-name', E.n), el2('div', 'lp-sub', `${bag.escMap?.[rk] || bag.escBest?.[rk] ? '🗺️✅ ' : ''}${bag.escBest?.[rk] ? `🏅 ${escFmt(bag.escBest[rk])}` : '아직 도전 전'}${today ? ' · 오늘 보상 ✔' : ''}`));
+    /* 🗑️ 1108z100 수학 비밀 금고 · 영어 마법 도서관 · 과학 실험실 · 역사 수장고 방탈출 4방을 카페에서 없앴어요 (이미 받은 🦎히로친구 칭호·기록은 그대로) */
+    const g2 = el2('div', 'lp-grid'); for (const [rk, E] of []) { const today = bag.escDay?.d === dayNum() && bag.escDay.got?.[rk], card = el2('div', 'lp-card' + (bag.escBest?.[rk] ? ' done' : '')); card.append(el2('div', 'lp-icon', E.icon), el2('div', 'lp-name', E.n), el2('div', 'lp-sub', `${bag.escMap?.[rk] || bag.escBest?.[rk] ? '🗺️✅ ' : ''}${bag.escBest?.[rk] ? `🏅 ${escFmt(bag.escBest[rk])}` : '아직 도전 전'}${today ? ' · 오늘 보상 ✔' : ''}`));
       const b = el2('button', 'btn lp-btn', '들어가기 🚪'); b.onclick = () => { closeLife(); enterRoom(rk); }; card.append(b); g2.append(card); } box.append(g2);
     box.append(el2('h3', 'lp-sec', '🎲 보드게임 방')); box.append(el2('p', 'hint', '친구들과 함께 앉아서 보드게임을 해요. 방에 들어가 탁자 앞에서 E를 누르면 게임이 열려요.'));
     const grid = el2('div', 'lp-grid'), rooms = [...new Set(BOARD_GAMES.map(G => G.room))];

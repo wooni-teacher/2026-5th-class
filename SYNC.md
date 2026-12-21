@@ -3805,3 +3805,7 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 ## §506 1108z99 🧩 숫자 조각 방(루미큐브) 탁자 6개
 - BX_TBL.rk = 뒤 줄 z −3.6 · 앞 줄 z +3.4 × x −7.5 / 0 / 7.5 (숫자 금고 dv는 BX_TABLES 3개 그대로) · bxTables(g)로 방 짓기·오래 멈춘 탁자 비우기 · bxNorm t0~t5 · firebase bgTx는 rk만 t0~t5
 - 규칙: state/rk/$t 를 t[0-5]로 (dv는 t[0-2] 그대로)
+
+## §507 1108z100 🗑️ 방탈출 4방(esm·ese·ess·esc) 카페에서 없앰
+- openBoardCafe의 🔐 방탈출 칸(제목·안내·4방 카드)을 지움 · 카페 라벨·입구 안내에서 「방탈출 4곳」 문구 뺌 · 오늘의 할 일 DQ_FUN 'esc'(방탈출 1곳 탈출하기) 지움
+- ROOMS·ESC_ROOMS·state/esc 기록·🦎히로친구 칭호(이미 받은 친구)는 그대로 두고 들어가는 길만 없앰. 규칙 변경 없음
