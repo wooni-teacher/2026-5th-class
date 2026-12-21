@@ -21560,6 +21560,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z101', d: '12월 22일', items: ['🧑‍🏫 문해력 학습지 답 모아 보기에 「🙋 아직 안 한 친구」(안 펼침 · 쓰는 중 · 다시 푸는 중 번호)가 나와요'] },
   { id: '1108z100', d: '12월 21일', items: ['🔐 방탈출 카페의 수학 비밀 금고 · 영어 마법 도서관 · 과학 실험실 · 역사 수장고가 문을 닫았어요 (보드게임 방은 그대로)'] },
   { id: '1108z99', d: '12월 21일', items: ['🧩 숫자 조각 방(루미큐브) 탁자가 6개로 늘었어요!'] },
   { id: '1108z98', d: '12월 21일', items: ['🌀 마을 포털 목록에서 반월 골든벨 홀이 빠졌어요 (학교 옆 홀로 걸어가요)'] },
@@ -36848,6 +36849,13 @@ function kwsTeacher() { kws.all = null; kws.tsi = kws.tsi || 0;
     if (!kws.tsi) return; if (kws.all === false) { box.append(el2('p', '', '⚠️ 불러오지 못했어요. 인터넷을 확인해요.')); return; }
     const S2 = M[kws.tsi - 1], AN = mhAns()?.[String(kws.tsi)], L = Object.entries(kws.all).filter(([k, v]) => /^[0-9]{1,2}$/.test(k) && v).map(([k, v]) => ({ no: +k, v, d: mhParse(v), sc: mhScore(kws.all['s' + k]) })).sort((a, b) => a.no - b.no);
     const rf = el2('button', 'btn', '🔄 새로 고침'); rf.onclick = () => { kws.all = null; refillLife(); load(); }; box.append(el2('p', 'hint', `${kws.tsi}회 「${S2.t}」 · 쓴 학생 ${L.length}명 · 다 했어요 ${L.filter(x => x.d.done).length}명`), rf);
+    { /* 🙋 1108z101 아직 안 한 친구: 번호 1번~(반 인원)번 중 학습지를 안 연 번호 · 쓰는 중(제출 전) · 다시 푸는 중 */
+      const N = Math.min(KWS_MAXNO, Math.max(rosterNames().length || 15, ...L.map(x => x.no))), has = new Map(L.map(x => [x.no, x])), none = [], wip = [], redo = [];
+      for (let n = 1; n <= N; n++) { const x = has.get(n); if (!x) none.push(n); else if (!x.d.done) wip.push(n); else if (x.sc?.redo) redo.push(n); }
+      const c = el2('div', ''); c.style.cssText = 'background:#FFF4E0;border-radius:12px;padding:8px 12px;margin:6px 0;text-align:left;font-size:15px;line-height:1.7';
+      const ln = (ic, t, a) => { const d = el2('div', ''); d.append(el2('b', '', `${ic} ${t} ${a.length}명`), document.createTextNode(a.length ? ' · ' + a.map(n => `${n}번`).join(', ') : ' · 없어요')); c.append(d); };
+      c.append(el2('b', '', `🙋 아직 안 한 친구 (1~${N}번 기준)`)); ln('⬜', '아직 안 펼침', none); ln('✏️', '쓰는 중 (📤 제출 전)', wip); if (redo.length) ln('↩️', '다시 푸는 중', redo);
+      if (!none.length && !wip.length && !redo.length) c.append(el2('div', 'up-win', '🎉 모두 제출했어요!')); box.append(c); }
     { const g = el2('div', ''); g.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0'; for (const x of L) { const w = el2('span', ''); w.style.cssText = 'display:inline-flex;gap:2px'; const b = el2('button', 'btn', `${x.sc ? `💯${x.sc.sc}` : x.d.done ? '📤' : '✏️'} ${x.no}번`); b.style.cssText = 'font-size:14px;padding:4px 8px;background:#fff'; b.title = '이 학생 학습지 크게 보기'; b.onclick = () => mhView(kws.tsi, x.no, x.v, x.sc); w.append(b);
       if (x.d.done && !x.sc?.redo) { const rd = el2('button', 'btn', '↩️'); rd.title = `${x.no}번 다시 풀게 하기`; rd.style.cssText = 'font-size:13px;padding:4px 6px;background:#fff'; rd.onclick = async () => { const r2 = await backend.kwsSet(mhSid(kws.tsi), 's' + x.no, { u: backend.uid, d: JSON.stringify({ ...(x.sc || {}), redo: 1, first: x.sc?.first ?? x.sc?.sc }), at: backend.now() }); toast(r2?.ok ? `↩️ ${x.no}번이 다시 풀 수 있어요` : '⚠️ 저장하지 못했어요', r2?.ok ? 'success' : 'warn'); kws.all = null; refillLife(); load(); }; w.append(rd); } g.append(w); } box.append(g); }
     if (L.some(x => x.sc)) { const av = L.filter(x => x.sc && !x.sc.redo); if (av.length) box.append(el2('p', 'hint', `💯 평균 ${Math.round(av.reduce((s2, x) => s2 + x.sc.sc, 0) / av.length)}점 (${av.length}명 채점)`)); }
