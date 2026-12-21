@@ -3801,3 +3801,7 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 
 ## §505 1108z98 🌀 포털에서 반월 골든벨 홀 빼기
 - openPortal의 dests.unshift(['🔔', '반월 골든벨 홀', …, 'gbh'])를 지움. 홀 자체(학교 옆 · 문 E · 지도 🔔)와 관리 「🚪 골든벨 홀로 가기」(gbGo)는 그대로. 규칙 변경 없음
+
+## §506 1108z99 🧩 숫자 조각 방(루미큐브) 탁자 6개
+- BX_TBL.rk = 뒤 줄 z −3.6 · 앞 줄 z +3.4 × x −7.5 / 0 / 7.5 (숫자 금고 dv는 BX_TABLES 3개 그대로) · bxTables(g)로 방 짓기·오래 멈춘 탁자 비우기 · bxNorm t0~t5 · firebase bgTx는 rk만 t0~t5
+- 규칙: state/rk/$t 를 t[0-5]로 (dv는 t[0-2] 그대로)
