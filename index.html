@@ -12886,7 +12886,7 @@ function openDeptWear(slot0 = 'o') { try { hmShop('wear'); } catch (e) { } /* �
     WEAR[s].forEach((it, i) => { if (!i || !it) return; const own = wearOwn(s, i), worn = bag.wear[s] === i, lock = !own && !it.price, isNew = DPT_WEAR_NEW[s]?.includes(i), card = el2('div', 'lp-card' + (worn ? ' done' : ''));
       if (lock && it.ss) return; card.append(wearCard(s, i, it), el2('div', 'lp-name', `${isNew ? '🆕 ' : ''}${it.name}`), el2('div', 'lp-sub', own ? (worn ? '입는 중' : '내 옷') : lock ? '🔒 보상으로만 받아요' : `🐚 ${it.price}`));
       const r = el2('div', ''), tr = el2('button', 'btn', '👀 입어 보기'), b = el2('button', 'btn', own ? (worn ? '벗기' : '입기') : '사기'); r.style.cssText = 'display:flex;flex-direction:column;gap:4px;width:100%'; tr.style.cssText = 'background:#fff;font-size:13px;padding:5px 4px;width:100%'; b.style.cssText = 'font-size:14px;padding:6px 4px;width:100%';
-      tr.onclick = () => { const L = WEAR_DEC.map(k => k === s ? i : bag.wear[k] | 0); dptW.tryCode = 2e9 + L.map(v => Math.min(31, v)).reduce((a, v) => a * 32 + v, 0); dptW.tryUntil = performance.now() + 10000; closeLife(); camYaw = player.heading; camPitch = 0.25; toast(`👀 ${it.icon} ${it.name} 입어 보는 중 (10초) · 마음에 들면 다시 와서 사요`, 'info'); };
+      tr.onclick = () => { const L = WEAR_DEC.map(k => k === s ? i : bag.wear[k] | 0); dptW.tryCode = 2e9 + (s === 'o' ? wearVOk(bag.wear.v, i) : wearVOk(bag.wear.v, bag.wear.o)) * 32 ** 8 + L.map(v => Math.min(31, v)).reduce((a, v) => a * 32 + v, 0); dptW.tryUntil = performance.now() + 10000; closeLife(); camYaw = player.heading; camPitch = 0.25; toast(`👀 ${it.icon} ${it.name} 입어 보는 중 (10초) · 마음에 들면 다시 와서 사요`, 'info'); };
       b.disabled = lock || (!own && (bag.shell || 0) < it.price);
       b.onclick = () => { if (!own) { if ((bag.shell || 0) < it.price) return; bag.shell -= it.price; bag.own[s + i] = true; bag.wear[s] = i; playSfx('coin'); toast(`👗 ${it.icon} ${josa(it.name, '을', '를')} 샀어요! 바로 입었어요`, 'success'); } else bag.wear[s] = worn ? 0 : i; dptW.tryUntil = 0; saveBag(); refillLife(); };
       r.append(tr, b); card.append(r); grid.append(card); }); }); }
@@ -15945,7 +15945,7 @@ function heroTick() {
     if (heroW.chip !== t) { heroW.chip = t; c.textContent = t; c.classList.toggle('hidden', !t); } } }
 setInterval(() => { try { heroTick(); } catch (e) { console.warn('hero', e); } }, 1000);
 function heroReturn() { const L = bag.heroLoan; delete bag.heroLoan; let n = 0;
-  try { for (const sl of WEAR_DEC) { const i = bag.wear[sl] | 0; if (i && !wearOwn(sl, i)) { bag.wear[sl] = 0; n++; } } } catch (e) { }
+  try { for (const sl of WEAR_ALL) { const i = bag.wear[sl] | 0; if (i && !wearOwn(sl, i)) { bag.wear[sl] = 0; n++; } } } catch (e) { }
   try { if (bag.ride && !rideOpen(bag.ride)) { bag.ride = ''; n++; } } catch (e) { }
   try { const P = bag.hpet?.pets || {}; for (const [k, p] of Object.entries(P)) if (p?.hl) { delete P[k]; n++; } if (!P[bag.hpet.cur]) bag.hpet.cur = P[L?.cur] ? L.cur : (Object.keys(P)[0] || ''); hpetSync?.(); } catch (e) { }
   saveBag(); if (n) toast('🌟 주인공 하루가 끝났어요 · 빌려 쓴 탈것·옷·펫을 돌려놓았어요', 'info'); }
@@ -17030,27 +17030,29 @@ WEAR.o[9] = { icon: '👔', name: '정장 재킷', price: 700 }; WEAR.o[10] = { 
 WEAR.h[26] = { icon: '🧶', name: '비니', price: 300 }; WEAR.h[27] = { icon: '🎨', name: '베레모', price: 350 }; WEAR.x[8] = { icon: '🩴', name: '샌들', price: 250 }; WEAR.x[9] = { icon: '👞', name: '구두', price: 400 }; /* 🏬 1108z84 백화점 새 옷 */
 const WEAR_SLOT = { h: '모자', f: '얼굴', n: '목·귀 장식', o: '몸 옷', b: '등·옷', x: '신발', z: '손 소품 (오른손)' }, WEAR_SLOTS = ['h', 'f', 'n', 'o', 'b', 'x', 'z'];
 const WEAR_DEC = ['h', 'f', 'b', 'o', 'x', 'z', 'n', 'l']; /* 👕 1108z20 wearDecode 순서 (l = 왼손 소품 · 손 소품 중 가진 것) */
-const wearOwn = (slot, i) => slot === 'l' ? wearOwn('z', i) : !!bag.own[slot + i] || heroMe() || (!!WEAR[slot][i]?.kk && (isTeacher || kkHas(backend?.uid) || !!tgOf(backend?.uid)?.kkw)) || (isTeacher && !!(WEAR[slot][i]?.star || WEAR[slot][i]?.badge || WEAR[slot][i]?.ss || WEAR[slot][i]?.pe || WEAR[slot][i]?.bk)); // 🧑‍🏫 선생님은 ⭐ 랭킹 보상 · 🏅 배지 옷을 모두 입어 봐요
+const wearOwn = (slot, i) => slot === 'l' ? wearOwn('z', i) : slot === 'v' ? wearOwn('o', i) : !!bag.own[slot + i] || heroMe() || (!!WEAR[slot][i]?.kk && (isTeacher || kkHas(backend?.uid) || !!tgOf(backend?.uid)?.kkw)) || (isTeacher && !!(WEAR[slot][i]?.star || WEAR[slot][i]?.badge || WEAR[slot][i]?.ss || WEAR[slot][i]?.pe || WEAR[slot][i]?.bk)); // 🧑‍🏫 선생님은 ⭐ 랭킹 보상 · 🏅 배지 옷을 모두 입어 봐요
+/* 🧥 1108z103 겉옷(v): 몸 옷 칸에서 산 것 중 앞이 열리거나 걸치는 옷만 몸 옷 위에 한 겹 더 · 안에 입은 옷과 같은 옷은 안 돼요 */
+const WEAR_V = [1, 3, 4, 5, 9, 10, 12], wearVOk = (v, o) => { v = v | 0; return WEAR_V.includes(v) && v !== (o | 0) ? v : 0; }, WEAR_ALL = [...WEAR_DEC, 'v'], wearL = (sl) => WEAR[sl === 'l' ? 'z' : sl === 'v' ? 'o' : sl];
 bag.own ||= {}; bag.wear ||= { h: 0, f: 0, b: 0 }; bag.seen ||= {}; bag.badges ||= {};
 for (const id of Object.keys(bag.c || {})) bag.seen[id] ||= 1; // 이미 가진 생물은 '잡아 본 생물'로
-const myWearCode = (full = true) => { const [h, f, b, o2, x, z, n2, l2] = WEAR_DEC.map(k => Math.min(31, bag.wear[k] | 0)); if (full && (n2 || l2)) return 2e9 + [h, f, b, o2, x, z, n2, l2].reduce((a, v) => a * 32 + v, 0); /* 🎀 1108z20 8칸 */ if (!o2 && !x && !z && h < 22 && f < 20 && b < 20) return h < 10 && f < 10 && b < 10 ? h * 100 + f * 10 + b : 1000 + h * 400 + f * 20 + b; return 10000 + ((((h * 32 + f) * 32 + b) * 32 + o2) * 32 + x) * 32 + z; }; /* 👕 1108c 새 칸이 있으면 10000 + 32진법 6칸 */ // 1028n: 10번째 옷부터는 1000 + 20진법
-const wearDecode = (code) => code >= 2e9 ? (n => [7, 6, 5, 4, 3, 2, 1, 0].map(e => Math.floor(n / 32 ** e) % 32))(code - 2e9) : code >= 10000 ? (n => [5, 4, 3, 2, 1, 0].map(e => Math.floor(n / 32 ** e) % 32))(code - 10000) : code >= 1000 ? [Math.floor((code - 1000) / 400), Math.floor((code - 1000) / 20) % 20, (code - 1000) % 20] : [Math.floor(code / 100), Math.floor(code / 10) % 10, code % 10];
+const myWearCode = (full = true) => { const [h, f, b, o2, x, z, n2, l2] = WEAR_DEC.map(k => Math.min(31, bag.wear[k] | 0)), v = wearVOk(bag.wear.v, o2); if (v) return 2e9 + v * 32 ** 8 + [h, f, b, o2, x, z, n2, l2].reduce((a, q) => a * 32 + q, 0); /* 🧥 1108z103 겉옷 칸(v)은 맨 윗자리 */ if (full && (n2 || l2)) return 2e9 + [h, f, b, o2, x, z, n2, l2].reduce((a, v) => a * 32 + v, 0); /* 🎀 1108z20 8칸 */ if (!o2 && !x && !z && h < 22 && f < 20 && b < 20) return h < 10 && f < 10 && b < 10 ? h * 100 + f * 10 + b : 1000 + h * 400 + f * 20 + b; return 10000 + ((((h * 32 + f) * 32 + b) * 32 + o2) * 32 + x) * 32 + z; }; /* 👕 1108c 새 칸이 있으면 10000 + 32진법 6칸 */ // 1028n: 10번째 옷부터는 1000 + 20진법
+const wearDecode = (code) => code >= 2e9 ? (n => [...[7, 6, 5, 4, 3, 2, 1, 0].map(e => Math.floor(n / 32 ** e) % 32), Math.floor(n / 32 ** 8) % 32])(code - 2e9) : code >= 10000 ? (n => [5, 4, 3, 2, 1, 0].map(e => Math.floor(n / 32 ** e) % 32))(code - 10000) : code >= 1000 ? [Math.floor((code - 1000) / 400), Math.floor((code - 1000) / 20) % 20, (code - 1000) % 20] : [Math.floor(code / 100), Math.floor(code / 10) % 10, code % 10];
 const WEAR_CONE = new THREE.ConeGeometry(1, 1, 10), WEAR_TORUS = new THREE.TorusGeometry(1, 0.18, 6, 18);
 function setWear(a, code, wc = 0) {
-  code = Number.isInteger(code) && code >= 0 && (code <= 1100000000 || (code >= 2e9 && code < 2e9 + 32 ** 8)) ? code : 0; wc = Number.isInteger(wc) && wc > 0 && wc < 16 ** 5 ? wc : 0; /* 🎨 1108z84 옷 색 */
+  code = Number.isInteger(code) && code >= 0 && (code <= 1100000000 || (code >= 2e9 && code < 2e9 + 32 ** 9)) ? code : 0; /* 🧥 1108z103 9칸 */ wc = Number.isInteger(wc) && wc > 0 && wc < 16 ** 5 ? wc : 0; /* 🎨 1108z84 옷 색 */
   const key = code * 100 + (a.tcode || 0);
   a.wearCode = code;
   if (a.wearKey === key && a.wearTintCode === wc) return;
   a.wearTintCode = wc;
   a.rightAccessory = null;
   const slots = wearDecode(code);
-  if (a.mark) a.mark.visible = !a.clothD && !WEAR.b[slots[2]]?.rash && !(slots[3] >= 2);
-  if (a.v2Outfit) a.v2Outfit.studentGear.visible = !a.tcode && !slots[2] && !slots[3];
+  if (a.mark) a.mark.visible = !a.clothD && !WEAR.b[slots[2]]?.rash && !(slots[3] >= 2) && !(slots[8] > 1);
+  if (a.v2Outfit) a.v2Outfit.studentGear.visible = !a.tcode && !slots[2] && !slots[3] && !slots[8];
   if (a.wearObjs) { for (const x of a.wearObjs) x.parent?.remove(x); a.wearObjs = null; } a.wearSpin = null; a.wearFx = 0; a.rodCarry = null; a.shoeFx = 0;
   try { const d = code ? wearDecode(code) : []; rodSkinSet(a, ROD_SK[d[5]] ? d[5] : 10); } catch (e) { } /* 🎣 1108z66 */
   if (a.tlHat) a.tlHat.visible = !wearDecode(code)[0]; // 🧑‍🏫 옷장 모자를 쓰면 선생님 모자는 잠깐 벗어요
   a.wearKey = key; a.wearCover = false; a.wearTal = false; if (!code) { if (!a.tcode && a.badge) a.badge.position.y = 2.75; return; }
-  const [h, f, bk, ob, sx, hz, nk = 0, lh = 0] = slots, o = { solid: false }, objs = [], GOLD = 0xFFC93C; if (!WEAR.h[h] && h) return; 
+  const [h, f, bk, ob, sx, hz, nk = 0, lh = 0, ov = 0] = slots, o = { solid: false }, objs = [], GOLD = 0xFFC93C; if (!WEAR.h[h] && h) return; 
   let ws = 'h'; const add = (parent, fn) => { const g = new THREE.Group(); g.userData.ws = ws; parent.add(g); fn(g); objs.push(g); return g; }; /* 🎨 1108z84 ws = 어느 칸 옷인지 (색 바꾸기) */
   if (h) { // 옷장 모자 (선생님도 보여요 · 선생님 모자는 위에서 숨겨요)
     if (a.badge) a.badge.position.y = h === 9 ? 3.45 : h === 10 || h === 13 || h >= 15 ? 3.2 : 3.02;
@@ -17195,8 +17197,7 @@ function setWear(a, code, wc = 0) {
       a.wearFx = 9;
     }
   });
-  ws = 'o'; if (ob) { const sl = (col, cuff) => { for (const arm of [a.armL, a.armR]) if (arm) add(arm, g => { box(g, 0.28, 0.48, 0.32, col, 0, -0.24, 0, o); if (cuff) box(g, 0.29, 0.07, 0.33, cuff, 0, -0.46, 0, o); }); }; // 👕 1108c 몸 옷
-    add(a.rig, g => {
+  const drawO = (g, ob) => {
       if (ob === 1) { box(g, 0.9, 0.17, 0.6, 0xD93A3A, 0, 1.24, 0, o); box(g, 0.18, 0.42, 0.06, 0xD93A3A, 0.2, 1.0, 0.31, { solid: false, rz: 0.08 }); for (const y of [0.88, 1.06]) box(g, 0.19, 0.05, 0.065, 0xFFFFFF, 0.2, y, 0.315, o); } // 🧣 빨간 목도리
       else if (ob === 2) {
         box(g, 0.86, 0.7, 0.57, 0x227650, 0, 0.92, 0, o);
@@ -17220,11 +17221,29 @@ function setWear(a, code, wc = 0) {
       else if (ob === 13) { box(g, 0.86, 0.7, 0.56, 0xFFFFFF, 0, 0.92, 0, o); for (const y of [0.66, 0.84, 1.02, 1.2]) box(g, 0.87, 0.07, 0.57, 0x2F6FD8, 0, y, 0, o); } // 🎽 1108z84 줄무늬 티셔츠
       else if (ob === 14) { box(g, 0.86, 0.56, 0.56, 0x3FB8A8, 0, 1.0, 0, o); box(g, 1.0, 0.5, 0.7, 0x3FB8A8, 0, 0.5, 0, o); box(g, 1.02, 0.06, 0.72, 0xFFFFFF, 0, 0.27, 0, o); box(g, 1.015, 0.08, 0.715, 0xFFFFFF, 0, 0.74, 0, o); ball(g, 0.07, 0xFF8FB3, 0.2, 0.75, 0.37, o); } // 👗 1108z84 원피스
       else if (ob === 5) { box(g, 0.86, 0.7, 0.56, 0xFAFAFA, 0, 0.92, 0, o); box(g, 0.9, 0.42, 0.58, 0xFAFAFA, 0, 0.47, 0, o); box(g, 0.04, 0.66, 0.02, 0xDADADA, 0, 0.92, 0.285, o); box(g, 0.03, 0.14, 0.02, 0x3E6AC8, 0.24, 1.06, 0.29, o); box(g, 0.16, 0.1, 0.02, 0xE6E6E6, 0.24, 1.0, 0.285, o); } // 🥼 하얀 가운
-    });
+    };
+  ws = 'o'; if (ob) { const sl = (col, cuff) => { for (const arm of [a.armL, a.armR]) if (arm) add(arm, g => { box(g, 0.28, 0.48, 0.32, col, 0, -0.24, 0, o); if (cuff) box(g, 0.29, 0.07, 0.33, cuff, 0, -0.46, 0, o); }); }; // 👕 1108c 몸 옷
+    add(a.rig, g => drawO(g, ob));
     if (ob === 2) sl(0x227650, 0xFFF6DC); else if (ob === 7) sl(0xD62E2E, 0xFFFFFF); else if (ob === 5) sl(0xFAFAFA); else if (ob === 6) sl(0x2E5AAC, 0xFFFFFF); else if (ob === 9) sl(0x2B3A5A, 0xFFFFFF); else if (ob === 10) sl(0x8A6FD8, 0x7258C0); else if (ob === 11) sl(0xFF8FB3, 0x4A9AE8); else if (ob === 12) sl(0xF2D23A); else if (ob === 13) sl(0xFFFFFF, 0x2F6FD8); /* 🆕 1108z84 */
     if (ob === 9) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.34, 0.5, 0.38, 0x2B3A5A, 0, -0.25, 0, o); });
     if (ob === 7) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.34, 0.5, 0.38, 0xD62E2E, 0, -0.25, 0, o); });
     if (ob === 6) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { box(g, 0.34, 0.5, 0.38, 0x2E5AAC, 0, -0.25, 0, o); box(g, 0.05, 0.5, 0.39, 0xFFFFFF, 0.15, -0.25, 0, o); });
+  }
+  ws = 'v'; if (ov && WEAR_V.includes(ov) && ov !== ob) { /* 🧥 1108z103 겉옷: 안에 입은 몸 옷보다 한 치수 크게 · 재킷·가운·조끼·후드·우비는 앞이 열려서 안 옷이 보여요 */
+    const OD = { 1: [0.9, 0.6], 2: [0.88, 0.58], 4: [0.87, 0.57], 5: [0.9, 0.58], 6: [0.86, 0.57], 7: [0.92, 0.62], 8: [0.88, 0.58], 9: [0.88, 0.58], 10: [0.94, 0.58], 11: [0.94, 0.62], 12: [0.96, 0.63], 13: [0.87, 0.57], 14: [0.86, 0.56] };
+    const long = ov === 5 || ov === 12, [iw, id] = ob === 14 && long ? [1.02, 0.72] : (OD[ob] || [0.84, 0.54]), W = iw + 0.07, Dp = id + 0.07, t = 0.05, gap = 0.24, fw = (W - gap) / 2;
+    const slV = (col, cuff) => { for (const arm of [a.armL, a.armR]) if (arm) add(arm, g => { box(g, 0.315, 0.5, 0.355, col, 0, -0.25, 0, o); if (cuff) box(g, 0.325, 0.07, 0.365, cuff, 0, -0.47, 0, o); }); };
+    const jk = (g, y0, y1, col) => { const hh = y1 - y0, yc = (y0 + y1) / 2; box(g, W, hh, t, col, 0, yc, -Dp / 2 + t / 2, o); for (const s2 of [-1, 1]) { box(g, t, hh, Dp, col, s2 * (W / 2 - t / 2), yc, 0, o); box(g, fw, hh, t, col, s2 * (gap / 2 + fw / 2), yc, Dp / 2 - t / 2, o); box(g, fw, 0.06, Dp, col, s2 * (gap / 2 + fw / 2), y1 - 0.03, 0, o); } box(g, gap, 0.06, Dp * 0.35, col, 0, y1 - 0.03, -Dp * 0.325, o); };
+    const fx = (s2) => s2 * (gap / 2 + fw / 2), fz = Dp / 2 + 0.003;
+    add(a.rig, g => {
+      if (ov === 1 || ov === 3) { g.scale.set(Math.max(1.06, (iw + 0.06) / 0.86), 1, Math.max(1.08, (id + 0.06) / 0.56)); drawO(g, ov); } // 🧣 목도리 · 🧑‍🍳 앞치마는 그대로 걸쳐요
+      else if (ov === 4) { jk(g, 0.6, 1.3, 0xD6F23A); for (const y of [0.8, 1.02]) { for (const s2 of [-1, 1]) { box(g, fw, 0.05, 0.012, 0xE8EEF2, fx(s2), y, fz, { solid: false, emissive: 0.25 }); box(g, 0.012, 0.05, Dp, 0xE8EEF2, s2 * (W / 2 + 0.003), y, 0, { solid: false, emissive: 0.25 }); } box(g, W, 0.05, 0.012, 0xE8EEF2, 0, y, -Dp / 2 - 0.003, { solid: false, emissive: 0.25 }); } } // 🦺 형광 조끼 (앞 열림)
+      else if (ov === 5) { jk(g, 0.4, 1.3, 0xFAFAFA); for (const s2 of [-1, 1]) box(g, 0.06, 0.88, 0.012, 0xDADADA, s2 * (gap / 2 + 0.03), 0.86, fz, o); box(g, 0.03, 0.14, 0.012, 0x3E6AC8, fx(1) + 0.04, 1.06, fz + 0.004, o); box(g, 0.16, 0.1, 0.012, 0xE6E6E6, fx(1) + 0.04, 1.0, fz, o); } // 🥼 하얀 가운
+      else if (ov === 9) { jk(g, 0.58, 1.3, 0x2B3A5A); for (const s2 of [-1, 1]) box(g, 0.1, 0.42, 0.014, 0x22304A, s2 * (gap / 2 + 0.06), 1.06, fz, { solid: false, rz: s2 * 0.22 }); for (const y of [0.74, 0.88]) ball(g, 0.03, 0xE8C547, -(gap / 2 + 0.05), y, fz + 0.01, o); } // 👔 정장 재킷
+      else if (ov === 10) { jk(g, 0.56, 1.3, 0x8A6FD8); box(g, W - 0.14, 0.3, 0.3, 0x8A6FD8, 0, 1.36, -Dp / 2 + 0.1, o); for (const s2 of [-1, 1]) { box(g, 0.025, 0.74, 0.012, 0xC8C8D0, s2 * (gap / 2 + 0.013), 0.93, fz, o); cyl(g, 0.015, 0.22, 0xFFFFFF, s2 * (gap / 2 + 0.06), 1.12, fz + 0.01, o); box(g, fw - 0.1, 0.16, 0.012, 0x7258C0, fx(s2) + s2 * 0.03, 0.72, fz, o); } } // 🧥 보라 후드 집업
+      else if (ov === 12) { jk(g, 0.5, 1.3, 0xF2D23A); box(g, W - 0.14, 0.28, 0.3, 0xF2D23A, 0, 1.36, -Dp / 2 + 0.1, o); for (const y of [0.7, 0.88, 1.06]) ball(g, 0.035, 0x2B2B36, gap / 2 + 0.05, y, fz + 0.01, o); box(g, W + 0.01, 0.04, Dp + 0.01, 0xD8B82A, 0, 0.52, 0, o); } // 🧥 노란 우비
+    });
+    if (ov === 5) slV(0xFAFAFA); else if (ov === 9) slV(0x2B3A5A); else if (ov === 10) slV(0x8A6FD8, 0x7258C0); else if (ov === 12) slV(0xF2D23A);
   }
   ws = 'x'; if (sx) for (const leg of [a.legL, a.legR]) if (leg) add(leg, g => { // 👟 1108c 신발
     if (sx === 1) {
@@ -17292,12 +17311,21 @@ function wearSetBox(box) {
 function wearCodyBox(box) { /* 👗 1108z20 내 코디 3칸: 지금 입은 옷을 저장 · 한 번에 갈아입기 */
   const det = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = '👗 내 코디 (저장해 두고 한 번에 갈아입기)'; sm.style.cssText = 'cursor:pointer;font-weight:800;font-size:16px;padding:6px 0'; det.open = true; det.append(sm); box.append(det);
   bag.cody ||= [null, null, null]; const row = el2('div', 'lp-grid'); det.append(row);
-  for (let k = 0; k < 3; k++) { const C = bag.cody[k], c = el2('div', 'lp-card'), ics = C ? WEAR_DEC.filter(sl => C[sl]).map(sl => WEAR[sl === 'l' ? 'z' : sl]?.[C[sl]]?.icon || '').join(' ') : '';
+  for (let k = 0; k < 3; k++) { const C = bag.cody[k], c = el2('div', 'lp-card'), ics = C ? WEAR_ALL.filter(sl => C[sl]).map(sl => wearL(sl)?.[C[sl]]?.icon || '').join(' ') : '';
     c.append(el2('div', 'lp-name', `코디 ${k + 1}`), el2('div', 'lp-sub', C ? ics || '아무것도 안 입기' : '비어 있어요'));
     const r = el2('div', 'row-center'), sv = el2('button', 'btn', '💾 저장'), on = el2('button', 'btn', '👕 입기'); sv.style.cssText = 'padding:6px 10px;background:#fff'; on.style.cssText = 'padding:6px 10px;background:#FFE9A8'; on.disabled = !C;
-    sv.onclick = () => { bag.cody[k] = Object.fromEntries(WEAR_DEC.map(sl => [sl, bag.wear[sl] | 0])); saveBag(); playSfx('pick'); toast(`💾 코디 ${k + 1}에 저장했어요`, 'success'); refillLife(); };
-    on.onclick = () => { let miss = 0; for (const sl of WEAR_DEC) { const i = C[sl] | 0; if (!i || wearOwn(sl, i)) bag.wear[sl] = i; else miss++; } saveBag(); playSfx('coin'); toast(`👗 코디 ${k + 1}로 갈아입었어요${miss ? ` (없는 옷 ${miss}개는 빼고)` : ''}`, 'success'); refillLife(); };
+    sv.onclick = () => { bag.cody[k] = Object.fromEntries(WEAR_ALL.map(sl => [sl, bag.wear[sl] | 0])); saveBag(); playSfx('pick'); toast(`💾 코디 ${k + 1}에 저장했어요`, 'success'); refillLife(); };
+    on.onclick = () => { let miss = 0; for (const sl of WEAR_ALL) { const i = C[sl] | 0; if (!i || wearOwn(sl, i)) bag.wear[sl] = i; else miss++; } saveBag(); playSfx('coin'); toast(`👗 코디 ${k + 1}로 갈아입었어요${miss ? ` (없는 옷 ${miss}개는 빼고)` : ''}`, 'success'); refillLife(); };
     r.append(sv, on); c.append(r); row.append(c); }
+}
+function wearLayerBox(box) { /* 🧥 1108z103 겉옷 겹쳐 입기: 몸 옷 위에 한 겹 더 (앞이 열려서 안 옷이 보여요) */
+  const cur = wearVOk(bag.wear.v, bag.wear.o); if ((bag.wear.v | 0) !== cur) { bag.wear.v = cur; saveBag(); }
+  box.append(el2('h3', 'lp-sec', `🧥 겉옷 · 몸 옷 위에 겹쳐 입기 ${cur ? `· 지금: ${WEAR.o[cur].icon} ${WEAR.o[cur].name}` : ''}`), el2('p', 'hint', '몸 옷 칸에서 산 옷 중 🧣 목도리 · 🧑‍🍳 앞치마 · 🦺 조끼 · 🥼 가운 · 👔 재킷 · 🧥 후드 집업 · 🧥 우비는 안에 입은 옷 위에 한 겹 더 입을 수 있어요 (앞이 열려서 안 옷이 보여요)'));
+  const grid = el2('div', 'lp-grid');
+  for (const i of WEAR_V) { const it = WEAR.o[i]; if (!it) continue; const own = wearOwn('o', i), worn = cur === i, inner = (bag.wear.o | 0) === i, c = el2('div', 'lp-card' + (worn ? ' done' : '')), b = el2('button', 'btn lp-btn', !own ? '🔒 몸 옷 칸에서 사요' : worn ? '벗기' : inner ? '겉으로 옮기기' : '겉에 입기');
+    c.append(wearCard('o', i, it), el2('div', 'lp-name', it.name), el2('div', 'lp-sub', worn ? '겉에 입는 중' : inner ? '지금 안에 입는 중' : own ? '내 옷' : `🐚 ${it.price || '-'}`)); b.disabled = !own;
+    b.onclick = () => { if (worn) bag.wear.v = 0; else { if (inner) bag.wear.o = 0; bag.wear.v = i; } saveBag(); playSfx('pick'); refillLife(); }; c.append(b); grid.append(c); }
+  box.append(grid);
 }
 function wearLeftBox(box) { /* 🤲 1108z20 왼손 소품: 손 소품 중 내가 가진 것을 왼손에도 들어요 */
   if (ROD_SK[bag.wear.l | 0]) { bag.wear.l = 0; saveBag(); } /* 🎣 1108z67 낚싯대는 왼손에 못 들어요 */
@@ -17313,10 +17341,10 @@ function wearCopyBox(box) { /* 👯 1108z16 친구 옷 따라 입기: 접속한 
   if (!L.length) { det.append(el2('p', 'hint', '지금 옷을 입은 친구가 안 보여요. 친구와 같은 곳에 있을 때 다시 열어요!')); return; }
   det.append(el2('p', 'hint', '내가 가진 옷은 바로 입고, 없는 옷은 🔒로 알려 줘요 (가게에서 사면 따라 입을 수 있어요)'));
   for (const { u, r, d } of L) { const W = wearDecode(r.target.w), row = el2('div', 'lp-card wide'), top = el2('div', 'row-center wrap');
-    const its = WEAR_DEC.map((sl, k) => [sl, W[k] | 0]).filter(([sl, i]) => i && WEAR[sl === 'l' ? 'z' : sl]?.[i]);
-    top.append(el2('b', '', `${cleanNick(r.target.n) || '친구'}${d < 8 ? ' · 👀 가까이' : ''}`), el2('span', '', its.map(([sl, i]) => (wearOwn(sl, i) ? '' : '🔒') + WEAR[sl === 'l' ? 'z' : sl][i].icon).join(' ')));
+    const its = WEAR_ALL.map((sl, k) => [sl, W[k] | 0]).filter(([sl, i]) => i && wearL(sl)?.[i]);
+    top.append(el2('b', '', `${cleanNick(r.target.n) || '친구'}${d < 8 ? ' · 👀 가까이' : ''}`), el2('span', '', its.map(([sl, i]) => (wearOwn(sl, i) ? '' : '🔒') + wearL(sl)[i].icon).join(' ')));
     const b = el2('button', 'btn', '👯 따라 입기'); b.style.background = '#FFE9A8';
-    b.onclick = () => { let got = 0; const miss = []; WEAR_DEC.forEach((sl, k) => { const i = W[k] | 0, L = WEAR[sl === 'l' ? 'z' : sl]; if (!L?.[i] && i) return; if (!i || wearOwn(sl, i)) { if ((bag.wear[sl] | 0) !== i) { bag.wear[sl] = i; got++; } } else if (sl !== 'l') miss.push(L[i]); });
+    b.onclick = () => { let got = 0; const miss = []; WEAR_ALL.forEach((sl, k) => { const i = W[k] | 0, L = wearL(sl); if (!L?.[i] && i) return; if (!i || wearOwn(sl, i)) { if ((bag.wear[sl] | 0) !== i) { bag.wear[sl] = i; got++; } } else if (sl !== 'l') miss.push(L[i]); });
       saveBag(); playSfx(got ? 'coin' : 'pick'); toast(`👯 ${cleanNick(r.target.n) || '친구'} 옷을 따라 입었어요${got ? ` (${got}곳 바꿈)` : ''}${miss.length ? ` · 🔒 없는 옷: ${miss.map(it => `${it.icon} ${it.name}${it.price && !it.ss && !it.star && !it.badge && !it.kk && !it.pe && !it.bk ? ` 🐚${it.price}` : ''}`).join(', ')}` : ''}`, miss.length ? 'info' : 'success'); refillLife(); };
     top.append(b); row.append(top); det.append(row); }
 }
@@ -17340,11 +17368,13 @@ function openWardrobe() {
         b.onclick = () => {
           if (!own) { if ((bag.shell || 0) < it.price) return; bag.shell -= it.price; bag.own[key] = true; bag.wear[slot] = i; playSfx('coin'); toast(`👕 ${it.icon} ${josa(it.name, '을', '를')} 샀어요! 바로 입었어요`, 'success'); }
           else bag.wear[slot] = worn ? 0 : i;
+          if (slot === 'o' && bag.wear.o && (bag.wear.v | 0) === bag.wear.o) bag.wear.v = 0; /* 🧥 1108z103 */
           saveBag(); refillLife();
         };
         card.append(b); grid.append(card);
       });
       box.append(grid);
+      if (slot === 'o') wearLayerBox(box); /* 🧥 1108z103 */
     }
     { const cur = swimStMine(); box.append(el2('h3', 'lp-sec', `🏊 수영 동작 · 지금: ${SWIM_ST[cur].icon} ${SWIM_ST[cur].name}`), el2('p', 'hint', '🏊 아쿠아센터 물속에서 헤엄칠 때 보여요 (친구들 화면에도)'));
       const grid = el2('div', 'lp-grid');
@@ -21561,6 +21591,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z103', d: '12월 22일', items: ['🧥 옷을 겹쳐 입어요! 👕 내 옷장 「🧥 겉옷」 칸에서 목도리 · 앞치마 · 조끼 · 가운 · 재킷 · 후드 집업 · 우비를 몸 옷 위에 한 겹 더 입어요 (앞이 열려서 안 옷이 보여요)'] },
   { id: '1108z102', d: '12월 22일', items: ['🧑‍🏫 관리 화면 📚 과목 마을 → 📖 국어에서 「문해력 관리」(오늘의 학습지 · 답 모아 보기 · 아직 안 한 친구)를 바로 열 수 있어요'] },
   { id: '1108z101', d: '12월 22일', items: ['🧑‍🏫 문해력 학습지 답 모아 보기에 「🙋 아직 안 한 친구」(안 펼침 · 쓰는 중 · 다시 푸는 중 번호)가 나와요'] },
   { id: '1108z100', d: '12월 21일', items: ['🔐 방탈출 카페의 수학 비밀 금고 · 영어 마법 도서관 · 과학 실험실 · 역사 수장고가 문을 닫았어요 (보드게임 방은 그대로)'] },
