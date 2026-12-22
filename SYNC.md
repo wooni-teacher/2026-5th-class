@@ -3829,3 +3829,17 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 기록 삭제: 선생님 기기가 state/tb·tbs·tbc·tbr·tbst를 null로 (남아 있을 때만) · 각 기기 bag의 tbBest·tbFbest·tbPe·tbPeS·tbG 삭제
 - 이미 받은 옷(z9·h25·o8)과 체육력은 그대로 · 못 받은 티볼 옷은 옷장·백화점에서 숨김
 - 땅(TB · tbSd 평탄화)은 겨울 광장에 쓰려고 남김 · buildWinterLot 눈밭 + 「준비 중」 팻말. 규칙 변경 없음
+
+## §512 1108z105 ❄️ 겨울 광장 (옛 티볼 구장 자리)
+- buildWinterPark (buildWinterLot 대신): 시안 01~03 · 중심 WP = 홈에서 중견 쪽 24m, π/4 회전, 축소 없음(1.0) · 컬링 레인은 LZ -2.5 (뒤쪽 바람 동굴 앞을 비움) · 모양은 색을 품은 한 덩이(wpBuilder)라 그리기 몇 번뿐
+- 요청서와 다르게 한 것: 티볼 되돌리기·기록 보존 없음(선생님 결정 §511) · 점등은 선생님 시작이 아니라 학생이 장식을 걸 때마다 (전체 점등 단추는 따로)
+- 🎄 state/wtr/{uid} {o,n,at} (한 번만) · 12/24(WT_D0)부터 bag.dq.all이면 wtOk (bag.wtOk로 다음 날에도 유지) · 걸린 순서대로 아래부터 · 불 = 걸린 수/명단 수, 모두 걸거나 state/wtl.on이면 별까지
+- ⛸️ wpOnIce → 얼음 호수의 iceW 관성 재사용 · wpCollide(울타리·받침 법선 속도만 제거, 레인·관중석·나무) · wpPose(모든 아바타 스케이트 신발·자세)
+- 🥌 state/crl(선생님) · state/crs/{uid}(투구) · 물리는 curling.js 그대로(1/120초) · 심판 = crl.j 기기 · 1~3엔드 · 선공은 엔드마다 바뀜 · 혼자 연습 crlPractice(저장 안 함)
+- 광장 안에서는 awEnvOn 저녁 하늘(wpW.envOn, 이 기기만) · 트리/아치가 나를 가리면 wpFade로 비침
+- 규칙 변경: state/wtr · wtl · crl · crs 추가
+
+## §513 1108z106 📍 학생에게 가기 · 선생님 기능 연습 버튼 삭제
+- teacherGoTo(u): 학생 곁 1.7m(벽·낭떠러지가 아닌 쪽)로 순간 이동 · 집 안이면 goHome으로 그 집부터 지음 · 배/놀이기구/도전 중에는 먼저 끝내라고 안내
+- 누르는 곳: 머리 위 이름표(goToTap) · 왼쪽 도구 #tbGoTo 목록 · 관리 화면 👥 접속한 친구의 닉네임 · 몸을 누르면 예전처럼 🧲 데려오기
+- 입장 화면 #teacherPracticeBtn 「선생님 기능 연습」 삭제 (혼자 연습하기 · 선생님 입장은 그대로). 이 항목은 규칙 변경 없음
