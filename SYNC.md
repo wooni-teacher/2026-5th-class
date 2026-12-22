@@ -3823,3 +3823,9 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 - 그리기: 몸 옷 그림을 drawO(g, ob)로 빼고, 겉옷은 안 옷 크기표(OD)보다 +0.07 큰 앞 열린 재킷 jk() · 목도리/앞치마는 drawO를 키워서 덧그림 · 소매 slV
 - 옷장: 몸 옷 칸 아래 wearLayerBox · 코디 저장/친구 따라 입기/영웅 반납 점검이 v 포함(WEAR_ALL, wearL)
 - 규칙 변경: players/presence w 상한 1101511627776 → 35186372088832
+
+## §511 1108z104 🗑️ 티볼 구장 폐쇄 (→ 겨울 광장 터)
+- buildTbField 안 부름 · tbFrame · tbst 보상/체육력 타이머 끔 · 관리 화면 티볼 섹션(#tpTb · #tpTbTop) 삭제 · 티볼 칭호 3개(홈런왕·철벽수비·안타제조기) 삭제
+- 기록 삭제: 선생님 기기가 state/tb·tbs·tbc·tbr·tbst를 null로 (남아 있을 때만) · 각 기기 bag의 tbBest·tbFbest·tbPe·tbPeS·tbG 삭제
+- 이미 받은 옷(z9·h25·o8)과 체육력은 그대로 · 못 받은 티볼 옷은 옷장·백화점에서 숨김
+- 땅(TB · tbSd 평탄화)은 겨울 광장에 쓰려고 남김 · buildWinterLot 눈밭 + 「준비 중」 팻말. 규칙 변경 없음
