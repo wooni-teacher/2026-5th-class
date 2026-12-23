@@ -14231,6 +14231,7 @@ async function teacherGoTo(u) {
   try { if (spec.on) specStop(); if (crlW.view) crlView(false); if (sail.on || sea.on || boardW.on || attr.on || lift.on || swim.on || slideW.on || ct.run || bdm.on) { toast('🚤 타고 있는 것이나 하던 놀이를 먼저 끝내고 눌러 주세요', 'warn'); return; } } catch (e) { }
   if (placing.active) stopPlacing(); if (life.fishing) endFishing(); if (kite.active) endKite(null); mtn.view = null; cls.view = false; if (!$('lifePanel').classList.contains('hidden')) closeLife(); closeModals(); playAct(player.avatar, null); SEATW.sit = null; if (bag.ride) { bag.ride = ''; saveBag(); }
   const T0 = () => { const d = remotes.get(u)?.target || r.target; return { x: d.x, y: d.y, z: d.z, h: d.r || 0 }; }; let t = T0(); if (t.x > 740 && t.x < 1000) { const id = roomAt(t.x, t.z); if (id && S.plots[id]?.h) { await goHome(id, true); t = T0(); } } /* 🏠 집 안은 그 집을 먼저 지어요 */
+  try { placeReady(t.x, t.z); } catch (e) { console.warn('ready', e); } if (!canStand(t.x, t.z)) { toast(`📍 ${nick}: 지금은 따라갈 수 없는 곳이에요 (배 위 · 혼자 하는 도전 맵). 🧲 데려오기를 써 보세요`, 'warn'); return; } /* 🏗️ 1108z107 */
   const free = (x, z) => canStand(x, z) && !colliders.some(({ box: b }) => b.max.y > t.y + STEP && b.min.y < t.y + PLAYER_H && x > b.min.x - 0.35 && x < b.max.x + 0.35 && z > b.min.z - 0.35 && z < b.max.z + 0.35); let P = [t.x, t.z]; for (let k = 0; k < 8; k++) { const a = t.h + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 4, x = t.x + Math.sin(a) * 1.7, z = t.z + Math.cos(a) * 1.7; if (free(x, z) && free((x + t.x) / 2, (z + t.z) / 2) && Math.abs(terrainH(x, z) - terrainH(t.x, t.z)) < 1) { P = [x, z]; break; } }
   player.pos.set(P[0], t.y + 0.3, P[1]); player.vy = 0; player.heading = Math.atan2(t.x - P[0], t.z - P[1]); camYaw = player.heading + Math.PI; camPitch = 0.4; camera.position.set(P[0] - Math.sin(player.heading) * 7, t.y + 4, P[1] - Math.cos(player.heading) * 7);
   burst(player.pos.clone().setY(t.y + 1.2), [C.gold, 0xFFFFFF, 0x9FD3FF], 24, 4, 2); playSfx('coin'); toast(`📍 ${nick} 곁으로 왔어요`, 'success');
@@ -18790,7 +18791,12 @@ function mineExit() {
   const id = mineHere() || mc.from || 'm1', m = MINE[id]; if (mrail.on) mrEnd(false); closeModals();
   player.pos.set(m.x, 0.15, MV.z0 + 6); player.vy = 0; player.heading = 0; camYaw = Math.PI; mcEnvCheck();
 }
-function mcEnvCheck() { const h = mineHere(); for (const [k, g] of Object.entries(mc.groups)) g.visible = k === h; if (h !== mc.here) { mc.here = h; applyEnv(true); } }
+/* 🏗️ 1108z107 처음 들어갈 때 만드는 곳: 입구를 거치지 않고(📍 학생에게 가기 · 🧲 데려오기) 와도 그 자리에서 지어요 · 안 지으면 어두운 하늘만 보여요 */
+function placeReady(x, z) {
+  if (x < 1000) return; if (Math.abs(x - MC.cx) <= MC.hw + 2) for (const m of MINES) if (!mc.built[m.id] && Math.abs(z - mcCz(m.id)) <= MC.hd + 2) buildMineCave(m.id);
+  if (!apW.built && inAp(x, z)) apBuild(); if (!ct.built && inCt(x, z)) ctBuild(); if (!spW.built && inSpg(x, z)) spgBuild(); if (!mkW.hub && inMkHub(x, z)) mkBuildHub();
+}
+function mcEnvCheck() { if (joined) placeReady(player.pos.x, player.pos.z); const h = mineHere(); for (const [k, g] of Object.entries(mc.groups)) g.visible = k === h; if (h !== mc.here) { mc.here = h; applyEnv(true); } }
 function mcEnv(id) { // 동굴 안: 어두운 하늘 · 가까운 안개 · 동굴 색 빛
   const T = MC_THEME[id], sky = pretty.sky?.material.uniforms; if (sky) { sky.top.value.setHex(T.sky[0]); sky.bottom.value.setHex(T.sky[1]); }
   scene.background.setHex(T.fog); scene.fog.color.setHex(T.fog); scene.fog.near = 16; scene.fog.far = 78;
@@ -21618,6 +21624,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z107', d: '12월 24일', items: ['⛏️ 선생님이 수학 광산 안에 있는 학생에게 순간이동하면 화면이 까맣게 보이던 것을 고쳤어요'] },
   { id: '1108z106', d: '12월 23일', items: ['🧑‍🏫 선생님이 학생 닉네임을 누르면 그 학생 곁으로 바로 갈 수 있어요'] },
   { id: '1108z105', d: '12월 23일', items: ['❄️ 뒷산 서쪽에 겨울 광장이 열렸어요! ⛸️ 빙판에 들어가면 스케이트를 신고 미끄러져요', '🎄 12월 24일, 📋 오늘의 할 일을 모두 끝내면 대형 트리에 내 장식을 걸어요 · 걸자마자 불이 켜져요!', '🥌 컬링장에서 돌 던지기 연습을 하고, 선생님이 열면 팀 경기를 해요'] },
   { id: '1108z104', d: '12월 23일', items: ['⚾ 뒷산 티볼 구장이 문을 닫았어요 · 그 자리에 ❄️ 겨울 광장이 생길 거예요 (받은 티볼 옷은 그대로 입을 수 있어요)'] },
