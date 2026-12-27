@@ -5302,7 +5302,7 @@ function updatePlayer(dt) {
   keepInWorld(p, x0, z0); // 기존 마을 + (열렸으면) 숲속 캠프
 
   jumpBuffer -= dt;
-  const flying = (player.avatar.rideK === 'sky' || player.avatar.rideK === 'drone' || player.avatar.rideK === 'balloon' || player.avatar.rideK === 'plane' || player.avatar.rideK === 'rudolph' || player.avatar.rideK === 'ufo' || player.avatar.rideK === 'rocket' || player.avatar.rideK === 'broom' || player.avatar.rideK === 'eagle' || player.avatar.rideK === 'fork' || (player.avatar.rideK === 'myr' && myrFly()) || (player.avatar.rideK === 'pegs' && swHere() && !sww.down)) && !isFrozen() && !sgFrozen(); /* 🪽 1105zz2 페가수스로 하늘 섬을 날아요 */ /* 🚂 1102j 기관차도 날아요 */ // 🐲 하늘을 나는 용: 스페이스·⬆️ 오르기 · Shift·C·⬇️ 내려가기 · 손을 떼면 그 높이에 떠 있어요
+  const flying = (player.avatar.rideK === 'sky' || player.avatar.rideK === 'drone' || player.avatar.rideK === 'balloon' || player.avatar.rideK === 'plane' || player.avatar.rideK === 'rudolph' || player.avatar.rideK === 'ufo' || player.avatar.rideK === 'rocket' || player.avatar.rideK === 'broom' || player.avatar.rideK === 'eagle' || !!RIDE_BY[player.avatar.rideK]?.fly /* 🍽️ 1108z115 */ || (player.avatar.rideK === 'myr' && myrFly()) || (player.avatar.rideK === 'pegs' && swHere() && !sww.down)) && !isFrozen() && !sgFrozen(); /* 🪽 1105zz2 페가수스로 하늘 섬을 날아요 */ /* 🚂 1102j 기관차도 날아요 */ // 🐲 하늘을 나는 용: 스페이스·⬆️ 오르기 · Shift·C·⬇️ 내려가기 · 손을 떼면 그 높이에 떠 있어요
   if (flying) { const up = keys[' '] || fly.up ? 1 : 0, dn = keys.shift || keys.c || fly.dn ? 1 : 0; player.vy = (up - dn) * FLY_VY; jumpBuffer = 0; }
   else if (boardW.on && boardW.duo) player.vy = 0; /* 🐲 1107z 친구 탈것 뒷자리: 떨어지지 않아요 (하늘에서 화면이 덜컹이던 문제) */
   else { if (jumpBuffer > 0 && player.onGround && !sea.on && !sail.on) { player.vy = JUMP * buffJump(); player.onGround = false; jumpBuffer = 0; playSfx('jump'); } player.vy -= GRAVITY * dt; }
@@ -11861,9 +11861,9 @@ const RIDE_BROOM = { k: 'broom', icon: '🧹', name: '마녀 빗자루', mul: 1.
 const RIDE_EAGLE = { k: 'eagle', icon: '🦅', name: '독수리', mul: 1.7, v: 41, own: 1, desc: '커다란 독수리 등에 올라 힘차게 날갯짓하며 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +70%' }; /* 🦅 1108z83 탈것 가게에서 🐚로 사요 (한 번 사면 계속) */
 const RIDE_STEGO = { k: 'stego', icon: '🦕', name: '스테고 공룡', mul: 1.45, v: 42, own: 1, desc: '등에 골판이 솟은 공룡을 타고 쿵쿵 달려요 · 빠르기 +45%' }; /* 🦕 1108z85 탈것 가게에서 🐚로 사요 (한 번 사면 계속) */
 /* 🍽️ 1108z114 식탁 탈것 3종: 탈것 가게에서 🐚로 사요 (bag.ssOwn · 한 번 사면 계속) · own = 가게에서 산 탈것 → 그 탈것이 없는 친구 화면에도 보여요 */
-const FOOD_RIDES = [{ k: 'saus', icon: '🌭', name: '소세지', mul: 1.4, v: 43, own: 1, cost: 1500, bg: '#FFD9C8', desc: '케첩을 뿌린 통통한 소세지! 짧은 다리로 뒤뚱뒤뚱 달려요 · 빠르기 +40%' },
-  { k: 'plate', icon: '🍽️', name: '접시', mul: 1.45, v: 44, own: 1, cost: 2000, bg: '#D6E8FF', desc: '빙글빙글 도는 큰 접시에 앉아 둥실둥실 미끄러져요 · 빠르기 +45%' },
-  { k: 'fork', icon: '🍴', name: '포크', mul: 1.6, v: 45, own: 1, cost: 3000, bg: '#E4E8EE', desc: '방울토마토를 콕 찍은 은색 포크를 타고 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +60%' }];
+const FOOD_RIDES = [{ k: 'saus', icon: '🌭', name: '소세지', mul: 1.4, v: 43, own: 1, fly: 1, cost: 1500, bg: '#FFD9C8', desc: '케첩을 뿌린 통통한 소세지! 짧은 다리로 뒤뚱뒤뚱 달리다가 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +40%' },
+  { k: 'plate', icon: '🍽️', name: '접시', mul: 1.45, v: 44, own: 1, fly: 1, cost: 2000, bg: '#D6E8FF', desc: '빙글빙글 도는 큰 접시에 앉아 비행접시처럼 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +45%' },
+  { k: 'fork', icon: '🍴', name: '포크', mul: 1.6, v: 45, own: 1, fly: 1, cost: 3000, bg: '#E4E8EE', desc: '방울토마토를 콕 찍은 은색 포크를 타고 하늘을 날아요 (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기) · 빠르기 +60%' }];
 const STEGO_PRICE = 2000, stegoHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.stego;
 const EAGLE_PRICE = 3000, eagleHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.eagle;
 const BROOM_N = 5, broomHave = () => isTeacher || heroMe() || rideFin() || !!bag.ssOwn?.broom, broomDone = () => Object.keys(bag.mh70 || {}).length;
@@ -12050,7 +12050,7 @@ function updateRides() {
   const b = $('rideBtn'), k = player.avatar.rideK, hide = !joined || sgInSG(player.pos) || trRegion() || swIn(player.pos) || roomNow() === 'reef' || sbt.on;
   b.classList.toggle('hidden', hide); b.classList.toggle('on', !!bag.ride && rideOpen(bag.ride));
   const ic = bag.ride && rideOpen(bag.ride) ? RIDE_BY[bag.ride].icon : '🚲'; if (b.textContent !== ic) b.textContent = ic;
-  { const f = $('flyBar'), on = joined && (k === 'sky' || k === 'drone' || k === 'balloon' || k === 'plane' || k === 'rudolph' || k === 'ufo' || k === 'rocket' || k === 'broom' || k === 'eagle' || k === 'fork' || (k === 'myr' && myrFly()) || (k === 'pegs' && swHere())); if (f.classList.contains('hidden') === on) f.classList.toggle('hidden', !on); if (!on) fly.up = fly.dn = false; } // 🐲 화면 오르기·내리기 버튼
+  { const f = $('flyBar'), on = joined && (k === 'sky' || k === 'drone' || k === 'balloon' || k === 'plane' || k === 'rudolph' || k === 'ufo' || k === 'rocket' || k === 'broom' || k === 'eagle' || !!RIDE_BY[k]?.fly || (k === 'myr' && myrFly()) || (k === 'pegs' && swHere())); if (f.classList.contains('hidden') === on) f.classList.toggle('hidden', !on); if (!on) fly.up = fly.dn = false; } // 🐲 화면 오르기·내리기 버튼
   if (k && k !== 'royal' && k !== rideW.lastK) playSfx('pick');
   rideW.lastK = k;
 }
@@ -12485,7 +12485,7 @@ function rideBuild(a, k, q = 0) {
     for (const [tx, tz, ang] of [[0.25, -2.0, 0.8], [-0.25, -2.0, -0.8], [0.22, -2.4, 0.6], [-0.22, -2.4, -0.6]]) mesh(WEAR_CONE, tl, 0.08, 0.55, 0.08, 0xF4EEDC, tx, 0.15, tz, { solid: false, rz: -ang, rx: -0.3 }); /* 꼬리 가시 */
     const legs = []; for (const [lx, lz] of [[-0.55, 0.9], [0.55, 0.9], [-0.6, -0.9], [0.6, -0.9]]) { const lg = new THREE.Group(); lg.position.set(lx, -0.3, lz); r.add(lg); box(lg, 0.45, 0.75, 0.5, GR, 0, -0.35, 0, { solid: false }); box(lg, 0.5, 0.18, 0.6, DG, 0, -0.75, 0.05, { solid: false }); legs.push(lg); }
     g.userData.stegoL = legs; g.userData.stegoT = tl; g.userData.stegoH = nk; seat = 1.95; pose = 'straddle'; arms = -1.2; hover = 0; sh = 3.0;
-  } else if (k === 'saus') { /* 🌭 1108z114 소세지: 살짝 휜 통통한 몸 · 구운 줄무늬 · 케첩과 머스터드 · 웃는 얼굴 · 짧은 다리 넷 (직접 만든 모양) */
+  } else if (k === 'saus') { /* 🌭 1108z114 소세지: 살짝 휜 통통한 몸 · 구운 줄무늬 · 케첩과 머스터드 · 짧은 다리 넷 (1108z115 얼굴 없앰) (직접 만든 모양) */
     const M = 0xC4552F, D = 0x8A3218, r = new THREE.Group(); r.position.set(0, 0.98, 0); g.add(r); const yz = [[0.3, -1.6], [0.1, -0.95], [0, -0.3], [0, 0.35], [0.12, 1.0], [0.36, 1.65]];
     const S3 = (R1, x, y, z, c) => mesh(SPH, r, R1, R1, R1, c, x, y, z, o); yz.forEach(([y, z]) => S3(0.52, 0, y, z, M));
     for (let i = 0; i < 5; i++) { const [y0, z0] = yz[i], [y1, z1] = yz[i + 1]; Y(r, 0.52, Math.hypot(y1 - y0, z1 - z0), M, 0, (y0 + y1) / 2, (z0 + z1) / 2, { rx: Math.PI / 2 - Math.atan2(y1 - y0, z1 - z0) }); }
@@ -12493,7 +12493,6 @@ function rideBuild(a, k, q = 0) {
     for (const [y, z, t] of [[0.17, -1.2, 0.3], [0.02, -0.62, 0.12], [0.03, 0.68, -0.15], [0.2, 1.24, -0.32]]) mesh(WEAR_TORUS, r, 0.465, 0.465, 0.22, D, 0, y, z, { ...o, rx: t });
     const zig = (c, x0, z0, z1, n, dy) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), z = z0 + (z1 - z0) * u, y = 0.125 * z * z + 0.54 + dy, a1 = i % 2 ? 1 : -1; B(r, 0.32, 0.07, 0.1, c, x0, y, z, { ry: a1 * 0.75, rx: -0.25 * z }); } };
     zig(0xE23A2A, 0.06, -1.75, -0.5, 9, 0); zig(0xFFC92E, -0.05, 0.62, 1.3, 5, 0);
-    for (const s2 of [-1, 1]) { O(r, 0.13, 0xFFFFFF, s2 * 0.23, 0.66, 2.0); O(r, 0.07, 0x1E1E24, s2 * 0.25, 0.67, 2.1); O(r, 0.08, 0xF29A86, s2 * 0.38, 0.42, 1.99); } B(r, 0.22, 0.05, 0.05, 0x5A1E10, 0, 0.32, 2.16); for (const s2 of [-1, 1]) B(r, 0.05, 0.09, 0.05, 0x5A1E10, s2 * 0.12, 0.35, 2.15);
     for (const [x, z, f] of [[-0.3, 0.85, 0], [0.3, 0.85, Math.PI], [-0.3, -0.85, Math.PI], [0.3, -0.85, 0]]) { const l = leg(g, x, 0.62, z, 0.17, 0.5, D, f); B(l, 0.27, 0.16, 0.4, 0xF7F3EA, 0, -0.54, 0.06); B(l, 0.28, 0.05, 0.41, 0xE23A2A, 0, -0.6, 0.06); }
     seat = 1.72; pose = 'straddle'; arms = -1.15; hover = 0; sh = 2.6;
   } else if (k === 'plate') { /* 🍽️ 1108z114 접시: 파란 테를 두른 하얀 접시가 천천히 돌아요 · 가장자리에 달걀 프라이 · 딸기 · 브로콜리 (직접 만든 모양) */
@@ -21673,6 +21672,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z115', d: '12월 27일', items: ['🌭🍽️ 소세지와 접시도 이제 하늘을 날아요! (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기)'] },
   { id: '1108z114', d: '12월 27일', items: ['🌭 새 탈것 「소세지」! 짧은 다리로 뒤뚱뒤뚱 달려요', '🍽️ 새 탈것 「접시」! 빙글빙글 도는 큰 접시에 앉아 미끄러져요', '🍴 새 탈것 「포크」! 방울토마토를 콕 찍은 포크를 타고 하늘을 날아요 (모두 🚲 탈것 가게에 있어요)', '👀 친구가 산 독수리 · 스테고 공룡이 내 화면에서 안 보이던 것을 고쳤어요'] },
   { id: '1108z113', d: '12월 27일', items: ['📐 보석 상인: 태블릿에서 카드와 아래쪽 내 보석 칸이 겹쳐 보이던 것을 고쳤어요'] },
   { id: '1108z112', d: '12월 27일', items: ['🌙 「보석 상인」 대전 화면이 달빛 천문대로 바뀌었어요! 내가 꾸민 캐릭터가 친구 캐릭터와 마주 서요', '✨ 카드를 사거나 보석을 모으고, 능력을 쓰고, 명예 카드를 받고, 이길 때 특별한 연출이 나와요 (톡 누르면 건너뛰어요)'] },
