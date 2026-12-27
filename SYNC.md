@@ -3874,3 +3874,11 @@ thx · read · gym · art · hide, 집 액자(p에 그림 번호), players의 x 
 
 ## §518. 1108z111 — 보드게임 탁자 다시 앉기
 - 게임 중 일어난 사람(`c.out`)이 끝난 탁자에 다시 앉으면 `bxOpen` 이 `bxJoin` 을 불러 자리를 새로 잡음. 규칙 변경 없음.
+
+## §519. 1108z112 — 🌙 보석 상인 대전 화면 「달빛 천문대」
+- 규칙(`jwDo` · `jwFlow` · `jwPay` …) · 카드 자료 · `state/jw` 저장은 그대로. 바뀐 것은 보여 주는 부분뿐. 규칙 파일 변경 없음.
+- 그림: `assets/jw/arena.webp` · `cards.webp`(4×3 한 장). bg5 방에 들어올 때 `jwLoad()` 로 한 번만. 실패하면 `JW_ART` 이모지. 카드 번호 → 그림은 `JW_PIC` (고정).
+- 화면: `jwRender` · `jwPanel` · `jwCard`. 모양은 `#bxPlay.jwA` 아래만. `jwSize()` W 전신 / M 흉상 / T 세로 태블릿 / S 휴대폰(보석판 ↔ 시장, 상세창은 아래 시트).
+- 캐릭터: `jwCopy(av)` 가 마을 캐릭터(`awAvatarOf(u)`)의 rig 를 그대로 베낌 → 새 옷 · 모자 · 무기를 더해도 손댈 것 없음. 1초마다 `jwSig` 로 달라졌으면 다시 베낌. 창을 닫거나 탁자를 바꾸면 `jwActStop()` 이 모두 지움.
+- 연출: `jwDiff(c)` 가 앞 판과 견줘 vs · gem · buy · ab · crown · royal · win 을 만들고 `jwPlay` 가 차례로 재생. 게임은 기다리지 않음.
+- 대전 화면이 열려 있는 동안 마을 그리기는 쉼 (`jwFull()`).
