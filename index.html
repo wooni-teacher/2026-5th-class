@@ -21721,6 +21721,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z118', d: '12월 30일', items: ['🧑‍🏫 문해력 학습지: 쓰는 문제의 답을 선생님이 직접 ✅ 정답으로 바꿔 줄 수 있어요. 점수와 📚 국어력도 같이 올라가요'] },
   { id: '1108z117', d: '12월 29일', items: ['✈️ 새 탈것 「전투기」! 쌍발 불꽃을 뿜으며 하늘을 날아요', '🚁 새 탈것 「헬리콥터」! 두두두두 큰 날개가 돌아요 (둘 다 🚲 탈것 가게에서 누구나 그냥 타요)'] },
   { id: '1108z116', d: '12월 27일', items: ['🆓 소세지 · 접시 · 포크 · 독수리 · 스테고 공룡은 이제 🐚 조개 없이 누구나 탈 수 있어요!', '🌭 소세지가 다리 없이 둥실둥실 떠다녀요'] },
   { id: '1108z115', d: '12월 27일', items: ['🌭🍽️ 소세지와 접시도 이제 하늘을 날아요! (스페이스·⬆️ 오르기 · Shift·⬇️ 내리기)'] },
@@ -36918,6 +36919,7 @@ function kwsRender0() { const B = kwsEl().querySelector('#kwsBody'), D = kws.d, 
     else if (kd === 'draw') c.append(mhDraw(q, k, A, ro, set));
     else if (kd === 'pz10') { const a = Array.isArray(A[k]) ? A[k] : [], r = el('div', 'display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin-top:6px'); for (let j = 0; j < 10; j++) { const w = el('label', 'display:flex;align-items:center;gap:2px'); w.append(el('span', `font-weight:800;color:${MHC.ochre}`, `${j + 1}`), inp(a[j], '110px', (val) => { const b = Array.isArray(A[k]) ? [...A[k]] : []; b[j] = val; set(k, b); })); r.append(w); } c.append(r); }
     else c.append(area(A[k], (val) => set(k, val)));
+    if (isTeacher && kws.ro && kws.no && !kws.big && D.done && mhMarkable(q, mhAns()?.[String(kws.si)]?.[k]) && mhHash(A[k])) { const w = el('div', `display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:${MHC.tint};border-radius:6px;padding:6px 10px;margin-top:8px;font-size:15px`); w.append(el('b', '', '🧑‍🏫 이 답은')); w.append(mhMarkBtns(kws.si, q, A[k], kws.vT || {}, (all) => { kws.vT = mhTm(all); kws.vsc = mhScore(all['s' + kws.no]); if (kws.tsi === kws.si) kws.all = all; kwsRender2(); })); c.append(w); } /* 1108z118 */
   }
   ro = ro0;
   { const pg = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 4px'), nb = (t, on, f, main) => { const b = el2('button', 'btn', t); b.disabled = !on; b.style.cssText = `font-size:18px;padding:9px 18px;border-radius:8px;box-shadow:none;border:1.5px solid ${main ? MHC.ochre : MHC.line};background:${main ? MHC.ochre : '#fff'};color:${main ? '#fff' : MHC.ink};opacity:${on ? 1 : .4}`; b.onclick = f; return b; };
@@ -37035,7 +37037,9 @@ function kwsTeacher() { kws.all = null; kws.tsi = kws.tsi || 0;
       if (x.d.done && !x.sc?.redo) { const rd = el2('button', 'btn', '↩️'); rd.title = `${x.no}번 다시 풀게 하기`; rd.style.cssText = 'font-size:13px;padding:4px 6px;background:#fff'; rd.onclick = async () => { const r2 = await backend.kwsSet(mhSid(kws.tsi), 's' + x.no, { u: backend.uid, d: JSON.stringify({ ...(x.sc || {}), redo: 1, first: x.sc?.first ?? x.sc?.sc }), at: backend.now() }); toast(r2?.ok ? `↩️ ${x.no}번이 다시 풀 수 있어요` : '⚠️ 저장하지 못했어요', r2?.ok ? 'success' : 'warn'); kws.all = null; refillLife(); load(); }; w.append(rd); } g.append(w); } box.append(g); }
     if (L.some(x => x.sc)) { const av = L.filter(x => x.sc && !x.sc.redo); if (av.length) box.append(el2('p', 'hint', `💯 평균 ${Math.round(av.reduce((s2, x) => s2 + x.sc.sc, 0) / av.length)}점 (${av.length}명 채점)`)); }
     for (const [t, q] of S2.b) { if (t !== 'Q') continue; const c = el2('div', ''); c.style.cssText = 'background:#F1F7FF;border-radius:12px;padding:8px 10px;margin:6px 0;text-align:left;font-size:14px;line-height:1.6';
-      c.append(el2('b', '', `${q.n || '✏️'}. ${q.s}`)); if (AN) { const e = el2('div', '', '🔑 정답: ' + mhAnsShow(q, AN[String(q.n)])); e.style.cssText = 'color:#8A5A00;font-weight:700;white-space:pre-wrap'; c.append(e); } for (const x of L) { const g2 = x.sc?.r?.[q.n], e = el2('div', '', `${g2 == null ? '' : g2 ? '✅ ' : '❌ '}${x.no}번: ${mhAnsText(q, x.d.a[String(q.n)])}`); e.style.whiteSpace = 'pre-wrap'; c.append(e); } box.append(c); } });
+      c.append(el2('b', '', `${q.n || '✏️'}. ${q.s}`)); if (AN) { const e = el2('div', '', '🔑 정답: ' + mhAnsShow(q, AN[String(q.n)])); e.style.cssText = 'color:#8A5A00;font-weight:700;white-space:pre-wrap'; c.append(e); } const mkb = mhMarkable(q, AN?.[String(q.n)]), T = mhTm(kws.all); if (mkb) { const nw = L.filter(x => x.d.done && x.sc && !x.sc.redo && x.sc.r?.[q.n] == null && mhHash(x.d.a[String(q.n)])).length; c.append(Object.assign(el2('div', '', nw ? `🧑‍🏫 확인할 답 ${nw}개 · ✅ 정답 / ❌ 오답을 눌러요` : '🧑‍🏫 채점이 다르면 ✅ 정답 / ❌ 오답을 눌러 고쳐요'), { style: `font-size:13px;font-weight:700;color:${nw ? '#B3412E' : '#5A6B7D'}` })); } /* 1108z118 */
+      for (const x of L) { const a = x.d.a[String(q.n)], g2 = x.sc?.r?.[q.n], e = el2('div', ''), tx = el2('span', '', `${g2 == null ? (mkb && x.sc && mhHash(a) ? '⬜ ' : '') : g2 ? '✅ ' : x.sc.f?.[q.n] ? '🔧 ' : '❌ '}${x.no}번: ${mhAnsText(q, a)}`); tx.style.cssText = 'white-space:pre-wrap;flex:1;min-width:0;overflow-wrap:anywhere'; e.append(tx);
+        if (mkb && x.d.done && mhHash(a)) { e.style.cssText = 'display:flex;gap:8px;align-items:center;border-top:1px solid #DCE8F5;padding:4px 0'; e.append(mhMarkBtns(kws.tsi, q, a, T, (all) => { kws.all = all; refillLife(); })); } c.append(e); } box.append(c); } });
   load(); }
 // ---------- 🔑 1106y 정답 · 자동 채점 · 📚 국어력 ----------
 // 정답은 앱 코드에 없어요: 선생님이 「정답 파일(mh_answers.json)」을 선생님 기기에서 불러오면 그 기기 localStorage에만 있어요
@@ -37065,20 +37069,50 @@ function mhGradeQ(q, a, v) { // 1 맞음 · 0 틀림 · null 선생님 확인(�
   if (k === 'ws') return [...arr(a)].sort((x, y) => x - y).join(',') === v.join(',') ? 1 : 0;
   return null; }
 function mhGradeSheet(S2, AN, d) { const r = {}; let ok = 0, mx = 0; for (const [t, q] of S2.b) { if (t !== 'Q') continue; const g = mhGradeQ(q, d.a[String(q.n)], AN[String(q.n)]); if (g === null) continue; r[q.n] = g; mx++; ok += g; } return { r, ok, mx, sc: mx ? Math.round(ok / mx * 100) : 0 }; }
+/* ---------- 🧑‍🏫 1108z118 선생님 채점: 쓰는 문제의 답을 선생님이 직접 ✅ 정답 / ❌ 오답으로 ----------
+   kws/mh{회}/tm {u 선생님, d: JSON {문제: {답 지문: 1/0}}} (선생님만 써요 · 답은 글자가 아니라 해시로 → 정답이 새지 않아요)
+   같은 답은 같은 채점 · 다음에 채점할 때도 적용. 점수 기록: tk 고치기 전 채점(-1 = 채점 안 함) · ah 처음 틀린 답의 지문 · fb 처음 f · f0 고치기 전 처음 점수 */
+const MH_PICKK = new Set(['ch', 'ox', 'mk', 'pick', 'match', 'ord', 'multi', 'ws', 'cw']);
+const mhAuto = (v) => !(v == null || (typeof v === 'object' && !Array.isArray(v) && 'm' in v)); /* 정답 파일로 채점되는 문제 */
+const mhMarkable = (q, v) => !MH_PICKK.has(q.k) || !!(v && !mhAuto(v)); /* 고르는 문제는 빼고 */
+function mhHash(a) { const t = Array.isArray(a) ? a.map(mhNorm).join('|') : a && typeof a === 'object' ? JSON.stringify(a) : mhNorm(a); if (!t.replace(/[|{}]/g, '')) return ''; let h = 2166136261, g = 5381; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h = Math.imul(h ^ c, 16777619); g = (Math.imul(g, 33) + c) | 0; } return (h >>> 0).toString(36) + (g >>> 0).toString(36); }
+function mhTm(all) { try { const o = JSON.parse(all?.tm?.d || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function mhTmApply(S2, so, d, T) { /* 점수 기록에 선생님 채점을 입혀요 · 바뀐 게 없으면 null */
+  if (!so || so.redo) return null; const r0 = so.r0 || so.r || {}, r = { ...r0 }, tk0 = so.tk || {}, tk = {}, fb = so.fb || so.f || {}, f = { ...fb };
+  for (const [t, q] of S2.b) { if (t !== 'Q') continue; const k = String(q.n), h1 = mhHash(d.a[k]), h0 = so.ah?.[k] || h1, og = k in tk0 ? tk0[k] : (r0[k] ?? -1), m = h0 ? T[k]?.[h0] : null;
+    if (m != null && m !== og) { tk[k] = og; r[k] = m; } else if (og === -1) delete r[k]; else r[k] = og;
+    if (so.rt === 2 && r[k] === 0 && h1 && h0 !== h1 && T[k]?.[h1] != null) { if (T[k][h1]) f[k] = 1; else delete f[k]; } } /* 힌트를 보고 고친 답이면 반 점수 */
+  const cnt = (R) => { const V = Object.values(R); return [V.filter(v => v === 1).length, V.length]; }, [ok, mx] = cnt(r), [ok0, mx0] = cnt(r0), wrong = mx - ok, fx = Object.keys(r).filter(k => r[k] === 0 && f[k]).length, pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const o = { ...so, r, r0: r, ok, mx, tk, f, fb, fx }; if (so.rt === 1 && !wrong) { o.rt = 2; o.t1 = 1; } else if (so.t1 && wrong) { o.rt = 1; delete o.t1; }
+  o.sc = o.rt === 2 ? pc(ok + fx * 0.5, mx) : pc(ok, mx); if ((so.first == null || so.first === pc(ok0, mx0)) && pc(ok, mx) !== so.first) { o.f0 = so.f0 ?? so.first ?? pc(ok0, mx0); o.first = pc(ok, mx); }
+  const same = (a, b) => JSON.stringify(a || {}) === JSON.stringify(b || {}); return same(r, r0) && same(f, so.f) && same(tk, tk0) && o.rt === so.rt ? null : o; }
+async function mhMark(si, q, a, g) { /* g 1 정답 · 0 오답 · 같은 것을 다시 누르면 취소 */
+  if (!isTeacher || kws.mkB) return null; kws.mkB = true; for (let i = 0; i < 40 && kws.gBusy; i++) await new Promise(z => setTimeout(z, 150)); const hold = !kws.gBusy; if (hold) kws.gBusy = true;
+  try { const S2 = kws.mh?.[si - 1], all = await backend.kwsGet(mhSid(si), ''), h = mhHash(a), k = String(q.n); if (!S2 || !all || !h) { toast('⚠️ 불러오지 못했어요. 인터넷을 확인해요', 'warn'); return null; }
+    const T = mhTm(all), off = T[k]?.[h] === g; T[k] = { ...(T[k] || {}) }; if (off) { delete T[k][h]; if (!Object.keys(T[k]).length) delete T[k]; } else T[k][h] = g;
+    const js = JSON.stringify(T); if (js.length > 7900) { toast('⚠️ 이 학습지에 직접 채점한 답이 너무 많아요', 'warn'); return null; } const tm = { u: backend.uid, d: js, at: backend.now() }; if (!(await backend.kwsSet(mhSid(si), 'tm', tm))?.ok) { toast('⚠️ 저장하지 못했어요', 'warn'); return null; } all.tm = tm;
+    let n = 0, wait = 0, bad = 0; for (const [no, v] of Object.entries(all)) { if (!/^[0-9]{1,2}$/.test(no) || !v) continue; const d = mhParse(v), x = all['s' + no], so = mhScore(x); if (!so) { if (d.done && mhHash(d.a[k]) === h) wait++; continue; } const o = mhTmApply(S2, so, d, T); if (!o) continue; const j2 = JSON.stringify(o); if (j2.length > 7990) { bad++; continue; }
+      const nx = { u: backend.uid, d: j2, at: x.at || 0 }; /* at 은 그대로 → 다시 낸 답을 기다리는 채점이 건너뛰지 않아요 */ if ((await backend.kwsSet(mhSid(si), 's' + no, nx))?.ok) { all['s' + no] = nx; n++; } else bad++; }
+    playSfx('pick'); toast(bad ? `⚠️ ${bad}명은 점수를 고치지 못했어요. 다시 눌러 봐요` : `${off ? '↩️ 채점을 취소했어요' : g ? '✅ 정답으로 했어요' : '❌ 오답으로 했어요'}${n ? ` · ${n}명 점수 바뀜` : wait ? ' · 🤖 자동 채점이 끝나면 점수에 들어가요' : ''}`, bad ? 'warn' : 'success'); return all; }
+  finally { if (hold) kws.gBusy = false; kws.mkB = false; } }
+function mhMarkBtns(si, q, a, T, done) { /* ✅ ❌ 단추 두 개 */ const w = el2('span', ''), m = T[String(q.n)]?.[mhHash(a)]; w.style.cssText = 'display:inline-flex;gap:4px;flex:none';
+  for (const [g, t, bg] of [[1, '✅ 정답', '#BDEBB4'], [0, '❌ 오답', '#FFC9C2']]) { const b = el2('button', 'btn', t), on = m === g; b.style.cssText = `font-size:14px;padding:6px 10px;min-height:38px;box-shadow:none;border:2px solid ${on ? '#3B2F2A' : '#D8D2C6'};background:${on ? bg : '#fff'}`; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? '다시 누르면 취소해요' : '같은 답을 쓴 친구도 함께 채점돼요'; b.onclick = async () => { if (kws.mkB) return; w.style.opacity = 0.4; const all = await mhMark(si, q, a, g); w.style.opacity = 1; if (all) done(all); }; w.append(b); } return w; }
 async function mhGradeTick() { // 🧑‍🏫 선생님 기기만
   if (!isTeacher || !joined || !mhAns() || kws.gBusy) return; const t = performance.now(); if (t - (kws.gT || 0) < 12000) return; kws.gT = t; kws.gBusy = true;
   try { const [M, top] = await Promise.all([mhLoad(), mhCfg()]); if (!M) return; const AN = mhAns();
-    for (let i = 1; i <= Math.min(top, M.length); i++) { if (!AN[String(i)]) continue; const all = await backend.kwsGet(mhSid(i), ''); if (!all) continue;
+    for (let i = 1; i <= Math.min(top, M.length); i++) { if (!AN[String(i)]) continue; const all = await backend.kwsGet(mhSid(i), ''); if (!all) continue; const T = mhTm(all);
       for (const [k, v] of Object.entries(all)) { if (!/^[0-9]{1,2}$/.test(k) || !v) continue; const d = mhParse(v); if (!d.done) continue; const s = all['s' + k]; let so = null; try { so = JSON.parse(s?.d || 'null'); } catch (e) { }
         if (s && (s.at || 0) >= (v.at || 0)) continue; /* 채점 뒤 안 바뀌었거나, ↩️ 다시 풀기 뒤 아직 다시 안 냈어요 */
         const g = mhGradeSheet(M[i - 1], AN[String(i)], d), X = mhAnsX()?.[String(i)] || {}, qOf = (qk) => M[i - 1].b.find(([t, q]) => t === 'Q' && String(q.n) === String(qk))?.[1] || {}; let out;
-        if (so && so.rt === 1 && !so.redo) { /* 🔁 1108z53 두 번째 채점: 처음 틀린 문제만 다시 봐요 · 고쳐서 맞히면 반 점수 · 해설과 정답을 보내요 */
+        if (so && so.rt === 2 && !so.redo) out = so; /* 🧑‍🏫 1108z118 끝난 채점은 처음부터 다시 하지 않아요 */
+        else if (so && so.rt === 1 && !so.redo) { /* 🔁 1108z53 두 번째 채점: 처음 틀린 문제만 다시 봐요 · 고쳐서 맞히면 반 점수 · 해설과 정답을 보내요 */
           if (!d.rt) continue; const r0 = so.r0 || so.r || {}, f = {}, x = {}; let ok1 = 0, fx = 0, mx = 0;
           for (const [qk, v0] of Object.entries(r0)) { mx++; if (v0) { ok1++; continue; } if (g.r[qk]) { f[qk] = 1; fx++; } x[qk] = [String(X[qk]?.[2] || '').slice(0, 220), mhAnsShow(qOf(qk), AN[String(i)][qk]).slice(0, 120)]; }
-          out = { sc: mx ? Math.round((ok1 + fx * 0.5) / mx * 100) : 0, ok: ok1, mx, r: r0, r0, f, fx, x, h: so.h || {}, first: so.first ?? so.sc, rt: 2 }; }
+          out = { sc: mx ? Math.round((ok1 + fx * 0.5) / mx * 100) : 0, ok: ok1, mx, r: r0, r0, f, fx, x, h: so.h || {}, first: so.first ?? so.sc, rt: 2, ...(so.ah ? { ah: so.ah } : {}), ...(so.tk ? { tk: so.tk } : {}), ...(so.f0 != null ? { f0: so.f0 } : {}) }; }
         else { const h = {}, XP = mhAnsXP()?.[String(i)] || {}; for (const [qk, v0] of Object.entries(g.r)) if (!v0) { const wp = mhWrongParts(qOf(qk), d.a[qk], AN[String(i)][qk]), pp = XP[qk] && wp.length ? wp.map(j => XP[qk][j]).filter(Boolean) : []; /* 🎯 1108z55 틀린 칸의 힌트 · 근거만 */
             h[qk] = pp.length ? [pp.map(p => p[0]).join(' · ').slice(0, 260), pp.map(p => p[1]).filter(Boolean).join('|').slice(0, 480), wp, 1] : [String(X[qk]?.[0] || '글을 처음부터 천천히 다시 읽어 봐요').slice(0, 120), String(X[qk]?.[1] || '').slice(0, 160), wp]; }
-          out = { ...g, r0: g.r, first: so?.first ?? g.sc, ...(Object.keys(h).length ? { rt: 1, h } : { rt: 2, x: {}, f: {}, fx: 0 }) }; } /* 💡 첫 채점: 틀린 문제마다 힌트(근거 문단 · 문장)만 보내요 */
+          const ah = {}; for (const qk of Object.keys(h)) { const z = mhHash(d.a[qk]); if (z) ah[qk] = z; } out = { ...g, r0: g.r, ah, first: so?.first ?? g.sc, ...(Object.keys(h).length ? { rt: 1, h } : { rt: 2, x: {}, f: {}, fx: 0 }) }; } /* 💡 첫 채점: 틀린 문제마다 힌트(근거 문단 · 문장)만 보내요 */
+        out = mhTmApply(M[i - 1], out, d, T) || out; /* 🧑‍🏫 1108z118 선생님이 이미 채점한 답 */
         await backend.kwsSet(mhSid(i), 's' + k, { u: backend.uid, d: JSON.stringify(out).slice(0, 7990), at: backend.now() }); } } }
   finally { kws.gBusy = false; } }
 function mhAnsShow(q, v) { if (v == null) return '—'; if (typeof v === 'object' && !Array.isArray(v) && 'm' in v) return `${v.m}${v.kw ? '' : ' (선생님 확인)'}`;
@@ -37131,8 +37165,10 @@ function broomCount(i, sc) { /* 🧹 1108z78 마법 도서관: 70점 이상 받�
   if (bag.ssOwn?.broom) return; if (n >= BROOM_N) { (bag.ssOwn ||= {}).broom = 1; saveBag(); setTimeout(() => { playSfx('fanfare'); showBanner('🧹 마녀 빗자루를 받았어요!', `📚 마법 도서관 완주 (70점 이상 ${BROOM_N}장)! 🚲 탈것 가게에서 타요 · 하늘을 날아요`, 6000); }, 4500); }
   else setTimeout(() => toast(`🧹 마법 도서관 ${n}/${BROOM_N} · ${i}회 ${best}점 · ${BROOM_N - n}장 더 70점을 넘으면 마녀 빗자루!`, 'success'), 4300); }
 const mhScore = (x) => { try { const o = JSON.parse(x?.d || 'null'); return o && typeof o.sc === 'number' ? o : null; } catch (e) { return null; } };
-function mhReward(i, x) { const sc = mhScore(x); if (!sc || isTeacher) return; broomCount(i, sc); bag.mhRw ||= {}; if (bag.mhRw[i]) return; bag.mhRw[i] = 1; const base = sc.first ?? sc.sc, n = Math.max(5, Math.round(base / 2)); addStat('read', n); earnMat('문해력 학습지 풀기'); /* 🛠️ 1108z7 */ if (base >= 80) ssnStar(1); /* ❄️ 1106z 80점 넘으면 ⭐ 하나 더 */ saveBag(); updateHUD(null); playSfx('fanfare'); showBanner(`💯 ${i}회 문해력 ${base}점!`, `📚 국어력 +${n}${base >= 80 && ssnNow() && !ssnNow().finale ? ' · ⭐ 시즌 별 +1' : ''}`, 4000); }
-async function mhView(si, no, v, sc) { await mhLoad(); if (!kws.mh) return; kws.vsc = sc || null; closeModals(); const el = kwsEl(); el.classList.remove('hidden'); kws.on = true; kws.ro = true; kws.no = no; kws.si = si; kws.pg = 0; kws.d = mhParse(v); kwsHead(''); if (!no) kws.el.querySelector('#kwsHead b').textContent = `📖 ${si}회 ${kws.mh[si - 1].t} (빈 학습지)`; kwsRender(); }
+function mhReward(i, x) { const sc = mhScore(x); if (!sc || isTeacher) return; broomCount(i, sc); bag.mhRw ||= {}; const half = (z) => Math.max(5, Math.round(z / 2)), up = sc.f0 != null && sc.first > sc.f0 ? half(sc.first) - half(sc.f0) : 0;
+  if (bag.mhRw[i]) { const add = up - (bag.mhRs?.[i] | 0); if (add > 0) { (bag.mhRs ||= {})[i] = up; if (sc.f0 < 80 && sc.first >= 80 && !bag.mhR8?.[i]) { (bag.mhR8 ||= {})[i] = 1; ssnStar(1); } addStat('read', add); saveBag(); updateHUD(null); playSfx('fanfare'); toast(`🧑‍🏫 선생님이 ${i}회 답을 정답으로 해 주셨어요! ${sc.first}점 · 📚 국어력 +${add}`, 'success'); } return; } /* 1108z118 */
+  bag.mhRw[i] = 1; if (up) (bag.mhRs ||= {})[i] = up; if ((sc.first ?? sc.sc) >= 80) (bag.mhR8 ||= {})[i] = 1; const base = sc.first ?? sc.sc, n = Math.max(5, Math.round(base / 2)); addStat('read', n); earnMat('문해력 학습지 풀기'); /* 🛠️ 1108z7 */ if (base >= 80) ssnStar(1); /* ❄️ 1106z 80점 넘으면 ⭐ 하나 더 */ saveBag(); updateHUD(null); playSfx('fanfare'); showBanner(`💯 ${i}회 문해력 ${base}점!`, `📚 국어력 +${n}${base >= 80 && ssnNow() && !ssnNow().finale ? ' · ⭐ 시즌 별 +1' : ''}`, 4000); }
+async function mhView(si, no, v, sc) { await mhLoad(); if (!kws.mh) return; kws.vsc = sc || null; kws.vT = mhTm(kws.tsi === si ? kws.all : null); closeModals(); const el = kwsEl(); el.classList.remove('hidden'); kws.on = true; kws.ro = true; kws.no = no; kws.si = si; kws.pg = 0; kws.d = mhParse(v); kwsHead(''); if (!no) kws.el.querySelector('#kwsHead b').textContent = `📖 ${si}회 ${kws.mh[si - 1].t} (빈 학습지)`; kwsRender(); }
 // ---------- ✍️ 시 게시판 (1101l 운을 띄운 N행시 · 투표 · 걸리면 보상) ----------
 // state/kpw 운(2~4글자, 선생님) · state/kpoem/{uid} {n, w 운, t, at, ok} · state/kpoemv/{uid} 투표한 시의 기기
 const KV_RHYMES = ['한글날', '가을빛', '도서관', '우리반', '친구야', '단풍잎', '꿈나무', '반월초'];
