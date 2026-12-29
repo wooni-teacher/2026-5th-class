@@ -3282,6 +3282,31 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
   let botQ = Promise.resolve();
   const api = {
     mode: 'firebase', storageKind: 'firebase', uid, now, clockOk: () => clockOk,
+    skewer() {
+      const ref=(code,tail='')=>{if(!/^[1-9][0-9]{5}$/.test(code))throw Error('방 번호를 확인하세요.');return R('skewer/'+code+tail)};
+      const read=async c=>(await D.get(ref(c))).val();
+      return {uid,now,
+        async join(code,create){
+          if(create){
+            for(let i=0;i<6;i++){code=String(100000+Math.floor(Math.random()*900000));if(!(await read(code)))break;code=''}
+            if(!code)throw Error('새 방을 다시 만들어 주세요.');
+            await D.set(ref(code,'/host'),uid);
+          }
+          const d=await read(code);
+          if(!d?.host)throw Error('같은 학급의 방 번호를 확인해 주세요.');
+          if(!d.seat?.[uid]){
+            if(d.start)throw Error('이미 시작한 경기예요.');
+            if(Object.keys(d.seat||{}).length>=35)throw Error('정원이 찼어요.');
+            await D.set(ref(code,'/seat/'+uid),D.serverTimestamp());
+          }
+          return code
+        },
+        watch:(code,fn,fail)=>D.onValue(ref(code),s=>fn(s.val()),fail),
+        start:code=>D.set(ref(code,'/start'),D.serverTimestamp()),
+        move:(code,n,c)=>D.set(ref(code,'/move/'+uid),{n,c}),
+        finish:(code,n,answer,retry)=>{if(!Number.isInteger(n)||n<1||n>6)throw Error('판 번호 오류');return D.set(ref(code,'/finish/'+uid+'/r'+n),{answer,retry,at:D.serverTimestamp()})}
+      }
+    },
     onConnection(fn) { D.onValue(D.ref(db, '.info/connected'), s => fn(s.val() === true)); },
     subscribe(onState, onPlayers, onError) {
       // 친구들이 한꺼번에 바꿔도 짧은 순간(0.08초)의 변화는 모아서 한 번만 화면에 반영해요 (잔렉 줄이기)
@@ -38913,6 +38938,23 @@ function rkRender(c, M, B) {
   if (bxSeat(c) < 0 || c.st !== 'play') B.append(el2('p', 'hint', RK_HOW));
 }
 
+const BW_SKEWER={icon:'🍡',n:'꼬치의 달인',d:'원탁 대전 · 2~35명',url:'./skewer/index.html?v=1'};
+window.bwSkewerConnect=function(w){
+ if(!joined||bgw.game!==BW_SKEWER||bgw.frame?.contentWindow!==w||w.location.origin!==location.origin)return null;
+ const link=backend.mode==='firebase'?backend.skewer():null;
+ return {T:THREE,link,me:backend.uid,
+ name:(u,i)=>String(u===backend.uid?myNick:nickOf(u,remotes.get(u)?.target)||'').slice(0,12)||('친구'+(i+1)),
+ character(u,previous){
+ const src=awAvatarOf(u);if(!src)return null;
+ const key=u+'|'+jwSig(src);if(previous===key)return null;
+ const own=new Map(),a=jwCopy(src,own);
+ a.g.rotation.y=Math.PI;a.g.position.y=-1.04;a.g.scale.setScalar(1.14);a.head.rotation.x=-.32;a.head.position.set(0,1.7*(1-Math.cos(.32)),1.7*Math.sin(.32));
+ a.armL.rotation.x=a.armR.rotation.x=-1.15;
+ a.legL.rotation.x=a.legR.rotation.x=-1.43;
+ a.g.traverse(o=>{o.frustumCulled=false});
+ return {group:a.g,key,free(){a.g.removeFromParent();a.g.traverse(o=>{if(o.isInstancedMesh)o.dispose()});for(const obj of own.values())obj.dispose?.();own.clear()}}
+ }};
+};
 function openBoardCafe() { // 🔐 1101c 반월쉼터 = 방탈출 카페 (보드게임 방도 그대로)
   openLife('🔐 반월 방탈출 카페', (box) => {
     box.textContent = '';
@@ -38921,6 +38963,7 @@ function openBoardCafe() { // 🔐 1101c 반월쉼터 = 방탈출 카페 (보드
       const b = el2('button', 'btn lp-btn', '들어가기 🚪'); b.onclick = () => { closeLife(); enterRoom(rk); }; card.append(b); g2.append(card); } box.append(g2);
     box.append(el2('h3', 'lp-sec', '🎲 보드게임 방')); box.append(el2('p', 'hint', '친구들과 함께 앉아서 보드게임을 해요. 방에 들어가 탁자 앞에서 E를 누르면 게임이 열려요.'));
     const grid = el2('div', 'lp-grid'), rooms = [...new Set(BOARD_GAMES.map(G => G.room))];
+    {const c=el2('div','lp-card'),b=el2('button','btn lp-btn','원탁에 앉기 🍡');c.append(el2('div','lp-icon','🍡'),el2('div','lp-name','꼬치의 달인'),el2('div','lp-sub','학급 캐릭터 · 실시간 대전 · 2~35명'),b);b.onclick=()=>{closeLife();bgOpenUrl(BW_SKEWER)};grid.append(c)}
     for (const rk of rooms) { const R = ROOMS[rk], gs = BOARD_GAMES.filter(G => G.room === rk), card = el2('div', 'lp-card');
       card.append(el2('div', 'lp-icon', R.icon), el2('div', 'lp-name', R.name), el2('div', 'lp-sub', gs.map(G => `${G.icon} ${G.n} · ${G.d}`).join(' / ')));
       const b = el2('button', 'btn lp-btn', '들어가기 🚪'); b.onclick = () => { closeLife(); enterRoom(rk); }; card.append(b); grid.append(card); }
@@ -38980,6 +39023,7 @@ function buildBoardRooms(gAll) {
 const DEVILS_PLAN = { icon: '😈', n: '데블스플랜 방', d: '두뇌 게임', url: 'https://devils-plan-3.web.app/' };
 function bgOpenUrl(G) { // 😈 1108g 자리 없이 게임 화면만 열어요 (안 보이면 ↗ 새 탭에서 열기)
   if (bgOpen() || isFrozen()) return; closeModals();
+  if ($('bgNew')) $('bgNew').style.display=G===BW_SKEWER?'none':'';
   if (!bgw.el) { window.open(G.url, '_blank', 'noopener'); return; }
   bgw.game = G; $('bgTitle').textContent = `${G.icon} ${G.n} — ${G.d}`; $('bgNew').href = G.url; bgw.frame.src = G.url; bgw.el.classList.remove('hidden'); document.body.classList.add('bg-open'); playSfx('pick');
 }
@@ -38989,7 +39033,7 @@ function bgSitPlay(G, seat, c) {
   bgw.game = G; $('bgTitle').textContent = `${G.icon} ${G.n} — ${G.d}`; $('bgNew').href = G.url; bgw.frame.src = G.url; bgw.el.classList.remove('hidden'); document.body.classList.add('bg-open'); playSfx('pick');
 }
 function bgClose() {
-  if (!bgOpen()) return; bgw.game = null; bgw.el.classList.add('hidden'); bgw.frame.src = 'about:blank'; document.body.classList.remove('bg-open');
+  if (!bgOpen()) return; if ($('bgNew')) $('bgNew').style.display=''; bgw.game = null; bgw.el.classList.add('hidden'); bgw.frame.src = 'about:blank'; document.body.classList.remove('bg-open');
   if (isSeated(player.avatar)) playAct(player.avatar, null); toast('🎲 재미있었나요? 다른 탁자에서 또 해 봐요', 'info');
 }
 /* ---------- 🪑 1108z41 앉기 · 만지기: 벤치 · 통나무 의자 · 평상 · 소파 · 책상 의자 등에 가까이 가서 E → 앉아요 (움직이면 일어나요)
