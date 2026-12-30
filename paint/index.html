@@ -44,7 +44,7 @@ dialog p{font-size:14px;margin:8px 0;color:#c2d1ea}dialog input{width:min(100%,4
 <canvas id="view"></canvas><div id="hud"><section id="score"><div><b id="blue" style="color:#55cdff"></b><span id="time"></span><b id="pink" style="color:#ff7693"></b></div><i id="bar"></i></section><canvas id="map" width=160 height=160></canvas><div id="status"></div><div id="pulse6" hidden></div><div id="leap6">점프</div><div id="task7" hidden></div><div id="notice"></div><div id="hint">WASD 이동　← → 조준　스페이스 연사　E 점프 · Shift 기술 · Q 필살기</div><button id="pause">Ⅱ</button><button id="leave">나가기</button><div id="pad">이동</div><div id="fire">발사</div><button id="burst">Q</button><button id="go" hidden>경기 시작</button><div id="rush">돌진</div></div>
 <div id="cover"><article><small>BANWOL　/　클래스 리그　/　시즌 07</small><h1 id="title">페인트 <em>서바이벌</em></h1><p id="desc">90초 대전 · 경기 방식을 골라 보세요!</p><div id="modes7"><label for="rule7">경기 방식</label><select id="rule7"><option value="0">영역전</option><option value="1" selected>깃발 탈환전</option><option value="2">왕을 지켜라</option><option value="3">감염전</option><option value="4">거점 점령전</option></select></div><p id="ruleText7" aria-live="polite"></p><div id="format"><label for="size">팀 규모</label> <select id="size"><option value="1" >1 : 1</option><option value="2" >2 : 2</option><option value="3" >3 : 3</option><option value="4" >4 : 4</option><option value="5" >5 : 5</option><option value="6" >6 : 6</option><option value="7" >7 : 7</option><option value="8" selected>8 : 8</option><option value="9" >9 : 9</option><option value="10" >10 : 10</option></select><span id="scale"></span></div><section id="kit"></section><div id="roles" role="group" aria-label="직업 선택"></div><section id="info" aria-live="polite"></section><button id="start">▶　혼자 연습</button><button hidden id="lan">빠른 매칭 3:3</button><button hidden id="mine">🏠 친구 방</button><button id="cupBtn">🏆 학급 경기</button><p id="help4">혼자 연습과 학급 경기에 선택한 규모를 적용해요.</p><p id="rules3">100%에서 Q 필살기　·　영역을 넓히면 무기 자동 강화<br>중앙 호버보드 12초　·　지나간 길에 우리 색이 남아요</p><p id="tips">E 점프 · 연두색 점프대와 하늘색 이동 발판을 이용해 보세요</p></article></div><dialog id="rooms"><button id="xRooms">닫기 ✕</button><h2>🏠 친구 방</h2><p>선생님이 없어도 우리끼리 방을 열 수 있어요. 방을 연 친구가 ⭐ 방장이고, 방장이 나가면 남은 친구가 이어받아요.</p><p>내가 열 방의 규모 <span id="roomSize"></span></p><div id="roomList"></div></dialog><dialog id="cup"><button id="xCup">닫기 ✕</button><h2>🏆 반월 페인트 컵</h2>
 <p id="venue"></p><div id="teams"><button id="host4" hidden>선생님이 선수로 방 열기</button><button id="join4">자동 팀 배정</button><br><button id="team0">블루팀 입장</button><button id="team1">코랄팀 입장</button></div>
-<p>학급 경기는 경기장마다 한 방이에요. 선생님 또는 블루팀 주장이 먼저 방을 열어요. 친구들은 같은 경기장에서 자동 팀 배정 또는 팀을 선택하세요. 시작하면 빈자리는 봇이 맡아요.</p>
+<p>C 부스에 함께 앉은 친구끼리 자동으로 팀을 나눠요. 먼저 매칭한 사람이 시작을 누르면 빈자리는 봇이 맡아요.</p>
 <hr><h3>진행용 대진표</h3><p>2~12팀 이름을 쉼표로 나눠 적으세요. 대진표는 이 기기에만 저장돼요.</p>
 <input id="names" aria-label="참가 팀 이름" maxlength="180" value="1모둠, 2모둠, 3모둠, 4모둠"><button id="generate">무작위 대진 만들기</button><button id="undo">한 경기 취소</button>
 <p id="champ"></p><p id="watch"></p><button id="confirmScore" hidden>결과 반영</button>
@@ -701,7 +701,7 @@ function slot(id,i){return [id.slice(0,-1)+(Number(id.at(-1))-Math.floor(i/6)),i
 const fields='x z a hp cd inv walk dead tags boost dash energy xp wave ride rx rz skin gun skill power tx tz tick saves y vy held hop spring team'.split(' ');
 function encode(s,users,events,grid){
  const num=x=>Math.round(x*1000)/1000;
- const f={v:7,obj:s.obj,deck:s.deck,cup:s.cup,waiting:s.waiting,t:num(s.t),users,human:s.human,score:s.score,pick:s.pick.map(num),
+ const f={v:8,obj:s.obj,deck:s.deck,cup:s.cup,waiting:s.waiting,t:num(s.t),users,human:s.human,score:s.score,pick:s.pick.map(num),
  p:s.p.map(p=>fields.map(k=>num(p[k]))),b:s.b.map(b=>[num(b.x),num(b.z),num(b.d),b.i,b.g,num(b.h),Math.round(100*Math.atan2(b.u,-b.v))/100]),
  evt:events.map(e=>e.map(num)),grid};
  if(f.b.length>150)f.b=f.b.slice(-150);let msg=JSON.stringify(f);
@@ -710,7 +710,7 @@ function encode(s,users,events,grid){
  return msg
 }
 function decode(a){
- if(a.v!==7||!validObj7(a.obj,count)||!Array.isArray(a.deck)||a.deck.length!==3||!a.deck.every(id=>Number.isInteger(id)&&id>=0&&id<specials.length)||!Array.isArray(a.p)||a.p.length!==count||!Array.isArray(a.b)||a.b.length>160)throw Error();
+ if(a.v!==8||!validObj7(a.obj,count)||!Array.isArray(a.deck)||a.deck.length!==3||!a.deck.every(id=>Number.isInteger(id)&&id>=0&&id<specials.length)||!Array.isArray(a.p)||a.p.length!==count||!Array.isArray(a.b)||a.b.length>160)throw Error();
  a.p=a.p.map((row,i)=>{
  if(!Array.isArray(row)||row.length!==fields.length||!row.every(Number.isFinite))throw Error();
  return Object.assign({i,team:i%2},Object.fromEntries(fields.map((k,j)=>[k,row[j]])))
@@ -726,8 +726,8 @@ const cap=()=>!!room?.cap,fresh=v=>!!v&&v.t>=link.now()-8000;
 let pick=null,flash=null,retry=null,tries=0;
 function say(text,ms=3500){flash={text,until:performance.now()+ms}}
 function seatText(r,inp,lead){
- let o={x:+inp.x.toFixed(2),y:+inp.y.toFixed(2),a:+(inp.a%6.283185307).toFixed(3),fire:+!!inp.fire,dash:+!!inp.dash,q:+!!inp.q,l:+!!inp.leap,gun,skin,v:7,n:count/2,c:+(cupSide>=0),sid:r.sid,e:r.e};
- if(lead){o.m=s.obj.m;o.w=+!!s.waiting;let named=JSON.stringify({...o,h:String(link.nick||'').slice(0,8)});if(named.length<=178)return named}
+ let o={x:+inp.x.toFixed(2),y:+inp.y.toFixed(2),a:+(inp.a%6.283185307).toFixed(3),fire:+!!inp.fire,dash:+!!inp.dash,q:+!!inp.q,l:+!!inp.leap,gun,skin,v:8,n:count/2,c:+(cupSide>=0),sid:r.sid,e:r.e};
+ if(lead){o.f=arena;o.m=s.obj.m;o.w=+!!s.waiting;let named=JSON.stringify({...o,h:String(link.nick||'').slice(0,8)});if(named.length<=178)return named}
  return JSON.stringify(o)
 }
 function lost(reason){ /* 연결이 끊겼을 때: 끝내지 않고 몇 번 다시 들어가 봐요 */
@@ -752,7 +752,7 @@ function lead(r,old){ /* 방장이 돼요 */
  if(room!==r)return;
  for(let k=Math.max(base,1);k<Math.min(count,base+6);k++){
  if(k===r.i)continue;
- let v=seats?.[k%6],a=v&&inputData(v);if(a&&info(v).v===7)r.inputs[k]={...a,t:v.t};else delete r.inputs[k]}
+ let v=seats?.[k%6],a=v&&inputData(v);if(a&&info(v).v===8)r.inputs[k]={...a,t:v.t};else delete r.inputs[k]}
  },()=>{if(room===r)lost()}))
 }
 function watch(r,cup){ /* 방장이 보내는 상태 받기 */
@@ -788,20 +788,25 @@ async function connect(old=null){
  try{
  const cup=cupSide>=0,where=old?[Number(old.id.at(-1))]:cup?[5]:pick?[pick.n]:[0,1];
  for(let n of where){
- let id=old?old.id:'m'+arena+'r'+n,slots=await link.seats(id);if(r!==room)return;
+ let id=old?old.id:link.booth?.id||'m'+arena+'r'+n,slots=await link.seats(id);if(r!==room)return;
  if(old&&Object.values(slots).some(v=>fresh(v)&&elsewhere(v,r)))return finish('다른 화면에서 들어왔어요');
  if(fresh(slots[0])&&slots[0].u===link.uid){ /* 새로고침 등으로 내가 두고 온 방장 자리 → 비워서 친구가 잇게 해요 */
  await link.leave(id,0);delete slots[0]}
  for(let k=0;k<16&&!fresh(slots[0])&&Object.entries(slots).some(([i,v])=>i>0&&fresh(v)&&v.u!==link.uid);k++){ /* 방장이 바뀌는 중 → 잠깐 기다려요 */
  say('방장을 바꾸는 중이에요…',1200);r.last=performance.now();await new Promise(f=>setTimeout(f,700));if(r!==room)return;slots=await link.seats(id);if(r!==room)return}
  let active=fresh(slots[0]);
- if(active&&info(slots[0]).v!==7){if(cup||pick)return finish('버전이 달라요 · 모두 새로고침하세요');continue}
+ if(active&&info(slots[0]).v!==8){if(cup||pick)return finish('버전이 달라요 · 모두 새로고침하세요');continue}
  if(active&&(creating||pick?.make)&&!old)return finish(cup?'이미 대회 진행 중':'방금 다른 친구가 이 방을 열었어요');
- if(!active&&!old&&(cup?cupSide!==0:pick&&!pick.make))return finish(cup?'먼저 방을 열어 주세요':'방이 닫혔어요');
+ if(!link.booth&&!active&&!old&&(cup?cupSide!==0:pick&&!pick.make))return finish(cup?'먼저 방을 열어 주세요':'방이 닫혔어요');
  if(active){
  let size=info(slots[0]).n,selected=info(slots[0]).m;
  if(!valid7(selected)||(!pick&&!cup&&!old&&s.obj.m!==selected))continue;
  if(!Number.isInteger(size)||size<1||size>10||(!cup&&size>3))continue;
+ if(link.booth){
+ const f=info(slots[0]).f;
+ if(![0,1].includes(f)||size>link.booth.n)return finish('부스 설정을 확인하세요');
+ if(arena!==f){arena=f;choose()}
+ }
  if(old)old.ready=false;setSize(size);match=round(selected);s=match.s;s.cup=cup;s.waiting=cup||!!info(slots[0]).w;floor(match.grid);
  let extra=await Promise.all(Array.from({length:Math.ceil(count/6)-1},(_,k)=>link.seats(slot(id,(k+1)*6)[0])));
  if(r!==room)return;
@@ -819,7 +824,7 @@ async function connect(old=null){
  if(cup&&active&&!old&&cupSide!==2&&i%2!==cupSide||taken(i)||active&&i===0)continue;
  let j=seatText(r,{x:0,y:0,a:i%2?3.142:0},i===0),at=slot(id,i);
  if(fresh(slots[i])&&mine(i))await link.move(...at,j);
- else if(!await link.claim(...at,j)){if(room!==r)return;if(i===0&&(cup||pick)&&!old)return finish(cup?'이미 대회 진행 중':'방금 다른 친구가 이 방을 열었어요');continue}
+ else if(!await link.claim(...at,j)){if(room!==r)return;if(i===0&&link.booth&&!old&&tries++<4)return connect();if(i===0&&(cup||pick)&&!old)return finish(cup?'이미 대회 진행 중':'방금 다른 친구가 이 방을 열었어요');continue}
  if(room!==r){link.leave(...at);return}
  r.id=id;r.i=i;r.last=performance.now();link.hold?.(...at);
  if(me!==i||!old)angle=i%2?Math.PI:0;
@@ -920,7 +925,7 @@ function combine(g){
 }
 combine(inside);bake(inside);sets.forEach(v=>{let on=v.visible;v.visible=true;bake(v);v.visible=on});
 function setSize(n){
- count=2*n;ratio=n<=3?1:n<=5?1.2:1.5;D=20*ratio;unit=N/(2*D);
+ count=2*n;ratio=n<=3?1.25:n<=5?1.55:2;D=20*ratio;unit=N/(2*D);
  layout(arena);
  sets.forEach(g=>g.scale.set(ratio,1,ratio));
  pitch.scale.set(ratio,ratio,1);inside.scale.set(ratio,1,ratio);world.fog.far=93*ratio;
@@ -987,11 +992,11 @@ $('undo').onclick=()=>{bracket.wins.pop();saveCup()};
 $('confirmScore').onclick=()=>advance(ready);
 $('cupBtn').onclick=()=>{
  $('cup').showModal();$('teams').hidden=!link;ready=null;watchID='';renderCup();
- $('venue').textContent=link?games7[+$('rule7').value][0]+' · '+(arena?'네온 시티':'옥상 운동장')+' · '+$('size').value+' 대 '+$('size').value+' · 방장이 정한 모드와 인원으로 입장해요.':'친구와 대전하려면 학급 마을에 로그인하고 반월 돔이나 방탈출 카페에서 열어 주세요.';
+ $('venue').textContent=link?games7[+$('rule7').value][0]+' · '+(arena?'네온 시티':'옥상 운동장')+' · '+$('size').value+' 대 '+$('size').value+' · 방장이 정한 모드와 인원으로 입장해요.':'친구와 대전하려면 학급 마을에 로그인하고 반월 돔 C 부스에 앉아 주세요.';
  if(!link)return;
  $('watch').textContent='이 창을 열어 두면 대회 점수를 실시간으로 확인할 수 있어요.';
- watchOff=link.listen('m'+arena+'r5','frame',raw=>{
- try{let a=JSON.parse(raw);if(!a?.cup||a.v!==7||!validObj7(a.obj,a.p.length)||!a.users?.[0]||!a.score.every(Number.isFinite)||!Number.isFinite(a.t))return;
+ watchOff=link.listen(link.booth?.id||'m'+arena+'r5','frame',raw=>{
+ try{let a=JSON.parse(raw);if(!a?.cup||a.v!==8||!validObj7(a.obj,a.p.length)||!a.users?.[0]||!a.score.every(Number.isFinite)||!Number.isFinite(a.t))return;
  if(a.t>0){watchID=a.users[0];ready=null;$('confirmScore').hidden=true}
  if(a.users[0]!==watchID)return;
  let [x,y]=points7(a),pc=n=>a.obj.m?n+units7[a.obj.m]:(n*100/match.total).toFixed(1)+'%';
@@ -1007,7 +1012,7 @@ const ROOMS4=[[1,0,'네온 시티 1'],[1,1,'네온 시티 2'],[0,0,'옥상 운�
 function drawRooms(){
  $('roomSize').replaceChildren(...[1,2,3].map(n=>{let b=document.createElement('button');b.textContent=n+' 대 '+n;b.setAttribute('aria-pressed',n===roomN);b.onclick=()=>{roomN=n;drawRooms()};return b}));
  $('roomList').replaceChildren(...ROOMS4.map(([m,n,name])=>{
- let v=roomSeats['m'+m+'r'+n]||{},host=v[0],o=fresh(host)?info(host):null,open=o?.v===7,size=open&&[1,2,3].includes(o.n)?o.n:3,people=Object.entries(v).filter(([i,x])=>i<size*2&&fresh(x)),in2=new Set(people.map(([,x])=>x.u)).size;
+ let v=roomSeats['m'+m+'r'+n]||{},host=v[0],o=fresh(host)?info(host):null,open=o?.v===8,size=open&&[1,2,3].includes(o.n)?o.n:3,people=Object.entries(v).filter(([i,x])=>i<size*2&&fresh(x)),in2=new Set(people.map(([,x])=>x.u)).size;
  let d=document.createElement('section'),b=document.createElement('b'),t=document.createElement('span'),k=document.createElement('button');
  b.textContent=(m?'🌃 ':'🏫 ')+name;t.textContent=open?(games7[o.m]?.[0]||'')+' · '+(o.h?o.h+'의 방 · ':'')+size+' 대 '+size+' · '+in2+'/'+size*2+'명 · '+(o.w?'기다리는 중':'경기 중'):games7[+$('rule7').value][0]+' · 비어 있어요';
  k.textContent=open?(in2>=size*2?'가득 찼어요':'들어가기'):'방 만들기';k.disabled=open&&in2>=size*2;
@@ -1044,8 +1049,8 @@ function finish(reason){cam.zoom=1;cam.updateProjectionMatrix();
  clearTimeout(retry);tries=0;flash=null;window.bwAway=null;stopRoom();conn?.close();conn=null;mode='';reset();$('cover').style.display='flex';$('hud').style.display='none';
  let result=points7(s),diff=result[me%2]-result[1-me%2];
  $('title').textContent=reason||(diff>0?'우리 팀 승리!':diff<0?'아쉽게 패배':'무승부');
- $('desc').textContent=reason?'같은 맵을 고르고 다시 매칭하세요. 방장이 나가도 남은 친구가 이어서 진행해요.':games7[s.obj.m][0]+(s.obj.m===3?' (시작 '+(me%2?'코랄':'블루')+'팀)':'')+' · 블루 '+pct(0)+'　vs　코랄 '+pct(1)+'　 ·　내 태그 '+s.p[me].tags+'회'+(gun===4?' · 아군 회복 '+s.p[me].saves+'칸':'');
- $('start').textContent='▶　다시 플레이'
+ $('desc').textContent=reason?'같은 부스에서 다시 매칭하세요. 방장이 나가도 남은 친구가 이어서 진행해요.':games7[s.obj.m][0]+(s.obj.m===3?' (시작 '+(me%2?'코랄':'블루')+'팀)':'')+' · 블루 '+pct(0)+'　vs　코랄 '+pct(1)+'　 ·　내 태그 '+s.p[me].tags+'회'+(gun===4?' · 아군 회복 '+s.p[me].saves+'칸':'');
+ $('start').textContent='▶　혼자 다시 연습'
 }
 function begin(net,side=-1,teacherStart=false,room2=null){creating=teacherStart;pick=room2;tries=0;flash=null;clearTimeout(retry);stopRoom();setSize(room2?room2.size:net&&side<0?3:Number($('size').value));
  $('cup').close();$('rooms').close();cupSide=side;launch=false;leapUntil=skillUntil=burstUntil=0;
@@ -1055,6 +1060,19 @@ function begin(net,side=-1,teacherStart=false,room2=null){creating=teacherStart;
 $('go').onclick=()=>launch=true;
 $('start').onclick=()=>begin(false);$('pause').onclick=toggle;$('leave').onclick=()=>finish('페인트 리그');
 if(link){$('help4').textContent=link.teacher?'학급 경기 → 선생님이 선수로 방 열기 · 블루팀 한 자리 포함':'같은 맵 선택 → 학급 경기 → 자동 팀 배정';$('lan').hidden=false;$('lan').onclick=()=>begin(true);$('mine').hidden=false}
+if(link?.booth){
+ const b=link.booth,cls=b.n===10;
+ $('mine').hidden=true;$('cupBtn').hidden=!cls;
+ for(const opt of $('size').options)opt.disabled=+opt.value>b.n;
+ $('size').value=String(cls?8:b.n);choose();
+ $('lan').textContent='🎮 '+b.label+' 매칭';
+ $('lan').onclick=()=>cls?begin(true,2):begin(true,-1,false,{n:+b.id.at(-1),size:+$('size').value,make:false});
+ $('help4').textContent='직업을 고르고 부스 매칭을 눌러요. 먼저 누른 친구가 맵·인원을 정하고 2명부터 시작해요.';
+ $('join4').onclick=$('lan').onclick;
+ $('team0').hidden=$('team1').hidden=true;
+ $('host4').onclick=$('lan').onclick;
+ $('host4').textContent='선생님도 선수로 참여';
+}
 if(matchMedia('(pointer:coarse)').matches)$('tips').textContent='가로 화면 · 점프 버튼으로 엄폐물 위에 올라가요';
 function pct(c){return s.obj.m?s.obj.pts[c]+units7[s.obj.m]:(100*s.score[c]/match.total).toFixed(1)+'%'}
 let leapUntil=0,skillUntil=0,lastHp=3,prevCD=0,burstUntil=0;
