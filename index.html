@@ -3294,7 +3294,8 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
         listen:(id,k,cb,fail)=>D.onValue(path(id,k),s=>cb(s.val()),fail),
         move:(id,i,j)=>D.set(path(id,'seat/'+i),entry(j)),
         send:(id,s)=>D.set(path(id,'frame'),s),
-        leave:(id,i)=>D.remove(path(id,'seat/'+i)).catch(()=>{})
+        hold:(id,i)=>D.onDisconnect(path(id,'seat/'+i)).remove().catch(()=>{}), /* 1108z120 인터넷이 끊기면 자리를 바로 비워요 (방장 이어받기가 빨라져요) */
+        leave:(id,i)=>{D.onDisconnect(path(id,'seat/'+i)).cancel().catch(()=>{});return D.remove(path(id,'seat/'+i)).catch(()=>{})}
       }
     },
     skewer() {
@@ -5554,7 +5555,7 @@ for (const ev of ['keydown', 'pointerdown', 'touchstart', 'wheel']) addEventList
 function sendPresence(time) {
   if (!joined || kicked || time - lastSentAt < (boardW.crew > 0 && (myRideV() === RIDE_SKY_V || myRideV() === 29) ? 0.2 : PRESENCE_INTERVAL)) return; // Firebase 사용량 줄이기: 최소 0.5초 간격 · 🐲 1107z 용 뒤에 친구가 타면 0.2초 (뒤 친구 화면이 끊기지 않게)
   const p = player.pos;
-  const d = { x: r2(p.x), y: r2(p.y), z: r2(p.z), r: r2(Math.atan2(Math.sin(player.heading), Math.cos(player.heading))), n: myNick, a: myAnimal, c: myShirt, h: myHair, k: myHairColor, b: Math.round(myBookUntil), m: myAct };
+  const d = { x: Math.max(-95, r2(p.x)), /* 규칙이 x -95 까지만 받아요 (반월 돔 뒤쪽) */ y: r2(p.y), z: r2(p.z), r: r2(Math.atan2(Math.sin(player.heading), Math.cos(player.heading))), n: myNick, a: myAnimal, c: myShirt, h: myHair, k: myHairColor, b: Math.round(myBookUntil), m: myAct };
   if (myWearCode()) d.w = myWearCode(); // 옷가게 꾸미기 (산 옷만)
   if (swimStMine()) d.ss = swimStMine(); // 🏊 1029b 고른 수영 동작
   if (myMot) d.mo = myMot; // 💃 1029e 사는 몸짓
@@ -21843,6 +21844,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z120', d: '12월 30일 (밤)', items: ['🏠 페인트 서바이벌에 「친구 방」이 생겼어요! 선생님이 없어도 우리끼리 1대1 · 2대2 · 3대3 방을 열 수 있어요 (한 번에 네 방까지)', '⭐ 방장이 나가도 경기가 끝나지 않아요. 남은 친구가 방장을 이어받아 점수와 시간 그대로 계속해요', '📶 인터넷이 잠깐 끊기면 저절로 다시 들어가요'] },
   { id: '1108z119', d: '12월 30일', items: ['🎨 서쪽에 반월 돔 경기장이 생겼어요! 큰 나무 평상 옆 길을 따라 울타리 틈으로 가면 정문이 나와요', '🚪 정문 앞에서 E(또는 톡)를 누르면 페인트 서바이벌이 열리고, 나오면 다시 정문 앞이에요 · 방탈출 카페에서도 그대로 들어갈 수 있어요', '🌃 처음 경기장이 네온 시티로 바뀌었어요 (옥상 운동장도 고를 수 있어요)'] },
   { id: '1108z118', d: '12월 30일', items: ['🧑‍🏫 문해력 학습지: 쓰는 문제의 답을 선생님이 직접 ✅ 정답으로 바꿔 줄 수 있어요. 점수와 📚 국어력도 같이 올라가요'] },
   { id: '1108z117', d: '12월 29일', items: ['✈️ 새 탈것 「전투기」! 쌍발 불꽃을 뿜으며 하늘을 날아요', '🚁 새 탈것 「헬리콥터」! 두두두두 큰 날개가 돌아요 (둘 다 🚲 탈것 가게에서 누구나 그냥 타요)'] },
@@ -39098,10 +39100,10 @@ function rkRender(c, M, B) {
   if (bxSeat(c) < 0 || c.st !== 'play') B.append(el2('p', 'hint', RK_HOW));
 }
 
-const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 4 · 반월 돔 · 학급 경기',url:'./paint/index.html?v=5'};
+const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 4 · 반월 돔 · 학급 경기',url:'./paint/index.html?v=6'};
 window.bwPaintConnect=function(w){
  if(!joined||bgw.game!==BW_PAINT||bgw.frame?.contentWindow!==w||w.location.origin!==location.origin)return null;
- return backend.mode==='firebase'?Object.assign(backend.paintLeague(),{teacher:!!isTeacher}):null
+ return backend.mode==='firebase'?Object.assign(backend.paintLeague(),{teacher:!!isTeacher,nick:myNick||''}):null
 };
 const BW_SKEWER={icon:'🍡',n:'꼬치의 달인',d:'원탁 대전 · 2~35명',url:'./skewer/index.html?v=2'};
 window.bwSkewerConnect=function(w){
