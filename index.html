@@ -859,6 +859,7 @@
   @keyframes restBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
   @media (prefers-reduced-motion: reduce) { #restOv .rest-emo { animation: none; } }
   #freezeBar { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(40, 50, 80, .28); pointer-events: none; }
+  body.bg-open #freezeBar { z-index: 85; pointer-events: auto; background: rgba(20, 28, 60, .55); } /* 1108z127 경기 화면 위에도 */
   #freezeBar .sticker { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 34px; background: var(--sun); font-size: 22px; }
   #freezeBar b { font-size: 40px; }
   #teachBar { position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; padding: 8px; }
@@ -14395,7 +14396,7 @@ const restClassOn = () => { // 1023f: 새로고침하면 꺼졌던 쉬는 시간
   const left = r - ctlNow(); return left > 0 && left < REST_MAXMS;
 };
 const restAutoMin = () => +ctlSrc()?.ra || 0;
-const restBusy = () => ['in-siege', 'in-hide', 'in-ctf', 'in-play', 'in-pb'].some(c => document.body.classList.contains(c)); // 팀 놀이 중
+const restBusy = () => ['in-siege', 'in-hide', 'in-ctf', 'in-play', 'in-pb', 'bg-open'].some(c => document.body.classList.contains(c)); // 팀 놀이 중
 document.addEventListener('visibilitychange', () => { if (document.hidden) rw.hidAt = performance.now(); else if (rw.hidAt && performance.now() - rw.hidAt > 180000) rw.play = 0; });
 function updateRest(dt) {
   if (!joined || isTeacher) { if (rw.shown) { rw.shown = false; $('restOv').classList.add('hidden'); } return; }
@@ -21852,6 +21853,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z127', d: '12월 30일 (늦은 밤)', items: ['🏷️ 페인트 서바이벌에서 친구 닉네임이 머리 위에 보여요! 기다리는 화면에는 팀별 이름도 나와요', '📶 인터넷이 잠깐 끊겨도 경기에서 쫓겨나지 않아요. 자리도 저절로 다시 잡아요', '👑 선생님이 부스에 들어오면 선생님이 방장이 되고, 선생님이 고른 경기로 바뀌어요 · ✋ 잠깐 멈춤을 하면 경기 시계도 멈춰요. 모두 새로고침 후 입장하세요'] },
   {id:'1108z126',d:'12월 30일',items:['👑 우니쌤을 잡아라! 선생님이 반월 돔 빈 부스에서 먼저 경기 방식을 고르고 매칭해요. 학생은 같은 부스에 앉아 매칭하세요.','90초 안에 쌤의 체력 3칸을 세 번 깎으면 학생 팀 성공! 12초마다 미니맵에 왕관이 3초 동안 보여요. 전원 새로고침 후 입장하세요.']},
   {id:'1108z125',d:'12월 30일',items:['🎨 반월 돔 시즌 8 · 페인트 호송전! 같은 부스에 앉아 카트 주변의 원 안에 모여요.','우리 팀이 많으면 전진, 동수면 정지! 100% 도착 또는 90초 동안 더 멀리 민 팀이 이겨요. 모두 새로고침 후 입장하세요.']},
   {id:'1108z124',d:'12월 30일',items:['🎮 반월 돔 정문으로 들어가 같은 부스에 앉아 보세요. A 4명 · B 6명 · C 최대 20명!', '직업 선택 → 부스 매칭 → 2명부터 방장이 시작! 옥상 운동장과 네온 시티가 넓어졌어요. 모두 새로고침 후 입장하세요.']},
@@ -39129,7 +39131,7 @@ function domeWatch(){
     c.taken=!!v&&v.t>api.now()-8000;
     c.light.visible=!c.taken;
     c.on.visible=c.taken;
-    if(c===domeChair&&(!c.taken||v.u!==api.uid||v.j!==c.key))bgClose();
+    if(c===domeChair){if(c.taken&&v.u===api.uid&&v.j!==c.key)bgClose();else if(!c.taken||v.u!==api.uid)domeKeep()} /* 1108z127 인터넷이 잠깐 끊겨 좌석이 비어도 경기는 그대로 → 자리만 다시 잡아요 */
    }
   };
   const tick=setInterval(refresh,2000);
@@ -39142,6 +39144,23 @@ function domeStand(){
  if(c.api)c.api.leave(c.id,c.i);
  if(roomNow()==='dome')player.pos.set(c.x,.15,c.z+c.side*1.15);
 }
+async function domeKeep(){ /* 내 좌석 다시 잡기. 그 사이 친구가 앉았으면 같은 부스의 빈자리로 옮기고, 빈자리가 없어도 하던 경기는 이어요 */
+ const c=domeChair;if(!c?.api||c.wait)return;c.wait=true;
+ try{
+  if(await c.api.claim(c.id,c.i,c.key)){if(domeChair===c)c.api.hold(c.id,c.i);else c.api.leave(c.id,c.i);return}
+  const v=(await c.api.seats(c.id))[c.i];if(domeChair!==c)return;
+  if(v&&v.u===c.api.uid){if(v.j!==c.key)bgClose();return}
+  for(const d of domeSeats.filter(x=>x.booth===c.booth&&x!==c&&!x.taken)){
+   if(!await c.api.claim(d.id,d.i,c.key))continue;
+   if(domeChair!==c){c.api.leave(d.id,d.i);return}
+   Object.assign(d,{api:c.api,key:c.key,timer:c.timer,wait:false});c.timer=0;c.api.hold(d.id,d.i);domeChair=d;player.pos.set(d.x,.15,d.z);$('bgTitle').textContent='🎨 반월 돔 · '+d.booth.label+' · '+d.no+'번 자리';return
+  }
+ }catch(e){}finally{c.wait=false}
+}
+function bgFreezeSync(){ /* ✋ 1108z127 선생님의 잠깐 멈춤 · 쉬는 시간을 경기 화면에도 (1초에 5번) */
+ const on=!!joined&&(freezeOn()||restClassOn());try{bgw.frame.contentWindow.bwFreeze?.(on)}catch(e){}
+ const b=$('bgFreeze'),t=freezeOn()?'▶️ 다시 움직이기':'✋ 잠깐 멈춤';if(b&&b.textContent!==t)b.textContent=t;
+}
 async function domeSit(c){
  if(domeBusy||bgOpen()||hv.travel||isFrozen()||roomNow()!=='dome')return;
  if(c.taken)return toast('이미 친구가 앉았어요. 불이 켜진 빈자리를 찾아요','info');
@@ -39153,9 +39172,10 @@ async function domeSit(c){
   if(hv.travel||roomNow()!=='dome'||bgOpen()||isFrozen()||Math.hypot(player.pos.x-c.x,player.pos.z-c.z)>2.6){api?.leave(c.id,c.i);return}
   domeChair=c;c.api=api;c.key=key;
   if(api){
-   api.hold(c.id,c.i);
-   c.timer=setInterval(()=>{if(roomNow()!=='dome'||!bgOpen())return bgOpen()?bgClose():domeStand();
-    api.renew(c.id,c.i,key).then(ok=>{if(!ok&&domeChair===c&&c.key===key)bgClose()}).catch(()=>{if(domeChair===c)bgClose()})
+   api.hold(c.id,c.i);c.wait=false;
+   c.timer=setInterval(()=>{const d=domeChair;if(!d)return;if(roomNow()!=='dome'||!bgOpen())return bgOpen()?bgClose():domeStand();
+    if(d.wait)return;d.wait=true;
+    d.api.renew(d.id,d.i,d.key).then(ok=>{d.wait=false;if(!ok&&domeChair===d)domeKeep()},()=>{d.wait=false})
    },2500)
   }
   player.pos.set(c.x,.15,c.z);player.vy=0;player.heading=c.side>0?Math.PI:0;
@@ -39194,7 +39214,7 @@ function buildDomeBooths(g){
   }
  }
 }
-const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 8 · 우니쌤을 잡아라',url:'./paint/index.html?v=14'};
+const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 8 · 우니쌤을 잡아라',url:'./paint/index.html?v=15'};
 window.bwPaintConnect=function(w){
  if(!domeChair||roomNow()!=='dome'||!joined||bgw.game!==BW_PAINT||bgw.frame?.contentWindow!==w||w.location.origin!==location.origin)return null;
  return backend.mode==='firebase'?Object.assign(backend.paintLeague(),{booth:{...domeChair.booth},teacher:!!isTeacher,nick:myNick||''}):null
@@ -39279,13 +39299,13 @@ function buildBoardRooms(gAll) {
   registerSolids(g, 'boardrooms');
   // 게임 화면
   const el = document.createElement('div'); el.id = 'bgPlay'; el.className = 'hidden'; el.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(30,26,22,.86);display:flex;flex-direction:column;padding:calc(6px + var(--safe-top)) 8px 8px';
-  el.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:4px 4px 8px;color:#fff;font-size:18px;flex-wrap:wrap"><b id="bgTitle" style="flex:1;min-width:140px"></b><a id="bgNew" class="btn" target="_blank" rel="noopener" style="background:#fff;font-size:15px;padding:6px 10px;text-decoration:none;color:#3B2F2A">↗ 새 탭에서 열기</a><button class="btn" id="bgClose" style="background:#FFE066;font-size:15px;padding:6px 12px">✕ 일어나기</button></div><iframe id="bgFrame" title="보드게임" allow="fullscreen; autoplay; clipboard-write" style="flex:1;width:100%;border:0;border-radius:12px;background:#fff"></iframe><p id="bgHint" style="color:#ddd;font-size:13px;margin:6px 4px 0">화면이 안 나오면 ↗ 새 탭에서 열기를 눌러요. 다 하면 ✕ 일어나기로 마을에 돌아와요.</p>';
-  document.body.append(el); bgw.el = el; bgw.frame = el.querySelector('#bgFrame'); $('bgClose').onclick = bgClose;
+  el.innerHTML = '<div style="display:flex;gap:8px;align-items:center;padding:4px 4px 8px;color:#fff;font-size:18px;flex-wrap:wrap"><b id="bgTitle" style="flex:1;min-width:140px"></b><a id="bgNew" class="btn" target="_blank" rel="noopener" style="background:#fff;font-size:15px;padding:6px 10px;text-decoration:none;color:#3B2F2A">↗ 새 탭에서 열기</a><button class="btn" id="bgFreeze" style="display:none;background:#fff;color:#3B2F2A;font-size:15px;padding:6px 12px">✋ 잠깐 멈춤</button><button class="btn" id="bgClose" style="color:#3B2F2A;background:#FFE066;font-size:15px;padding:6px 12px">✕ 일어나기</button></div><iframe id="bgFrame" title="보드게임" allow="fullscreen; autoplay; clipboard-write" style="flex:1;width:100%;border:0;border-radius:12px;background:#fff"></iframe><p id="bgHint" style="color:#ddd;font-size:13px;margin:6px 4px 0">화면이 안 나오면 ↗ 새 탭에서 열기를 눌러요. 다 하면 ✕ 일어나기로 마을에 돌아와요.</p>';
+  document.body.append(el); bgw.el = el; bgw.frame = el.querySelector('#bgFrame'); $('bgClose').onclick = bgClose; $('bgFreeze').onclick = () => teacherFreeze(!freezeOn());
 }
 const DEVILS_PLAN = { icon: '😈', n: '데블스플랜 방', d: '두뇌 게임', url: 'https://devils-plan-3.web.app/' };
 function bgOpenUrl(G) { // 😈 1108g 자리 없이 게임 화면만 열어요 (안 보이면 ↗ 새 탭에서 열기)
   if (bgOpen() || isFrozen()) return; closeModals();
-  { const own = G === BW_SKEWER || G === BW_PAINT; if ($('bgNew')) $('bgNew').style.display = own ? 'none' : ''; if ($('bgHint')) $('bgHint').style.display = own ? 'none' : ''; if ($('bgClose')) $('bgClose').textContent = own ? '✕ 나가기' : '✕ 일어나기'; }
+  { const own = G === BW_SKEWER || G === BW_PAINT; if ($('bgNew')) $('bgNew').style.display = own ? 'none' : ''; if ($('bgHint')) $('bgHint').style.display = own ? 'none' : ''; if ($('bgFreeze')) $('bgFreeze').style.display = own && isTeacher ? '' : 'none'; if ($('bgClose')) $('bgClose').textContent = own ? '✕ 나가기' : '✕ 일어나기'; }
   if (!bgw.el) { window.open(G.url, '_blank', 'noopener'); return; }
   bgw.game = G; $('bgTitle').textContent = `${G.icon} ${G.n} — ${G.d}`; $('bgNew').href = G.url; bgw.frame.src = G.url; bgw.el.classList.remove('hidden'); document.body.classList.add('bg-open'); playSfx('pick');
 }
@@ -41402,7 +41422,7 @@ let loopAt = 0, loopCover = false;
 function loop() {
   const cover = !!bgw.game && (bgw.game === BW_PAINT || bgw.game === BW_SKEWER); /* 🐢 1108z121 경기장 화면이 마을을 덮는 동안 마을 계산은 1초에 5번만 (태블릿이 경기에 집중하게) */
   if (cover !== loopCover) { loopCover = cover; renderer.domElement.style.visibility = cover ? 'hidden' : ''; }
-  if (cover) { const n = performance.now(); if (n - loopAt < 200) { requestAnimationFrame(loop); return; } loopAt = n; }
+  if (cover) { const n = performance.now(); if (n - loopAt < 200) { requestAnimationFrame(loop); return; } loopAt = n; bgFreezeSync(); }
   if (self.__gfxU && !pb3.on) { const n = performance.now(); if (n - loopAt < 30) { requestAnimationFrame(loop); return; } loopAt = n; } /* 🐢 1106i 1초에 30장까지만 */
   const dt = Math.min(clock.getDelta(), cover ? 0.3 : 0.05);
   time += dt;

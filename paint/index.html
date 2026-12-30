@@ -37,7 +37,7 @@ dialog p{font-size:14px;margin:8px 0;color:#c2d1ea}dialog input{width:min(100%,4
 @media(pointer:coarse),(max-width:850px){#leap6{display:block}#pulse6{top:19%;font-size:12px;padding:4px 8px}}
 @media(max-height:460px){#pulse6{top:21%}#hint{display:none}}
 @media(max-width:530px){#pulse6{top:12%;font-size:11px}#leap6{bottom:calc(5% + 72px)}}
-#guide6{font-size:14px;line-height:1.8;padding:12px;background:#081734bb;border-radius:12px}#modes7{display:flex;align-items:center;gap:10px;font-size:14px;color:#c6dcff}#rule7{border:1px solid #84eaff;border-radius:9px;color:#9ef7ff;background:#0a2043;font:inherit;padding:7px 14px}#ruleText7{color:#fff;font-size:13px;max-width:510px;line-height:1.5}#task7{position:absolute;top:25%;left:50%;transform:translateX(-50%);text-align:center;font-size:clamp(12px,1.2vw,16px);max-width:55%;background:#06132cca;border-radius:10px;padding:5px 11px;color:#fff4b3}#notice{top:36%}
+#guide6{font-size:14px;line-height:1.8;padding:12px;background:#081734bb;border-radius:12px}#modes7{display:flex;align-items:center;gap:10px;font-size:14px;color:#c6dcff}#rule7{border:1px solid #84eaff;border-radius:9px;color:#9ef7ff;background:#0a2043;font:inherit;padding:7px 14px}#ruleText7{color:#fff;font-size:13px;max-width:510px;line-height:1.5}#task7{position:absolute;top:25%;left:50%;transform:translateX(-50%);text-align:center;font-size:clamp(12px,1.2vw,16px);max-width:55%;background:#06132cca;border-radius:10px;padding:5px 11px;color:#fff4b3}#notice{top:36%;border-radius:14px;padding:8px 16px;width:max-content;max-width:min(78%,980px);left:50%;transform:translateX(-50%);line-height:1.5}
 @media(max-height:540px){#task7{top:31%;font-size:11px;padding:3px 6px}#notice{top:45%;font-size:13px}#cover #ruleText7{display:block;line-height:1.25}#rule7{padding:4px 8px}}
 @media(max-width:540px){#task7{top:25%;max-width:50%;font-size:11px}#notice{top:39%}}
 </style>
@@ -626,13 +626,18 @@ function mow(now){ /* 화면에 그리기 직전에 한 번만 */
 const bonuses=pads.map(([x,z])=>{let g=group();g.position.set(x,0,z);cyl(g,.92,.12,navy,0,.06,0);cyl(g,.8,.1,gold,0,.14,0);let gem=mesh(g,new T.OctahedronGeometry(.68),gold,0,1.3,0);banner(g,'⚡','#f69b02',0,1.3,.5,.66,.62);return bake(g)});
 CFG.SHIRTS=colors;
 const badges=new Map();
-function teamBadge(q){
- let key=q.team*100+q.gun*10+q.hp;if(badges.has(key))return badges.get(key);
+function teamBadge(q,ally){ /* 우리 팀: 직업 그림 + 이름 + 체력 · 상대 팀: 이름만 · 봇은 직업 이름 */
+ let name=names[q.i]||'',boss=match.s.obj.m===6&&!q.i,key=[q.team,ally?q.gun*10+q.hp:'x',boss,name].join('|');if(badges.has(key))return badges.get(key);
+ if(badges.size>150){for(let m of badges.values()){m.map.dispose();m.dispose()}badges.clear()}
  const cv=document.createElement('canvas');cv.width=256;cv.height=76;
- const ctx=cv.getContext('2d');ctx.fillStyle='#0e183ddd';ctx.fillRect(0,0,256,76);
- ctx.fillStyle=colors[q.team];ctx.fillRect(0,0,9,76);
- ctx.fillStyle='#fff';ctx.font='bold 37px system-ui';ctx.textAlign='center';ctx.fillText(guns[q.gun].role,132,43,232);
- for(let i=0;i<3;i++){ctx.fillStyle=i>=q.hp?'#4d5571':q.hp===1?'#ff9570':'#86ffce';ctx.fillRect(20+76*i,54,70,12)}
+ const ctx=cv.getContext('2d'),role=guns[q.gun];ctx.textBaseline='alphabetic';
+ let big=name?(boss?'👑 ':'')+name:boss?'👑 선생님':role.role,top=ally?0:14;
+ ctx.fillStyle=ally?'#0e183ddd':'#3a0f22dd';if(!ally&&!q.team)ctx.fillStyle='#0b2b52dd';ctx.fillRect(0,top,256,76-top*2);
+ ctx.fillStyle=colors[q.team];ctx.fillRect(0,top,9,76-top*2);
+ let left=14;if(ally&&name){ctx.fillStyle=role.color;ctx.font='bold 33px system-ui';ctx.textAlign='left';ctx.fillText(role.icon,16,41);left=52}
+ ctx.fillStyle='#fff';ctx.textAlign='center';for(let z=37;z>17;z-=2){ctx.font='bold '+z+'px system-ui,"Malgun Gothic",sans-serif';if(ctx.measureText(big).width<=248-left)break}
+ ctx.fillText(big,(left+250)/2,ally?41:50);
+ if(ally)for(let i=0;i<3;i++){ctx.fillStyle=i>=q.hp?'#4d5571':q.hp===1?'#ff9570':'#86ffce';ctx.fillRect(20+76*i,54,70,12)}
  let map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
  const material=new T.SpriteMaterial({map,depthWrite:false});badges.set(key,material);return material
 }
@@ -721,27 +726,32 @@ function stopRoom(stay){
  r.off.forEach(f=>f());r.offFrame?.();if(r.id&&stay!==true){link.leave(...slot(r.id,r.i));if(r.cap&&r.i)link.leave(r.id,0)}
 }
 window.bwStopPaint=()=>{let on=mode==='net';if(on)mode='';clearTimeout(retry);stopRoom()};addEventListener('pagehide',()=>window.bwStopPaint());
+/* ---- 1108z127 친구 닉네임 · 선생님 우선 방장 · 잠깐 멈춤 ---- */
+const nameOf=h=>typeof h==='string'?h.replace(/[\u0000-\u001f]/g,'').slice(0,8):'';
+let names=[],frozen=false,want=null; /* names[선수 번호] = 닉네임 (봇은 빈 글자) · want = 내가 고른 경기 설정 */
+window.bwFreeze=on=>{on=!!on;if(on===frozen)return;frozen=on;if(on){reset();leapUntil=skillUntil=burstUntil=0}}; /* 마을이 1초에 5번 알려 줘요 */
 function inputData(v){
  try{let a=JSON.parse(v.j);
  if(typeof a.sid!=='string'||a.sid.length>32||![a.x,a.y,a.a].every(Number.isFinite)||!validGun(a.gun)||![0,1,2].includes(a.skin))return;
- return {c:a.c===1,x:clamp(a.x,-1,1),y:clamp(a.y,-1,1),a:a.a%6.283185307,q:!!a.q,leap:!!a.l,fire:!!a.fire,dash:!!a.dash,gun:a.gun,skin:a.skin,sid:a.sid}
+ return {c:a.c===1,x:clamp(a.x,-1,1),y:clamp(a.y,-1,1),a:a.a%6.283185307,q:!!a.q,leap:!!a.l,fire:!!a.fire,dash:!!a.dash,gun:a.gun,skin:a.skin,sid:a.sid,T:a.T===1,h:nameOf(a.h)}
  }catch{}
 }
 // Each block owns six separate participant input records. Only the captain publishes game state.
 function slot(id,i){return [id.slice(0,-1)+(Number(id.at(-1))-Math.floor(i/6)),i%6]}
 const fields='x z a hp cd inv walk dead tags boost dash energy xp wave ride rx rz skin gun skill power tx tz tick saves y vy held hop spring team'.split(' ');
-function encode(s,users,events,grid){
+function encode(s,users,events,grid,nm){
  const num=x=>Math.round(x*1000)/1000;
- const f={v:10,obj:s.obj,deck:s.deck,cup:s.cup,waiting:s.waiting,t:num(s.t),users,human:s.human,score:s.score,pick:s.pick.map(num),
+ const f={v:11,obj:s.obj,deck:s.deck,cup:s.cup,waiting:s.waiting,t:num(s.t),users,human:s.human,score:s.score,pick:s.pick.map(num),
  p:s.p.map(p=>fields.map(k=>num(p[k]))),b:s.b.map(b=>[num(b.x),num(b.z),num(b.d),b.i,b.g,num(b.h),Math.round(100*Math.atan2(b.u,-b.v))/100]),
  evt:events.map(e=>e.map(num)),grid};
+ if(nm)f.nm=nm;if(s.boss)f.boss=1;
  if(f.b.length>150)f.b=f.b.slice(-150);let msg=JSON.stringify(f);
  if(msg.length>19800){f.evt=[];f.grid=pack(match.grid);msg=JSON.stringify(f)}
  if(msg.length>19800){f.b=f.b.slice(-90);msg=JSON.stringify(f)}
  return msg
 }
 function decode(a){
- if(a.v!==10||!validObj7(a.obj,count)||!Array.isArray(a.deck)||a.deck.length!==3||!a.deck.every(id=>Number.isInteger(id)&&id>=0&&id<specials.length)||!Array.isArray(a.p)||a.p.length!==count||!Array.isArray(a.b)||a.b.length>160)throw Error();
+ if(a.v!==11||!validObj7(a.obj,count)||!Array.isArray(a.deck)||a.deck.length!==3||!a.deck.every(id=>Number.isInteger(id)&&id>=0&&id<specials.length)||!Array.isArray(a.p)||a.p.length!==count||!Array.isArray(a.b)||a.b.length>160)throw Error();
  a.p=a.p.map((row,i)=>{
  if(!Array.isArray(row)||row.length!==fields.length||!row.every(Number.isFinite))throw Error();
  return Object.assign({i,team:i%2},Object.fromEntries(fields.map((k,j)=>[k,row[j]])))
@@ -757,9 +767,9 @@ const cap=()=>!!room?.cap,fresh=v=>!!v&&v.t>=link.now()-8000;
 let pick=null,flash=null,retry=null,tries=0;
 function say(text,ms=3500){flash={text,until:performance.now()+ms}}
 function seatText(r,inp,lead){
- let o={x:+inp.x.toFixed(2),y:+inp.y.toFixed(2),a:+(inp.a%6.283185307).toFixed(3),fire:+!!inp.fire,dash:+!!inp.dash,q:+!!inp.q,l:+!!inp.leap,gun,skin,v:10,n:count/2,c:+(cupSide>=0),sid:r.sid,e:r.e};
- if(lead){o.f=arena;o.m=s.obj.m;o.w=+!!s.waiting;let named=JSON.stringify({...o,h:String(link.nick||'').slice(0,8)});if(named.length<=178)return named}
- return JSON.stringify(o)
+ let o={x:+inp.x.toFixed(2),y:+inp.y.toFixed(2),a:+(inp.a%6.283185307).toFixed(3),fire:+!!inp.fire,dash:+!!inp.dash,q:+!!inp.q,l:+!!inp.leap,gun,skin,v:11,n:count/2,c:+(cupSide>=0),sid:r.sid,e:r.e};
+ if(lead){o.f=arena;o.m=s.obj.m;o.w=+!!s.waiting}else if(link.teacher)o.T=1;
+ let named=JSON.stringify({...o,h:nameOf(link.nick)});return named.length<=178?named:JSON.stringify(o)
 }
 function lost(reason){ /* 연결이 끊겼을 때: 끝내지 않고 몇 번 다시 들어가 봐요 */
  let r=room;stopRoom();if(mode!=='net')return;
@@ -783,7 +793,7 @@ function lead(r,old){ /* 방장이 돼요 */
  if(room!==r)return;
  for(let k=Math.max(base,1);k<Math.min(count,base+6);k++){
  if(k===r.i)continue;
- let v=seats?.[k%6],a=v&&inputData(v);if(a&&info(v).v===10)r.inputs[k]={...a,t:v.t};else delete r.inputs[k]}
+ let v=seats?.[k%6],a=v&&inputData(v);if(a&&info(v).v===11)r.inputs[k]={...a,t:v.t};else delete r.inputs[k]}
  },()=>{if(room===r)lost()}))
 }
 function watch(r,cup){ /* 방장이 보내는 상태 받기 */
@@ -794,15 +804,29 @@ function watch(r,cup){ /* 방장이 보내는 상태 받기 */
  if(a.obj.m!==s.obj.m||a.cup!==cup||a.users?.[i]!==r.sid||!Array.isArray(a.evt)||a.evt.length>180||!Array.isArray(a.pick)||!Array.isArray(a.score)||!Array.isArray(a.human)||!Number.isFinite(a.t))return;
  if(a.p.some((q,k)=>q.i!==k||![0,1,2,3].includes(q.hp)||!validGun(q.gun)||![0,1,2].includes(q.skin)||(a.obj.m===3?![0,1].includes(q.team):q.team!==(a.obj.m===6?+(k!==0):k%2))||![q.x,q.z,q.a,q.inv,q.walk,q.dead,q.tags,q.boost,q.cd,q.dash,q.energy,q.xp,q.wave,q.ride,q.rx,q.rz].every(Number.isFinite))||a.b.some(b=>!validGun(b.g)||!Number.isInteger(b.i)||!a.p[b.i]||![b.x,b.z,b.d,b.h].every(Number.isFinite))||a.evt.some(e=>!Array.isArray(e)||!e.every(Number.isFinite))||!a.score.every(Number.isFinite)||!a.pick.every(Number.isFinite))return;
  if(a.grid){unpack(a.grid);r.grid=true}else for(let e of a.evt)if(e.length===5&&e[2]<=6&&e[2]>0)match.paint(...e);
+ if(Array.isArray(a.nm))names=a.nm.slice(0,count).map(nameOf);
  floor(match.grid);r.last=performance.now();if(!r.good)r.good=r.last;
  if(s.p[i].dead&&!a.p[i].dead)angle=a.p[i].a;
  follow(a,r.last);s=a;if(a.t<=0)finish('')
  }catch{}
  },()=>{if(room===r)lost()});
- r.off.push(link.listen(r.id,'seat/0',v=>{if(room===r&&!r.cap){r.zero=v;r.zeroSeen=true;if(fresh(v))r.vacant=0}},()=>{if(room===r)lost()}))
+ r.off.push(link.listen(r.id,'seat/0',v=>{if(room===r&&!r.cap){r.zero=v;r.zeroSeen=true;if(fresh(v)){r.vacant=r.bossAt=0;let o=info(v);if(o.v===11&&valid7(o.m)&&[0,1].includes(o.f)&&Number.isInteger(o.n)&&o.n>0&&o.n<=10&&(o.m!==s.obj.m||o.n*2!==count||o.f!==arena))retune(r,o)}}},()=>{if(room===r)lost()}))
 }
+function retune(r,o){ /* 방장이 바뀌면서 경기 방식·맵·인원이 달라졌어요 → 나도 맞춰요 */
+ if(r.i>=o.n*2)return lost();
+ arena=o.f;choose();setSize(o.n);match=round(o.m);s=match.s;s.cup=cupSide>=0;s.waiting=true;floor(match.grid);r.grid=false;ghosts.length=0;launch=false;angle=(o.m===6?r.i:r.i%2)?Math.PI:0;
+ say('👑 '+(nameOf(o.h)||'방장')+' · '+games7[o.m][0],3500)
+}
+function crown(r){ /* 선생님이 방장 자리를 받아요. 선생님이 고른 경기 방식·맵·인원으로 새로 열고, 앉아 있던 학생은 그대로 따라와요 */
+ let people=(s.human||[]).length;crowns++;stopRoom();
+ arena=want.f;choose();setSize(clamp(Math.max(want.n,Math.ceil(people/2)),1,link.booth?.n||(cupSide<0?3:10)));match=round(want.m);s=match.s;s.cup=cupSide>=0;s.waiting=true;floor(match.grid);launch=false;angle=me=0;
+ connect(null,true);say('👑 선생님이 방장이에요 · '+games7[want.m][0],3500)
+}
+let crowns=0;
 async function takeOver(r,inp){ /* 방장 자리가 비었으면 순서대로 이어받아요 */
  let now=performance.now();
+ if(link.teacher&&s.waiting&&want&&crowns<4&&r.zeroSeen&&!fresh(r.zero))return crown(r);
+ if(s.boss&&r.zeroSeen&&!fresh(r.zero)){r.bossAt||=now;if(now-r.bossAt<6000){r.last=now;return}} /* 선생님께 넘기는 중 */
  if(s.obj.m===6){
  if(r.zeroSeen&&!fresh(r.zero)&&now-r.last>1200){r.vacant||=now;if(now-r.vacant>1600)finish('선생님이 퇴장했어요')}
  return
@@ -817,7 +841,7 @@ async function takeOver(r,inp){ /* 방장 자리가 비었으면 순서대로 �
  if(!ok)return;
  link.hold?.(r.id,0);lead(r,old===s?old:s);say('⭐ 이제 내가 방장! 경기를 이어서 진행해요');beep(880)
 }
-async function connect(old=null){
+async function connect(old=null,crowning=false){
  let r=room={off:[],last:performance.now(),sent:0,sync:0,inputs:{},pending:[],sid:old?.sid||crypto.getRandomValues(new Uint32Array(2)).join('-'),e:old?.e||Math.floor(link.now()/1000),cap:false,grid:false,re:old};
  const fail=()=>{if(room===r)lost()};
  try{
@@ -827,12 +851,12 @@ async function connect(old=null){
  if(old&&Object.values(slots).some(v=>fresh(v)&&elsewhere(v,r)))return finish('다른 화면에서 들어왔어요');
  if(fresh(slots[0])&&slots[0].u===link.uid){ /* 새로고침 등으로 내가 두고 온 방장 자리 → 비워서 친구가 잇게 해요 */
  await link.leave(id,0);delete slots[0]}
- for(let k=0;k<16&&!fresh(slots[0])&&Object.entries(slots).some(([i,v])=>i>0&&fresh(v)&&v.u!==link.uid);k++){ /* 방장이 바뀌는 중 → 잠깐 기다려요 */
+ for(let k=0;k<16&&!crowning&&!fresh(slots[0])&&Object.entries(slots).some(([i,v])=>i>0&&fresh(v)&&v.u!==link.uid);k++){ /* 방장이 바뀌는 중 → 잠깐 기다려요 */
  say('방장을 바꾸는 중이에요…',1200);r.last=performance.now();await new Promise(f=>setTimeout(f,700));if(r!==room)return;slots=await link.seats(id);if(r!==room)return}
  let active=fresh(slots[0]);
- if(active&&info(slots[0]).v!==10){if(cup||pick)return finish('버전이 달라요 · 모두 새로고침하세요');continue}
+ if(active&&info(slots[0]).v!==11){if(cup||pick)return finish('버전이 달라요 · 모두 새로고침하세요');continue}
  if(!active&&s.obj.m===6&&!link.teacher)return finish('선생님이 먼저 매칭해 주세요');
- if(active&&s.obj.m===6&&link.teacher&&!old)return finish('이미 진행 중인 부스예요');
+ if(active&&!info(slots[0]).w&&s.obj.m===6&&link.teacher&&!old)return finish('이미 진행 중인 부스예요');
  if(active&&(creating||pick?.make)&&!old)return finish(cup?'이미 대회 진행 중':'방금 다른 친구가 이 방을 열었어요');
  if(!link.booth&&!active&&!old&&(cup?cupSide!==0:pick&&!pick.make))return finish(cup?'먼저 방을 열어 주세요':'방이 닫혔어요');
  if(active){
@@ -861,7 +885,7 @@ async function connect(old=null){
  if(cup&&active&&!old&&cupSide!==2&&i%2!==cupSide||taken(i)||active&&i===0)continue;
  let j=seatText(r,{x:0,y:0,a:i%2?3.142:0},i===0),at=slot(id,i);
  if(fresh(slots[i])&&mine(i))await link.move(...at,j);
- else if(!await link.claim(...at,j)){if(room!==r)return;if(i===0&&link.booth&&!old&&tries++<4)return connect();if(i===0&&(cup||pick)&&!old)return finish(cup?'이미 대회 진행 중':'방금 다른 친구가 이 방을 열었어요');continue}
+ else if(!await link.claim(...at,j)){if(room!==r)return;if(i===0&&link.booth&&!old&&tries++<4)return connect(null,crowning);if(i===0&&(cup||pick)&&!old)return finish(cup?'이미 대회 진행 중':'방금 다른 친구가 이 방을 열었어요');continue}
  if(room!==r){link.leave(...at);return}
  r.id=id;r.i=i;r.last=performance.now();link.hold?.(...at);
  if(me!==i||!old)angle=(s.obj.m===6?i:i%2)?Math.PI:0;
@@ -895,9 +919,11 @@ function online(now,dt,inp){
  link.move(r.id,0,seatText(r,{x:0,y:0,a:0},true)).then(()=>{r.last=performance.now();r.lease=at;r.leading=false},fail)
  }
  if(!r.good)r.good=now;if(now-r.good>6000)tries=0;
+ if(s.waiting&&!link.teacher&&!s.boss&&Object.values(r.inputs).some(a=>a.T&&link.now()-a.t<1800)){s.boss=1;r.sync=0;say('👑 선생님께 방장을 넘겨요',4500)}
  let inputs={[r.i]:inp},users=[];users[0]=users[r.i]=r.sid;
  for(let i=1;i<count;i++){let a=r.inputs[i];if(i!==r.i&&a&&a.c===(cupSide>=0)&&link.now()-a.t<1800){inputs[i]=a;users[i]=a.sid}}
  s.human=Object.keys(inputs).map(Number);
+ names=Array.from({length:count},(_,i)=>i===r.i?nameOf(link.nick):inputs[i]?.h||'');
  if(s.obj.m===6){
   for(let q of s.p)if(q.i){
    if(!inputs[q.i]){q.dead=99;q.wave=q.skill=q.power=q.ride=0}
@@ -906,15 +932,16 @@ function online(now,dt,inp){
  }
  let dead=s.p[r.i].dead;
  if(s.waiting&&launch&&(s.human.some(i=>s.obj.m===6?i>0:i%2)||r.i))s.waiting=false;
- if(!s.waiting)for(let k=0;k<2;k++)match.step(dt/2,inputs);
- else for(let k of s.human){s.p[k].skin=inputs[k].skin??0;s.p[k].gun=inputs[k].gun??0}
+ if(!s.waiting&&!frozen)for(let k=0;k<2;k++)match.step(dt/2,inputs);
+ else if(s.waiting)for(let k of s.human){s.p[k].skin=inputs[k].skin??0;s.p[k].gun=inputs[k].gun??0}
  if(dead&&!s.p[r.i].dead)angle=s.p[r.i].a;
  if(s.evt.length){floor(match.grid);r.pending.push(...s.evt)}
- if((now-r.sync>=(s.waiting?340:96)||!s.t)&&(!r.sending||!s.t)){
+ if((now-r.sync>=(s.waiting||frozen?340:96)||!s.t)&&(!r.sending||!s.t)){
  r.sync=now;let roster=users.join(":");let full=roster!==r.roster||!r.full||now-r.full>1400||!s.t||r.pending.length>80;r.roster=roster;if(full)r.full=now;
- let msg=encode(s,users,r.pending.splice(0).slice(-80),full?pack(match.grid):null);
- if(msg.length>20000)return fail();r.sending=true;let last=!s.t;r.ending=last;
- link.send(r.id,msg).then(()=>{r.sending=false;if(last&&room===r)finish('')},fail)
+ let msg=encode(s,users,r.pending.splice(0).slice(-80),full?pack(match.grid):null,full?names:null);
+ if(msg.length>20000)return fail();r.sending=true;let last=!s.t,bye=s.boss;r.ending=last;
+ link.send(r.id,msg).then(()=>{r.sending=false;if(last&&room===r)finish('');
+ else if(bye&&room===r){let old={...remember(r),ready:false};stopRoom();clearTimeout(retry);retry=setTimeout(()=>{if(mode==='net'&&!room)connect(old)},2500)}},fail)
  }
 }
 document.addEventListener('visibilitychange',()=>{ /* 방장 태블릿 화면이 꺼지거나 다른 앱으로 가면 바로 넘겨요 */
@@ -1041,7 +1068,7 @@ $('cupBtn').onclick=()=>{
  $('watch').textContent='이 창을 열어 두면 대회 점수를 실시간으로 확인할 수 있어요.';
  watchOff=link.listen(link.booth?.id||'m'+arena+'r5','frame',raw=>{
  try{let a=JSON.parse(raw);if(a?.obj?.m===6){$('watch').textContent='우니쌤을 잡아라 · 학급 친선 경기 (대진표 제외)';ready=null;$('confirmScore').hidden=true;return}
- if(!a?.cup||a.v!==10||!validObj7(a.obj,a.p.length)||!a.users?.[0]||!a.score.every(Number.isFinite)||!Number.isFinite(a.t))return;
+ if(!a?.cup||a.v!==11||!validObj7(a.obj,a.p.length)||!a.users?.[0]||!a.score.every(Number.isFinite)||!Number.isFinite(a.t))return;
  if(a.t>0){watchID=a.users[0];ready=null;$('confirmScore').hidden=true}
  if(a.users[0]!==watchID)return;
  let [x,y]=points7(a),pc=n=>a.obj.m?n+units7[a.obj.m]:(n*100/match.total).toFixed(1)+'%';
@@ -1057,7 +1084,7 @@ const ROOMS4=[[1,0,'네온 시티 1'],[1,1,'네온 시티 2'],[0,0,'옥상 운�
 function drawRooms(){
  $('roomSize').replaceChildren(...[1,2,3].map(n=>{let b=document.createElement('button');b.textContent=n+' 대 '+n;b.setAttribute('aria-pressed',n===roomN);b.onclick=()=>{roomN=n;drawRooms()};return b}));
  $('roomList').replaceChildren(...ROOMS4.map(([m,n,name])=>{
- let v=roomSeats['m'+m+'r'+n]||{},host=v[0],o=fresh(host)?info(host):null,open=o?.v===10,size=open&&[1,2,3].includes(o.n)?o.n:3,people=Object.entries(v).filter(([i,x])=>i<size*2&&fresh(x)),in2=new Set(people.map(([,x])=>x.u)).size;
+ let v=roomSeats['m'+m+'r'+n]||{},host=v[0],o=fresh(host)?info(host):null,open=o?.v===11,size=open&&[1,2,3].includes(o.n)?o.n:3,people=Object.entries(v).filter(([i,x])=>i<size*2&&fresh(x)),in2=new Set(people.map(([,x])=>x.u)).size;
  let d=document.createElement('section'),b=document.createElement('b'),t=document.createElement('span'),k=document.createElement('button');
  b.textContent=(m?'🌃 ':'🏫 ')+name;t.textContent=open?(games7[o.m]?.[0]||'')+' · '+(o.h?o.h+'의 방 · ':'')+size+' 대 '+size+' · '+in2+'/'+size*2+'명 · '+(o.w?'기다리는 중':'경기 중'):games7[+$('rule7').value][0]+' · 비어 있어요';
  k.textContent=open?(in2>=size*2?'가득 찼어요':'들어가기'):'방 만들기';k.disabled=open&&in2>=size*2;
@@ -1107,7 +1134,7 @@ function finish(reason){cam.zoom=1;cam.updateProjectionMatrix();
  explain7()
 }
 function begin(net,side=-1,teacherStart=false,room2=null){creating=teacherStart;pick=room2;tries=0;flash=null;clearTimeout(retry);stopRoom();setSize(room2?room2.size:net&&side<0?3:Number($('size').value));
- $('cup').close();$('rooms').close();cupSide=side;launch=false;leapUntil=skillUntil=burstUntil=0;
+ names=[];crowns=0;want={m:+$('rule7').value||0,f:arena,n:count/2};$('cup').close();$('rooms').close();cupSide=side;launch=false;leapUntil=skillUntil=burstUntil=0;
  ac??=new AudioContext();ac.resume();reset();hold=false;angle=me=0;token=null;match=round(+$("rule7").value||0);s=match.s;s.cup=side>=0;s.waiting=s.cup||!!room2;floor(match.grid);mode=net?'net':'solo';$('cover').style.display='none';$('hud').style.display='block';$('pause').hidden=net;$('pause').textContent='Ⅱ';beep(720);
  if(net)connect()
 }
@@ -1121,11 +1148,12 @@ if(link?.booth){
  $('size').value=String(cls?8:b.n);choose();
  $('lan').textContent='🎮 '+b.label+' 매칭';
  $('lan').onclick=()=>cls?begin(true,2):begin(true,-1,false,{n:+b.id.at(-1),size:+$('size').value,make:false});
- $('help4').textContent='직업을 고르고 부스 매칭을 눌러요. 먼저 누른 친구가 맵·인원을 정하고 2명부터 시작해요.';
+ $('help4').textContent='직업을 고르고 부스 매칭을 눌러요. 먼저 누른 친구가 방장이에요. 선생님이 들어오면 선생님 설정으로 바뀌어요.';
  $('join4').onclick=$('lan').onclick;
  $('team0').hidden=$('team1').hidden=true;
  $('host4').onclick=$('lan').onclick;
  $('host4').textContent='선생님도 선수로 참여';
+ if(link.teacher)$('help4').textContent='경기 방식·맵·인원을 고르고 매칭을 누르면, 학생이 먼저 열었어도 선생님 설정으로 바뀌고 선생님이 시작해요.';
 }
 if(matchMedia('(pointer:coarse)').matches)$('tips').textContent='가로 화면 · 점프 버튼으로 엄폐물 위에 올라가요';
 function pct(c){if(s.obj.m===6)return c?'잡기 '+s.obj.pts[1]+'/3':'쌤 ♥'+s.p[0].hp;return s.obj.m?s.obj.pts[c]+units7[s.obj.m]:(100*s.score[c]/match.total).toFixed(1)+'%'}
@@ -1197,6 +1225,7 @@ function seen(now,dt){ /* 화면에 그릴 선수들 */
  return Object.assign(g.q??={},q,{x:g.x,y:g.y,z:g.z})
  })
 }
+function crew(fn,head){let list=(s.human||[]).filter(fn).map(i=>names[i]).filter(Boolean);return list.length?head+list.join(', '):''}
 const said={};
 function tell(id,text){if(said[id]!==text)$(id).textContent=said[id]=text} /* 글자가 바뀔 때만 화면을 고쳐요 */
 function tint(id,css){let k=id+'~';if(said[k]!==css)$(id).style.background=said[k]=css}
@@ -1301,9 +1330,10 @@ function loop(now){
  if(mode&&!hold){
  angle+=dt*2.45*((+!!keys.ArrowRight)-!!keys.ArrowLeft);
  let inp={leap:now<leapUntil,q:!!keys.KeyQ||now<burstUntil,gun,skin,a:angle,x:stick[0]+!!keys.KeyD-!!keys.KeyA,y:stick[1]+!!(keys.KeyW||keys.ArrowUp)-!!(keys.KeyS||keys.ArrowDown),fire:!!keys.Space||mouse.fire!=null,dash:now<skillUntil||!!keys.ShiftRight||!!keys.ShiftLeft||mouse.dash!=null};
+ if(frozen)Object.assign(inp,{x:0,y:0,fire:false,dash:false,q:false,leap:false});
  if(mode==='solo'){
  let dead=s.p[me].dead;
- for(let k=0;k<2;k++)match.step(dt/2,{[me]:inp});
+ if(!frozen)for(let k=0;k<2;k++)match.step(dt/2,{[me]:inp});
  if(dead&&!s.p[me].dead)angle=s.p[me].a;
  if(s.evt.length)floor(match.grid);
  if(!s.t)finish('')
@@ -1338,15 +1368,15 @@ function loop(now){
  info3+='<br>'+(p.power?guns[gun].ult+' '+Math.ceil(p.power)+'초':p.skill?guns[gun].key+' '+Math.ceil(p.skill)+'초':'Q · '+guns[gun].ult)+(p.inv?' · 보호':'')+(gun===4?' · 회복 '+p.saves:'');
  if(said.status!==info3)$('status').innerHTML=said.status=info3;
  $('go').hidden=!(s.waiting&&cap()&&room?.id);$('go').disabled=!(s.human?.some(i=>s.obj.m===6?i>0:i%2)||me);
- tell('notice',mode==='net'&&!room?'다시 연결하는 중…':flash&&now<flash.until?flash.text:s.waiting&&s.obj.m===6?'학생 '+Math.max(0,(s.human?.length||1)-1)+' / '+(count-1)+'명 · '+(cap()?'모이면 시작하세요':'선생님이 시작해요'):s.waiting?(count/2)+' 대 '+(count/2)+' 대기 · 블루 '+(s.human||[]).filter(i=>i%2===0).length+' / 코랄 '+(s.human||[]).filter(i=>i%2).length+(cap()?'\n'+(count-(s.human?.length||0)?'시작 시 봇 '+(count-(s.human?.length||0))+'명 추가':'모두 입장했어요'):''):hold?'일시 정지':p.dead?(s.obj.m===3?(p.team?'코랄':'블루')+'팀 전환 · ':'')+'복귀까지 '+Math.ceil(p.dead)+'초':p.wave?guns[gun].ult+'!':p.boost?'⚡ 파워 페인트 '+Math.ceil(p.boost)+'초':s.t>86?games7[s.obj.m][0]+' · '+(p.team?'코랄':'블루')+'팀':s.t<10?'마지막 10초!':'');
+ tell('notice',frozen&&mode?'✋ 선생님이 잠깐 멈췄어요':flash&&now<flash.until?flash.text:mode==='net'&&!room?'다시 연결하는 중…':s.waiting&&s.obj.m===6?'👑 '+(names[0]||'선생님')+'\n'+'학생 '+Math.max(0,(s.human?.length||1)-1)+' / '+(count-1)+'명 · '+(cap()?'모이면 시작하세요':'선생님이 시작해요')+crew(i=>i>0,'\n'):s.waiting?games7[s.obj.m][0]+' · '+(count/2)+' 대 '+(count/2)+' 대기\n블루 '+(s.human||[]).filter(i=>i%2===0).length+'명'+crew(i=>i%2===0,' ')+'\n코랄 '+(s.human||[]).filter(i=>i%2).length+'명'+crew(i=>i%2,' ')+(cap()?'\n'+(count-(s.human?.length||0)?'시작 시 봇 '+(count-(s.human?.length||0))+'명 추가':'모두 입장했어요'):''):hold?'일시 정지':p.dead?(s.obj.m===3?(p.team?'코랄':'블루')+'팀 전환 · ':'')+'복귀까지 '+Math.ceil(p.dead)+'초':p.wave?guns[gun].ult+'!':p.boost?'⚡ 파워 페인트 '+Math.ceil(p.boost)+'초':s.t>86?games7[s.obj.m][0]+' · '+(p.team?'코랄':'블루')+'팀':s.t<10?'마지막 10초!':'');
  }else{cam.position.set(10+Math.sin(now*.00018)*3,10,21);cam.lookAt(-3,0,5)}
- target.visible=!!mode;if(!mode)settle(dots,0);
+ tint('notice',mode&&(s.waiting||frozen)&&said.notice?'#0b1734d9':'none');target.visible=!!mode;if(!mode)settle(dots,0);
  if(mode&&mini)map.putImageData(pix,0,0);showTerrain(mini);draw7(P,p,mini);
  let nf=0,nm=0;
  P.forEach((q,i)=>{
  let m=models[i];m.g.visible=!q.dead;m.g.position.set(q.x,q.y,q.z);m.g.rotation.y=Math.PI-(i===me&&mode?angle:q.a);
- let mounted=!!(mode&&q.ride);m.board.visible=mounted;m.wave.visible=!!(q.wave&&mode);m.wave.position.set(q.rx,.09,q.rz);m.wave.scale.setScalar(6.9*(1-q.wave/.83));m.wave.material.opacity=Math.min(1,q.wave*3);m.dress(q.skin,q.gun,level(q),q.team);let walk=mounted?0:q.walk*Math.sin(now*.014);m.legL.rotation.x=walk*.68;m.legR.rotation.x=-walk*.68;m.rig.position.y=mounted?.45+.04*Math.sin(now*.01):.07*Math.abs(walk);m.badge.visible=!!(mode&&i!==me&&q.team===p.team&&!q.dead&&dist(q,p)<23);
- if(m.badge.visible)m.badge.material=teamBadge(q);
+ let mounted=!!(mode&&q.ride);m.board.visible=mounted;m.wave.visible=!!(q.wave&&mode);m.wave.position.set(q.rx,.09,q.rz);m.wave.scale.setScalar(6.9*(1-q.wave/.83));m.wave.material.opacity=Math.min(1,q.wave*3);m.dress(q.skin,q.gun,level(q),q.team);let walk=mounted||frozen?0:q.walk*Math.sin(now*.014);m.legL.rotation.x=walk*.68;m.legR.rotation.x=-walk*.68;m.rig.position.y=mounted?.45+.04*Math.sin(now*.01):.07*Math.abs(walk);m.badge.visible=!!(mode&&i!==me&&!q.dead&&(q.team===p.team||names[i])&&dist(q,p)<(names[i]?32:23));
+ if(m.badge.visible)m.badge.material=teamBadge(q,q.team===p.team);
  if(!q.dead&&(mode||i)){place(feet,nf++,q.x,q.y+.025,q.z,1,0x526283);if(i!==me&&!m.badge.visible)place(marks,nm++,q.x,q.y+2.98,q.z,1,colors[q.team])}
  m.bubble.visible=!!(mode&&q.inv&&!q.dead);
  m.device.visible=!!(mode&&q.gun===5&&(q.skill||q.power)&&!q.dead);
