@@ -21844,6 +21844,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id: '1108z121', d: '12월 30일 (늦은 밤)', items: ['🐇 페인트 서바이벌이 태블릿에서 훨씬 가벼워졌어요! 느린 기기는 화질을 저절로 맞춰서 끊김을 줄여요', '🏃 방장이 아닌 친구 화면에서도 캐릭터와 페인트 탄이 부드럽게 움직여요', '🎭 직업 8가지와 점프, 경기마다 바뀌는 이벤트도 즐겨 보세요 (시즌 6)'] },
   { id: '1108z120', d: '12월 30일 (밤)', items: ['🏠 페인트 서바이벌에 「친구 방」이 생겼어요! 선생님이 없어도 우리끼리 1대1 · 2대2 · 3대3 방을 열 수 있어요 (한 번에 네 방까지)', '⭐ 방장이 나가도 경기가 끝나지 않아요. 남은 친구가 방장을 이어받아 점수와 시간 그대로 계속해요', '📶 인터넷이 잠깐 끊기면 저절로 다시 들어가요'] },
   { id: '1108z119', d: '12월 30일', items: ['🎨 서쪽에 반월 돔 경기장이 생겼어요! 큰 나무 평상 옆 길을 따라 울타리 틈으로 가면 정문이 나와요', '🚪 정문 앞에서 E(또는 톡)를 누르면 페인트 서바이벌이 열리고, 나오면 다시 정문 앞이에요 · 방탈출 카페에서도 그대로 들어갈 수 있어요', '🌃 처음 경기장이 네온 시티로 바뀌었어요 (옥상 운동장도 고를 수 있어요)'] },
   { id: '1108z118', d: '12월 30일', items: ['🧑‍🏫 문해력 학습지: 쓰는 문제의 답을 선생님이 직접 ✅ 정답으로 바꿔 줄 수 있어요. 점수와 📚 국어력도 같이 올라가요'] },
@@ -39100,7 +39101,7 @@ function rkRender(c, M, B) {
   if (bxSeat(c) < 0 || c.st !== 'play') B.append(el2('p', 'hint', RK_HOW));
 }
 
-const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 6 · 점프와 랜덤 이벤트',url:'./paint/index.html?v=8'};
+const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 6 · 점프와 랜덤 이벤트',url:'./paint/index.html?v=9'};
 window.bwPaintConnect=function(w){
  if(!joined||bgw.game!==BW_PAINT||bgw.frame?.contentWindow!==w||w.location.origin!==location.origin)return null;
  return backend.mode==='firebase'?Object.assign(backend.paintLeague(),{teacher:!!isTeacher,nick:myNick||''}):null
@@ -41302,10 +41303,13 @@ startPreview();
 
 const clock = new THREE.Clock();
 let time = 0;
-let loopAt = 0;
+let loopAt = 0, loopCover = false;
 function loop() {
+  const cover = !!bgw.game && (bgw.game === BW_PAINT || bgw.game === BW_SKEWER); /* 🐢 1108z121 경기장 화면이 마을을 덮는 동안 마을 계산은 1초에 5번만 (태블릿이 경기에 집중하게) */
+  if (cover !== loopCover) { loopCover = cover; renderer.domElement.style.visibility = cover ? 'hidden' : ''; }
+  if (cover) { const n = performance.now(); if (n - loopAt < 200) { requestAnimationFrame(loop); return; } loopAt = n; }
   if (self.__gfxU && !pb3.on) { const n = performance.now(); if (n - loopAt < 30) { requestAnimationFrame(loop); return; } loopAt = n; } /* 🐢 1106i 1초에 30장까지만 */
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.min(clock.getDelta(), cover ? 0.3 : 0.05);
   time += dt;
   if (pb3.on) { if (!pb3.freeze) pb3Update(dt); if (joined) { updatePb(); sendPresence(time); } renderer.render(pb3.scene, pb3.cam); requestAnimationFrame(loop); return; } // 🎮 펫 배틀 중: 마을은 쉬고 배틀 무대만
   if (joined) { updatePlayer(dt); /* 🗑️ 1106m 크기 물약 지움 (szTick 멈춤) */ try { snwTick(dt); } catch (e) { console.warn('snw', e); } try { iceTick(dt); } catch (e) { console.warn('ice', e); } updateJumpMap(); updateStarGame(dt); updateHomeHint(); updateLots(dt); updateLife(dt); }
@@ -41377,7 +41381,7 @@ function loop() {
   updateInteract();
   sendPresence(time);
   try { perfFreeze(); perfLabels(); perfTick(); } catch (e) { } /* ⚡ 1105zj */
-  if (!jwFull() && !(bgw.game && (bgw.game === BW_PAINT || bgw.game === BW_SKEWER))) renderer.render(scene, camera); /* 🎨 1108z119 경기 화면이 덮는 동안도 쉬어요 */ /* 🌙 1108z112 대전 화면이 마을을 가리는 동안은 쉬어요 */
+  if (!jwFull() && !cover) renderer.render(scene, camera); /* 🎨 1108z119 경기 화면이 덮는 동안도 쉬어요 */ /* 🌙 1108z112 대전 화면이 마을을 가리는 동안은 쉬어요 */
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
