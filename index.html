@@ -3292,6 +3292,10 @@ async function createFirebaseBackend(room, { onWarning = () => {}, nick = '', te
           return result.committed
         },
         listen:(id,k,cb,fail)=>D.onValue(path(id,k),s=>cb(s.val()),fail),
+        async renew(id,i,j){
+          const res=await D.runTransaction(path(id,'seat/'+i),v=>v&&v.u===uid&&v.j===j?entry(j):undefined,{applyLocally:false});
+          return res.committed
+        },
         move:(id,i,j)=>D.set(path(id,'seat/'+i),entry(j)),
         send:(id,s)=>D.set(path(id,'frame'),s),
         hold:(id,i)=>D.onDisconnect(path(id,'seat/'+i)).remove().catch(()=>{}), /* 1108z120 인터넷이 끊기면 자리를 바로 비워요 (방장 이어받기가 빨라져요) */
@@ -12801,7 +12805,7 @@ function deptCounter(parent, x, y, z, ry, icon, name, sub, col, run, w = 3.2) { 
 /* ================= 🎨 1108z119 반월 돔 (서쪽 새 부지) — 페인트 서바이벌 경기장 건물
    시안(Banwol-Dome.html · source/arena.js 의 buildDome)의 치수·색·간판을 그대로 옮겼어요. 바꾼 것: 둘레 바닥을 21 → 18.5로 줄여 울타리·백화점과 안 겹치게, 3V3 → 8V8(시즌 4 기본)
    모든 조각을 한 덩어리(색은 꼭짓점 색)로 합쳐 그려서 태블릿에서도 가벼워요. 부딪히는 상자는 따로 둬요
-   길: 큰 나무 평상 → 서쪽 울타리 틈(z 44.5~52.5) → 남쪽 정문. 입장·퇴장은 domeEnter · bgClose(bgw.dome) */
+   길: 큰 나무 평상 → 서쪽 울타리 틈(z 44.5~52.5) → 남쪽 정문. 입장·퇴장은 domeEnter · exitRoom */
 const DOME = { x: -80, z: 24, x0: -100, x1: -61, z0: 4.2, z1: 59.4, gx0: -62, gx1: -57, gz0: 44.9, gz1: 52.1, r: 15.9 };
 const inDomeLand = (x, z) => (x >= DOME.x0 && x <= DOME.x1 && z >= DOME.z0 && z <= DOME.z1) || (x >= DOME.gx0 && x <= DOME.gx1 && z >= DOME.gz0 && z <= DOME.gz1);
 function domeSign(str, fg, bg, w, h) { // 시안의 label(): 글자가 칸에 꽉 차게
@@ -12894,11 +12898,11 @@ function buildDomeExt() {
   round(DOME.r - 0.1, 7, 7); round(13.4, 10.9, 4); round(10, 13.3, 3); round(6.2, 14.9, 2); round(3.9, 15.6, 2);
   add(0, 16.4, 9.8, 1.6, 6.6); for (const k of [-1, 1]) { add(8.5 * k, 17, 2.7, 1.3, 6.3); for (let i = 0; i < 3; i++) add(6 * k, 18 + i * 4, 0.3, 0.3, 4); }
   registerSolids(g, 'dome'); batchStatic(g);
-  addInteract({ pos: new V3(DOME.x, 1, DOME.z + 18.6), r: 4, text: () => bgOpen() ? null : ['🎨 반월 돔 경기장 들어가기', '페인트 서바이벌 · 1대1 ~ 10대10'], run: domeEnter });
+  addInteract({ pos: new V3(DOME.x, 1, DOME.z + 18.6), r: 4, text: () => bgOpen() ? null : ['🎨 반월 돔 경기장 들어가기', '안으로 들어가 친구와 같은 부스에 앉아요'], run: domeEnter });
 }
-function domeEnter() { /* 🎨 정문 → 경기장. 나오면 bgClose 가 정문 앞에 세워요 */
+function domeEnter() {
   if (!joined || bgOpen() || hv.travel) return; if (isFrozen()) { toast('✋ 지금은 잠깐 멈춤이에요', 'info'); return; }
-  bgOpenUrl(BW_PAINT); if (bgOpen()) bgw.dome = true;
+  enterRoom('dome');
 }
 function domeFront() { player.pos.set(DOME.x, 0.15, DOME.z + 26); player.vy = 0; player.heading = Math.PI; if (player.avatar) player.avatar.g.rotation.y = Math.PI; camYaw = 0; camPitch = 0.3; camera.position.set(DOME.x, 7, DOME.z + 37); }
 
@@ -20404,6 +20408,7 @@ function initThxUI() {
    · 저장: state/read {n, g/{장르}} · state/art/{기기번호_시각} {p 그림, ok, at} · state/gym {rope, hit}
    ===================================================================== */
 const ROOMS = {
+  dome: {name:'반월 돔 게임 라운지',icon:'🎮',cx:1450,cz:-265,w:34,d:32,wall:0x29365C,floor:0x475D86,site:null},
   lib: { name: '펫 체육관', icon: '🐾', cx: 1450, cz: 0, w: 28, d: 22, wall: 0xFFF1D6, floor: 0xD8C4A0, site: 'Library' }, // 예전 도서관 (독서 책상은 왼쪽 구석에)
   art: { name: '미술 공방 · 옷 디자인 공모전', icon: '🎨', cx: 1510, cz: 0, w: 32, d: 24, wall: 0xFFE8F2, floor: 0xE8D8C0, site: 'Art' }, // 👗 1102d 넓혀서 공모전장 (예전 20×15)
   gym: { name: '배드민턴장', icon: '🏸', cx: 1580, cz: 0, w: 30, d: 30, wall: 0xDDF3FF, floor: 0xE8F2F4, site: 'Playground' }, // 🏊 1028o 체육관 → 수영장 (방 id는 그대로)
@@ -20982,6 +20987,7 @@ function buildInteriors() {
     addInteract({ pos: new V3(cx - 6, 1, cz + 3), r: 2.2, text: () => roomNow() === 'era' && hist.curEra ? ['시대 퀴즈 📜', `${hist.curEra.icon} ${hist.curEra.n} 시대 문제 풀기`] : null, run: () => hist.curEra && openEraQuiz(hist.curEra) });
     bld.eraQuizLabel = makeLabel(g, ['📜 시대 퀴즈'], 0.6, cx - 6, 2.2, cz + 2);
   }
+  buildDomeBooths(g);
   // 나가는 문
   for (const [id, r] of Object.entries(ROOMS)) addInteract({ pos: new V3(r.cx, 1, r.cz + r.d / 2 - 0.8), r: 2.2, text: () => roomNow() === id ? ['밖으로 나가기 🚪', r.name] : null, run: () => exitRoom(id) });
   registerSolids(g, 'rooms');
@@ -21018,6 +21024,7 @@ async function enterRoom(id) {
   player.pos.set(r.cx, 0.12, r.cz + r.d / 2 - 3.2); player.vy = 0; player.heading = Math.PI; camYaw = 0; camPitch = 0.7;
   camera.position.set(player.pos.x, 7, player.pos.z + 8);
   await sleep(300); $('travelFx').classList.add('hidden'); hv.travel = false;
+  if(id==='dome'){domeWatch();toast('🎮 왼쪽 A 4명 · 오른쪽 B 6명 · 안쪽 C 20명! 같은 부스의 민트색 불이 켜진 의자에서 E 또는 톡','info');return}
   if (id === 'mus') { toast('🏛️ 역사 박물관이에요! 양쪽 전시실에서 연표 보고 사건을 차례대로 놓아요', 'info'); return; }
   if (id === 'gw') { toast(gwOpen() ? `📜 ${S.gw.title || '과거시험'}! 빈 자리(서안)에 앉아 시험지를 펴요` : '📜 과거시험장이에요. 선생님은 앞쪽에서 문제를 올려 시험장을 열어요', 'info'); return; }
   if (id === 'mrc') { toast(mrunOpen() ? `🏃 ${S.mrun.title || '수학 달리기'}! 뒤쪽 의자에 앉아 문제를 풀며 달려요` : '🏃 수학 달리기장이에요. 선생님은 앞쪽 순위판 앞에서 경주를 열어요', 'info'); return; }
@@ -21041,7 +21048,8 @@ async function exitRoom(id) {
   $('travelText').textContent = '🌳 밖으로 나가는 중…'; $('travelFx').classList.remove('hidden');
   await sleep(350);
   let x, z, h;
-  if (id === 'reef') { x = BEACH.pierX1 - 2.6; z = BEACH.pierZ; h = -Math.PI / 2; } // 🤿 선착장 끝으로
+  if(id==='dome'){if(domeChair)bgClose();domeOff.splice(0).forEach(f=>f());x=DOME.x;z=DOME.z+26;h=Math.PI}
+  else if (id === 'reef') { x = BEACH.pierX1 - 2.6; z = BEACH.pierZ; h = -Math.PI / 2; } // 🤿 선착장 끝으로
   else if (/^atl[1-4]$/.test(id)) { x = ROOMS.reef.cx - 7.5 + (+id[3] - 1) * 5; z = ROOMS.reef.cz - 17.5; h = 0; document.getElementById('atlIntro')?.remove(); document.getElementById('atlFin')?.remove(); document.body.classList.remove('atl-siren'); } /* 🔱 1104a 아틀란티스 입구 앞으로 */
   else if (id === 'tny') { const [hx, hz, hr] = SZ_HOLES[SZW.from ?? 0]; x = hx + Math.sin(hr) * 1.4; z = hz + Math.cos(hr) * 1.4; h = hr; } /* 🍄 버섯 집 앞 */
   else if (id === 'pml') { const [gx, gz, hh] = PML_GATE; x = gx + Math.sin(hh) * 2.4; z = gz + Math.cos(hh) * 2.4; h = hh; } /* ⛰️ 1105s 경기장 → 뒷산 꼭대기 문 앞 */
@@ -21844,11 +21852,12 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  {id:'1108z124',d:'12월 30일',items:['🎮 반월 돔 정문으로 들어가 같은 부스에 앉아 보세요. A 4명 · B 6명 · C 최대 20명!', '직업 선택 → 부스 매칭 → 2명부터 방장이 시작! 옥상 운동장과 네온 시티가 넓어졌어요. 모두 새로고침 후 입장하세요.']},
   { id: '1108z123', d: '12월 30일', items: ['🚩 페인트 시즌 7! 영역전에 깃발 탈환전, 왕을 지켜라, 감염전, 거점 점령전이 추가됐어요.', '반월 돔에서 경기 방식을 골라 보세요. 친구 방과 학급 경기는 방장이 고른 방식으로 진행해요. 모두 마을을 새로고침한 뒤 입장하세요.'] },
   { id: '1108z122', d: '12월 30일 (늦은 밤)', items: ['🏃 페인트 서바이벌 러너의 기술 이름이 「2단 점프」로 바뀌었어요 (점프 단추와 헷갈리지 않게)'] },
   { id: '1108z121', d: '12월 30일 (늦은 밤)', items: ['🐇 페인트 서바이벌이 태블릿에서 훨씬 가벼워졌어요! 느린 기기는 화질을 저절로 맞춰서 끊김을 줄여요', '🏃 방장이 아닌 친구 화면에서도 캐릭터와 페인트 탄이 부드럽게 움직여요', '🎭 직업 8가지와 점프, 경기마다 바뀌는 이벤트도 즐겨 보세요 (시즌 6)'] },
   { id: '1108z120', d: '12월 30일 (밤)', items: ['🏠 페인트 서바이벌에 「친구 방」이 생겼어요! 선생님이 없어도 우리끼리 1대1 · 2대2 · 3대3 방을 열 수 있어요 (한 번에 네 방까지)', '⭐ 방장이 나가도 경기가 끝나지 않아요. 남은 친구가 방장을 이어받아 점수와 시간 그대로 계속해요', '📶 인터넷이 잠깐 끊기면 저절로 다시 들어가요'] },
-  { id: '1108z119', d: '12월 30일', items: ['🎨 서쪽에 반월 돔 경기장이 생겼어요! 큰 나무 평상 옆 길을 따라 울타리 틈으로 가면 정문이 나와요', '🚪 정문 앞에서 E(또는 톡)를 누르면 페인트 서바이벌이 열리고, 나오면 다시 정문 앞이에요 · 방탈출 카페에서도 그대로 들어갈 수 있어요', '🌃 처음 경기장이 네온 시티로 바뀌었어요 (옥상 운동장도 고를 수 있어요)'] },
+  { id: '1108z119', d: '12월 30일', items: ['🎨 서쪽에 반월 돔 경기장이 생겼어요! 큰 나무 평상 옆 길을 따라 울타리 틈으로 가면 정문이 나와요', '🚪 정문 앞에서 E 또는 톡으로 라운지에 들어가요', '🌃 처음 경기장이 네온 시티로 바뀌었어요 (옥상 운동장도 고를 수 있어요)'] },
   { id: '1108z118', d: '12월 30일', items: ['🧑‍🏫 문해력 학습지: 쓰는 문제의 답을 선생님이 직접 ✅ 정답으로 바꿔 줄 수 있어요. 점수와 📚 국어력도 같이 올라가요'] },
   { id: '1108z117', d: '12월 29일', items: ['✈️ 새 탈것 「전투기」! 쌍발 불꽃을 뿜으며 하늘을 날아요', '🚁 새 탈것 「헬리콥터」! 두두두두 큰 날개가 돌아요 (둘 다 🚲 탈것 가게에서 누구나 그냥 타요)'] },
   { id: '1108z116', d: '12월 27일', items: ['🆓 소세지 · 접시 · 포크 · 독수리 · 스테고 공룡은 이제 🐚 조개 없이 누구나 탈 수 있어요!', '🌭 소세지가 다리 없이 둥실둥실 떠다녀요'] },
@@ -39103,10 +39112,90 @@ function rkRender(c, M, B) {
   if (bxSeat(c) < 0 || c.st !== 'play') B.append(el2('p', 'hint', RK_HOW));
 }
 
-const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 7 · 경기 방식 5종',url:'./paint/index.html?v=11'};
+// 좌석은 m0r0~4, 경기는 m1r0(A)·1(B)·5~2(C). 같은 좌석을 두 번 차지할 수 없어요.
+const domeSeats=[];
+let domeChair=null,domeBusy=false,domeOff=[];
+function domeWatch(){
+ domeOff.splice(0).forEach(f=>f());
+ if(backend.mode!=='firebase')return;
+ const api=backend.paintLeague();
+ for(let k=0;k<5;k++){
+  let rows={};
+  const refresh=()=>{
+   for(const c of domeSeats.slice(k*6,k*6+6)){
+    const v=rows[c.i];
+    c.taken=!!v&&v.t>api.now()-8000;
+    c.light.visible=!c.taken;
+    c.on.visible=c.taken;
+    if(c===domeChair&&(!c.taken||v.u!==api.uid||v.j!==c.key))bgClose();
+   }
+  };
+  const tick=setInterval(refresh,2000);
+  domeOff.push(()=>clearInterval(tick),api.listen('m0r'+k,'seat',v=>{rows=v||{};refresh()},()=>toast('좌석 연결을 확인해 주세요','info')));
+ }
+}
+function domeStand(){
+ const c=domeChair;if(!c)return;
+ domeChair=null;clearInterval(c.timer);
+ if(c.api)c.api.leave(c.id,c.i);
+ if(roomNow()==='dome')player.pos.set(c.x,.15,c.z+c.side*1.15);
+}
+async function domeSit(c){
+ if(domeBusy||bgOpen()||hv.travel||isFrozen()||roomNow()!=='dome')return;
+ if(c.taken)return toast('이미 친구가 앉았어요. 불이 켜진 빈자리를 찾아요','info');
+ const api=backend.mode==='firebase'?backend.paintLeague():null;
+ domeBusy=true;
+ try{
+  const key=JSON.stringify({chair:c.num,session:Math.random().toString(36).slice(2)});
+  if(api&&!await api.claim(c.id,c.i,key))return toast('친구가 먼저 앉았어요','info');
+  if(hv.travel||roomNow()!=='dome'||bgOpen()||isFrozen()||Math.hypot(player.pos.x-c.x,player.pos.z-c.z)>2.6){api?.leave(c.id,c.i);return}
+  domeChair=c;c.api=api;c.key=key;
+  if(api){
+   api.hold(c.id,c.i);
+   c.timer=setInterval(()=>{if(roomNow()!=='dome'||!bgOpen())return bgOpen()?bgClose():domeStand();
+    api.renew(c.id,c.i,key).then(ok=>{if(!ok&&domeChair===c&&c.key===key)bgClose()}).catch(()=>{if(domeChair===c)bgClose()})
+   },2500)
+  }
+  player.pos.set(c.x,.15,c.z);player.vy=0;player.heading=c.side>0?Math.PI:0;
+  player.avatar.g.rotation.y=player.heading;playAct(player.avatar,'sit');
+  bgOpenUrl(BW_PAINT);
+  if(!bgOpen())return domeStand();
+  $('bgTitle').textContent='🎨 반월 돔 · '+c.booth.label+' · '+c.no+'번 자리';
+  $('bgClose').textContent='✕ 일어나기';
+ }catch(e){domeStand();toast('좌석 연결 실패 · 잠시 후 다시 앉아 주세요','info')}
+ finally{domeBusy=false}
+}
+addEventListener('pagehide',()=>{if(domeChair)bgClose()});
+function buildDomeBooths(g){
+ const r=ROOMS.dome,{cx,cz}=r,o={solid:false},glow={solid:false,emissive:.75};
+ roomShell(g,r);
+ signPlane(g,['BANWOL   /   PAINT LEAGUE'],13,1.75,cx,1.8,cz-15.7,{fg:'#b7ff72',bg:'#122244',stroke:false});
+ for(const s of [-1,1])box(g,.1,.02,12,0x99faff,cx+s*2,.12,cz+8,glow);
+ for(const [label,id,n,dx,dz,color] of [['A 부스','m1r0',2,-7,6,0x43e2ff],['B 부스','m1r1',3,7,6,0xff805e],['C 학급 부스','m1r5',10,0,-7,0xc3ff52]]){
+  const booth={label,id,n},x=cx+dx,z=cz+dz,w=n*2.25+.6;
+  box(g,w+2,.025,6.4,0x202d51,x,.12,z,o);
+  box(g,w,.86,1.55,0x101b39,x,.56,z);
+  box(g,w+.12,.07,1.72,color,x,1,z,glow);
+  makeLabel(g,[label+' · '+n*2+'인','빈 의자에서 E 또는 톡'],.85,x,3.35,z);
+  for(let j=0;j<n;j++)for(const side of [-1,1]){
+   const a=x+(j-(n-1)/2)*2.25,b=z+side*1.6,num=domeSeats.length;
+   box(g,1.56,.85,.12,0x071328,a,1.55,z+side*.16,o);
+   box(g,1.37,.63,.04,0x364e89,a,1.55,z+side*.24,glow);
+   box(g,.96,.05,.3,0x627ead,a,1.07,z+side*.57,o);
+   box(g,.93,.42,.88,0x304066,a,.36,b,o);
+   box(g,.96,.18,.94,color,a,.61,b,o);
+   box(g,.96,.86,.14,0x172746,a,.98,b+side*.45,o);
+   const lamp=c=>box(g,.88,.1,.18,c,a,1.42,b+side*.45,{...glow,name:"DomeLamp"});
+   const c={x:a,z:b,side,booth,num,no:j*2+(side>0?2:1),id:'m0r'+Math.floor(num/6),i:num%6,light:lamp(0x80ffca),on:lamp(0xff485b)};
+   c.on.visible=false;domeSeats.push(c);
+   addInteract({pos:new V3(a,1,b),r:1.65,text:()=>roomNow()==='dome'&&!bgOpen()?[label+' · '+c.no+'번 '+(c.taken?'사용 중':'앉기'),c.taken?'민트색 불이 빈자리예요':'같은 부스끼리 매칭 · 최대 '+n+' 대 '+n]:null,run:()=>domeSit(c)});
+  }
+ }
+}
+const BW_PAINT={icon:'🎨',n:'페인트 서바이벌',d:'시즌 7 · 경기 방식 5종',url:'./paint/index.html?v=12'};
 window.bwPaintConnect=function(w){
- if(!joined||bgw.game!==BW_PAINT||bgw.frame?.contentWindow!==w||w.location.origin!==location.origin)return null;
- return backend.mode==='firebase'?Object.assign(backend.paintLeague(),{teacher:!!isTeacher,nick:myNick||''}):null
+ if(!domeChair||roomNow()!=='dome'||!joined||bgw.game!==BW_PAINT||bgw.frame?.contentWindow!==w||w.location.origin!==location.origin)return null;
+ return backend.mode==='firebase'?Object.assign(backend.paintLeague(),{booth:{...domeChair.booth},teacher:!!isTeacher,nick:myNick||''}):null
 };
 const BW_SKEWER={icon:'🍡',n:'꼬치의 달인',d:'원탁 대전 · 2~35명',url:'./skewer/index.html?v=2'};
 window.bwSkewerConnect=function(w){
@@ -39133,7 +39222,7 @@ function openBoardCafe() { // 🔐 1101c 반월쉼터 = 방탈출 카페 (보드
       const b = el2('button', 'btn lp-btn', '들어가기 🚪'); b.onclick = () => { closeLife(); enterRoom(rk); }; card.append(b); g2.append(card); } box.append(g2);
     box.append(el2('h3', 'lp-sec', '🎲 보드게임 방')); box.append(el2('p', 'hint', '친구들과 함께 앉아서 보드게임을 해요. 방에 들어가 탁자 앞에서 E를 누르면 게임이 열려요.'));
     const grid = el2('div', 'lp-grid'), rooms = [...new Set(BOARD_GAMES.map(G => G.room))];
-    {const c=el2('div','lp-card'),b=el2('button','btn lp-btn','경기장 입장 🎨');c.append(el2('div','lp-icon','🎨'),el2('div','lp-name','페인트 서바이벌'),el2('div','lp-sub','반월 돔 · 경기 방식 5종 · 8 대 8'),b);b.onclick=()=>{closeLife();bgOpenUrl(BW_PAINT)};grid.append(c)}
+
     {const c=el2('div','lp-card'),b=el2('button','btn lp-btn','원탁에 앉기 🍡');c.append(el2('div','lp-icon','🍡'),el2('div','lp-name','꼬치의 달인'),el2('div','lp-sub','학급 캐릭터 · 실시간 대전 · 2~35명'),b);b.onclick=()=>{closeLife();bgOpenUrl(BW_SKEWER)};grid.append(c)}
     for (const rk of rooms) { const R = ROOMS[rk], gs = BOARD_GAMES.filter(G => G.room === rk), card = el2('div', 'lp-card');
       card.append(el2('div', 'lp-icon', R.icon), el2('div', 'lp-name', R.name), el2('div', 'lp-sub', gs.map(G => `${G.icon} ${G.n} · ${G.d}`).join(' / ')));
@@ -39205,7 +39294,9 @@ function bgSitPlay(G, seat, c) {
 }
 function bgClose() {
   if (!bgOpen()) return; const pt = bgw.game === BW_PAINT; if(bgw.game===BW_PAINT){try{bgw.frame.contentWindow.bwStopPaint?.()}catch{}} if ($('bgNew')) $('bgNew').style.display=''; if ($('bgHint')) $('bgHint').style.display = ''; if ($('bgClose')) $('bgClose').textContent = '✕ 일어나기'; bgw.game = null; bgw.el.classList.add('hidden'); bgw.frame.src = 'about:blank'; document.body.classList.remove('bg-open');
-  if (isSeated(player.avatar)) playAct(player.avatar, null); if (bgw.dome) { bgw.dome = false; domeFront(); toast('🎨 경기장 정문이에요! 다시 들어가려면 정문 앞에서 눌러요', 'info'); } else if (pt) toast('🎨 수고했어요! 경기장은 서쪽 반월 돔에서도 들어갈 수 있어요', 'info'); else toast('🎲 재미있었나요? 다른 탁자에서 또 해 봐요', 'info');
+  if(isSeated(player.avatar))playAct(player.avatar,null);
+  if(pt){domeStand();toast('🎮 자리에서 일어났어요. 다른 부스에 앉거나 남쪽 문으로 나가세요','info')}
+  else toast('🎲 재미있었나요? 다른 탁자에서 또 해 봐요','info');
 }
 /* ---------- 🪑 1108z41 앉기 · 만지기: 벤치 · 통나무 의자 · 평상 · 소파 · 책상 의자 등에 가까이 가서 E → 앉아요 (움직이면 일어나요)
    🥁 큰북 · 🎹 피아노 · 📺 텔레비전 · 🥤 자판기 · ☎️ 전화 부스 · 🪣 우물 · 📮 우체통(감사 글) 도 E로 만질 수 있어요
