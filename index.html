@@ -1777,6 +1777,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <h3>🏆 우리 반 시상식</h3>
     <p class="hint">뒷산 아래 시상식장에서 열어요. 상을 적어 두고 <b>시상식 시작</b> → 아래 진행 막대로 입장 → 호명 → 트로피 수여 → 단체사진 → 엔딩을 넘겨요. 음악은 이 기기에서만 나와요 (학생 기기는 같은 장면만).</p>
     <div class="row-center wrap"><label>학급 이름 <input id="awCls" class="tinput" maxlength="30" style="width:12em"></label><label>마지막 문구 <input id="awMsgIn" class="tinput" maxlength="40" style="width:16em"></label></div>
+    <p class="hint" id="awDirN"></p>
     <div id="awListBox"></div>
     <div class="row-center wrap"><button class="btn" id="awRec" type="button" style="background:#E8F0FF">📊 기록으로 상 추천</button><button class="btn" id="awAdd" type="button" style="background:#fff">➕ 상 추가</button><button class="btn" id="awSave" type="button" style="background:#E3F6DC">💾 상 목록 저장</button><button class="btn" id="awGo" type="button" style="background:#FFD23C;font-size:18px">🎬 시상식 시작</button></div>
 
@@ -2773,7 +2774,7 @@ function normalize(v) {
     crs: Object.fromEntries(Object.entries(plainObj(v.crs)).filter(([, x]) => x && typeof x === 'object').map(([u, x]) => [u, { g: String(x.g || ''), q: x.q | 0, a: +x.a || 0, p: +x.p || 73, at: +x.at || 0 }])),
     lnt: (() => { const a = plainObj(v.lnt); return a.on ? { on: true, id: String(a.id || '').slice(0, 40), at: +a.at || 0, seed: a.seed | 0, allbg: a.allbg === true } : null; })(), /* 🏮 1108z93 */
     lntu: Object.fromEntries(Object.entries(plainObj(v.lntu)).filter(([u, x]) => u.length <= 128 && x && typeof x.id === 'string').map(([u, x]) => [u, { id: String(x.id).slice(0, 40), at: +x.at || 0 }])),
-    awl: (Array.isArray(v.awl) ? v.awl : Object.values(plainObj(v.awl))).filter(x => x && x.n).slice(0, 40).map(x => ({ n: String(x.n).slice(0, 30), u: String(x.u || ''), r: String(x.r || '').slice(0, 300) })),
+    awl: (Array.isArray(v.awl) ? v.awl : Object.values(plainObj(v.awl))).filter(x => x && x.n).slice(0, 40).map(x => ({ n: String(x.n).slice(0, 30), u: String(x.u || ''), nm: cleanNick(x.nm), r: String(x.r || '').slice(0, 300) })),
     ssnd: (() => { const o = plainObj(v.ssnd), r = {}; for (const k of ['s1', 's2', 'fin']) { const x = o[k]; if (x && Number.isInteger(x.f) && Number.isInteger(x.t) && x.t >= x.f) r[k] = { f: x.f, t: x.t }; } return Object.keys(r).length ? r : null; })(), /* 🗓️ 1108z87 시즌 날짜 */
     cmk: Object.fromEntries(Object.entries(plainObj(v.cmk)).filter(([u, x]) => ANON_ID.test(u) && x && Number.isInteger(x.p)).slice(0, 80).map(([u, x]) => [u, { p: Math.max(CMK_MIN, Math.min(CMK_MAX, x.p)), n: String(x.n || '').slice(0, 12), at: +x.at || 0 }])), /* 🛒 1108z84 디자이너 마켓 */
     cmkp: Object.fromEntries(Object.entries(plainObj(v.cmkp)).filter(([u]) => ANON_ID.test(u)).map(([u, B]) => [u, Object.fromEntries(Object.entries(plainObj(B)).filter(([b, x]) => ANON_ID.test(b) && x).slice(0, 60).map(([b, x]) => [b, { p: Math.max(0, Math.min(CMK_MAX, x.p | 0)), at: +x.at || 0 }]))])),
@@ -16869,8 +16870,8 @@ function initTpTabs() {
   $('tpMhKws')?.addEventListener('click', () => { closeModals(); const el = kwsEl(); el.classList.remove('hidden'); kws.on = true; kws.ro = false; kwsPickNo(); }); $('tpMhGo')?.addEventListener('click', () => { closeModals(); try { enterRoom('kst'); } catch (e) { console.warn(e); } }); /* 🗂️ 1108z87 */
   $('awRec')?.addEventListener('click', () => openAwRec().catch(e => { console.warn(e); toast('기록을 모으지 못했어요', 'warn'); }));
   $('awAdd')?.addEventListener('click', () => { (awW.edit ||= []).push({ n: '', u: '', r: '' }); fillAwPanel(false); });
-  $('awSave')?.addEventListener('click', () => { const L = (awW.edit || []).filter(x => (x.n || '').trim()).map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', r: (x.r || '').trim().slice(0, 300) })); adminDo({ awl: L.length ? L : null }, `🏆 상 ${L.length}개를 저장했어요`); });
-  $('awGo')?.addEventListener('click', async () => { const L = (awW.edit || []).filter(x => (x.n || '').trim()); if (L.length && JSON.stringify(L) !== JSON.stringify(awList())) await backend.adminUpdate({ awl: L.map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', r: (x.r || '').trim().slice(0, 300) })) }); awStart(); });
+  $('awSave')?.addEventListener('click', () => { const L = awClean(awW.edit); adminDo({ awl: L.length ? L : null }, `🏆 상 ${L.length}개를 저장했어요`); });
+  $('awGo')?.addEventListener('click', async () => { const L = awClean(awW.edit); if (L.length && JSON.stringify(L) !== JSON.stringify(awClean(awList()))) await backend.adminUpdate({ awl: L }); awStart(); });
   $('tpSsnDSave')?.addEventListener('click', ssnDSave); $('tpSsnDReset')?.addEventListener('click', () => adminDo({ ssnd: null }, '↩️ 시즌 날짜를 처음대로 돌렸어요').then(() => setTimeout(ssnDFill, 400)));
   $('tpMhAdm')?.addEventListener('click', () => { closeModals(); kwsTeacher(); }); /* 🗂️ 1108z102 문해력 관리창을 관리 화면 📚 과목 마을 → 📖 국어에서도 열어요 */
   $('tpMhBig')?.addEventListener('click', async () => { closeModals(); await mhLoad(); await mhCfg(); mhBig(kws.mt || 1); }); /* 📺 1108s */
@@ -21853,6 +21854,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id:'1108z129', d:'12월 31일', items:['🏆 (선생님) 시상식 「학생 고르기」에 지금 접속하지 않은 친구도 모두 나와요'] },
   { id:'1108z128', d:'12월 31일', items:['👁 반월 돔 페인트 경기에 1인칭 모드가 생겼어요! 경기 중 왼쪽 위 단추(컴퓨터는 V)로 언제든 바꿔요','⏱ 경기 시간을 1분 30초 · 2분 · 3분 · 5분 가운데에서 골라요. 선생님이 방장이면 경기 중에 30초씩 늘릴 수 있어요','🎬 화면이 부드럽게 돌아가고, 경기 시작과 끝 장면이 멋져졌어요. 발사 단추를 누른 채 밀어도 화면이 돌아요'] },
   { id: '1108z127', d: '12월 30일 (늦은 밤)', items: ['🏷️ 페인트 서바이벌에서 친구 닉네임이 머리 위에 보여요! 기다리는 화면에는 팀별 이름도 나와요', '📶 인터넷이 잠깐 끊겨도 경기에서 쫓겨나지 않아요. 자리도 저절로 다시 잡아요', '👑 선생님이 부스에 들어오면 선생님이 방장이 되고, 선생님이 고른 경기로 바뀌어요 · ✋ 잠깐 멈춤을 하면 경기 시계도 멈춰요. 모두 새로고침 후 입장하세요'] },
   {id:'1108z126',d:'12월 30일',items:['👑 우니쌤을 잡아라! 선생님이 반월 돔 빈 부스에서 먼저 경기 방식을 고르고 매칭해요. 학생은 같은 부스에 앉아 매칭하세요.','90초 안에 쌤의 체력 3칸을 세 번 깎으면 학생 팀 성공! 12초마다 미니맵에 왕관이 3초 동안 보여요. 전원 새로고침 후 입장하세요.']},
@@ -39579,6 +39581,12 @@ const awW = { cam: null, look: null, fov: 42, env: null, prev: null, conf: null,
 const awYr = () => awS()?.yr || new Date().getFullYear();
 const awCls = () => awS()?.cls || '반월초 5학년 1반';
 const awNick = (u) => { if (!u) return ''; if (u === backend?.uid) return cleanNick(myNick) || '나'; const r = remotes.get(u); return nickOf(u, r?.target) || S.nick?.[u] || '친구'; };
+/* 1108z129 상 받는 학생: u(계정)와 nm(닉네임)을 함께 적어요. 접속하지 않아도 이름이 나오고, 다른 계정으로 들어와도 닉네임이 같으면 그 학생이 무대로 나와요 */
+const awClean = (L) => (L || []).filter(x => (x?.n || '').trim()).map(x => ({ n: x.n.trim().slice(0, 30), u: x.u || '', nm: cleanNick(x.nm || (x.u ? awNickOr(x.u) : '')), r: (x.r || '').trim().slice(0, 300) }));
+const awNickOr = (u) => { const n = awNick(u); return n === '친구' || n === '나' ? '' : n; };
+const awUid = (x) => { if (!x) return null; const me2 = backend?.uid; if (x.u && (remotes.has(x.u) || x.u === me2)) return x.u; const k = nickKey(x.nm); if (!k) return x.u || null;
+  if (!isTeacher && nickKey(nickOf(me2, { n: myNick })) === k) return me2; return [...remotes].filter(([u, r]) => !r.target?.t && nickKey(nickOf(u, r.target)) === k).map(([u]) => u).sort()[0] || x.u || null; };
+const awWho = (x) => { if (!x) return ''; const u = awUid(x), n = u ? awNick(u) : ''; return n && n !== '친구' ? n : x.nm || n; };
 function awTeacherUid() { return awS()?.tu || ''; }
 function awAvatarOf(u) { if (!u) return null; if (u === backend?.uid) return player.avatar; return remotes.get(u)?.a || null; }
 /* 👥 참가자: 시작할 때 접속한 학생 → 자리 번호 고정 (뒤늦게 온 학생은 남은 자리) */
@@ -39631,8 +39639,8 @@ function awProp(a, kind) { // 🏆 손에 든 작은 트로피 ('raise' = 오른
 function awPlace(a, x, y, z, ry, sc = 1) { if (!a) return; a.g.position.set(x, y, z); a.g.rotation.y = ry; a.g.visible = true; a.g.scale.setScalar(sc); if (a.badge) a.badge.visible = false; if (a.glow) a.glow.visible = false; if (a.tlAura) a.tlAura.visible = false; if (a.ttFx) a.ttFx.g.visible = false; for (const c of a.g.children) if (c.material === tlRingMat) c.visible = false; } /* 무대 위 인물은 시안처럼 조금 크게 · 선생님 금빛 아우라·고리는 잠깐 숨겨요 */
 /* 단계마다 모든 아바타 자리 · 자세 (모든 화면이 같은 규칙으로 계산해요) */
 function awPoseTick(dt) {
-  const A = awS(); if (!A) return; const t = awT(), ph = A.ph, seats = awSeatMap(), tu = A.tu, L = awList(), cur = L[A.i | 0], win = (ph === 'call' || ph === 'award') ? cur?.u : null;
-  const photo = ['photo', 'shot', 'end'].includes(ph) ? awPhotoMap() : null, winners = new Set(L.map(x => x.u));
+  const A = awS(); if (!A) return; const t = awT(), ph = A.ph, seats = awSeatMap(), tu = A.tu, L = awList(), cur = L[A.i | 0], win = (ph === 'call' || ph === 'award') ? awUid(cur) : null;
+  const photo = ['photo', 'shot', 'end'].includes(ph) ? awPhotoMap() : null, winners = new Set(photo ? L.map(awUid) : []);
   const all = new Map(); if (player.avatar && backend) all.set(backend.uid, player.avatar); for (const [u, r] of remotes) all.set(u, r.a);
   for (const [u, a] of all) {
     let P = null, pose = 'stand', ry = 0, prop = null, sc = 1;
@@ -39703,7 +39711,7 @@ function awScreenTick() {
   const A = awS(); if (!A) { awScreen(['2026 우리 반 시상식', '한 해 동안 반짝반짝 빛난 5학년 1반']); return; }
   const L = awList(), cur = L[A.i | 0], t = awT(), yr = awYr();
   if (A.ph === 'enter') awScreen([`${yr} 우리 반 시상식`, `한 해 동안 반짝반짝 빛난 ${awCls().replace(/^.*?(\d학년)/, '$1')}`]);
-  else if (A.ph === 'call' || A.ph === 'award') { const nm = awNick(cur?.u); if (A.ph === 'call' && t < 2.2) awScreen([cur?.n || '', '두구두구…'], { cols: ['#FFD54A', 'rgba(255,246,226,0.55)'] }); else awScreen([cur?.n || '', nm], { sizes: [118, 128], noDots: true }); }
+  else if (A.ph === 'call' || A.ph === 'award') { const nm = awWho(cur); if (A.ph === 'call' && t < 2.2) awScreen([cur?.n || '', '두구두구…'], { cols: ['#FFD54A', 'rgba(255,246,226,0.55)'] }); else awScreen([cur?.n || '', nm], { sizes: [118, 128], noDots: true }); }
   else if (A.ph === 'end' && t >= 5) awScreen([awCls()], { sizes: [112], top: 1 });
   else awScreen([`${yr} 우리 반 시상식`, awCls()], { top: 1, sizes: [96, 74] }); /* 📸 사진·엔딩: 뒷줄 머리 위로 보이게 글자를 위쪽에 */
 }
@@ -39794,8 +39802,8 @@ function awBar(force) {
   const btn = (t, bg, fn, id) => { const b = el2('button', 'btn', t); b.style.background = bg; b.onclick = fn; if (id) b.id = id; bar.append(b); return b; };
   const info = el2('div', 'aw-info'); bar.append(info);
   if (A.ph === 'enter') { info.textContent = `🎪 입장 · 학생들이 객석에 앉았어요 (${awSeatMap().size}명)`; btn(L.length ? `🥁 첫 상 호명 (${L[0].n})` : '📸 단체사진 준비', '#FFD23C', () => L.length ? awSet({ ph: 'call', i: 0 }) : awPhotoReady()); }
-  else if (A.ph === 'call') { info.textContent = `🥁 ${i + 1}/${L.length} ${L[i]?.n || ''} · ${awNick(L[i]?.u)} 무대로 나와요`; btn('🏆 트로피 수여', '#FFD23C', () => awSet({ ph: 'award' })); }
-  else if (A.ph === 'award') { info.innerHTML = ''; info.append(el2('b', '', `🏆 ${L[i]?.n || ''} · ${awNick(L[i]?.u)}`), el2('div', 'aw-reason', L[i]?.r || '(상장 내용을 읽어 주세요)'));
+  else if (A.ph === 'call') { info.textContent = `🥁 ${i + 1}/${L.length} ${L[i]?.n || ''} · ${awWho(L[i])} 무대로 나와요`; btn('🏆 트로피 수여', '#FFD23C', () => awSet({ ph: 'award' })); }
+  else if (A.ph === 'award') { info.innerHTML = ''; info.append(el2('b', '', `🏆 ${L[i]?.n || ''} · ${awWho(L[i])}`), el2('div', 'aw-reason', L[i]?.r || '(상장 내용을 읽어 주세요)'));
     if (i + 1 < L.length) btn(`▶ 다음 상 (${L[i + 1].n})`, '#FFD23C', () => awSet({ ph: 'call', i: i + 1 })); else btn('📸 단체사진 준비', '#FFD23C', awPhotoReady); }
   else if (A.ph === 'photo' || A.ph === 'shot') { const ids = Object.keys(A.ps || {}).filter(u => u !== 'T'), names = ids.map(awNick), ros = rosterNames(), miss = ros.filter(n => !names.includes(n)), dup = names.filter((n, k) => names.indexOf(n) !== k), extra = ros.length ? names.filter(n => !ros.includes(n)) : [];
     info.textContent = `📸 단체사진 ${ids.length}명 + 선생님${miss.length ? ` · 빠진 학생: ${miss.join(', ')}` : ' · 명단 모두 있어요'}${dup.length ? ` · 같은 이름: ${[...new Set(dup)].join(', ')}` : ''}${extra.length ? ` · 명단에 없는 이름: ${extra.join(', ')}` : ''}`;
@@ -39850,8 +39858,8 @@ async function awRecCalc() {
 }
 function awRecPlan(M) { /* 상마다 아직 상을 안 받은 학생 중 1등 → 한 명당 한 상 · 남은 학생은 선생님 특별상 칸 */
   const used = new Set(), rows = [];
-  for (const [k, n, f, why] of AW_REC) { const best = M.filter(m => f(m) > 0 && !used.has(m.u)).sort((a, b) => f(b) - f(a) || a.name.localeCompare(b.name, 'ko'))[0]; if (!best) continue; used.add(best.u); rows.push({ n: n.replace(/^\S+\s/, ''), u: best.u, r: why(k === 'mh' ? best.mh : f(best), best) }); }
-  for (const m of M.filter(m => !used.has(m.u)).sort((a, b) => a.name.localeCompare(b.name, 'ko'))) rows.push({ n: '선생님 특별상', u: m.u, r: '' });
+  for (const [k, n, f, why] of AW_REC) { const best = M.filter(m => f(m) > 0 && !used.has(m.u)).sort((a, b) => f(b) - f(a) || a.name.localeCompare(b.name, 'ko'))[0]; if (!best) continue; used.add(best.u); rows.push({ n: n.replace(/^\S+\s/, ''), u: best.u, nm: best.name, r: why(k === 'mh' ? best.mh : f(best), best) }); }
+  for (const m of M.filter(m => !used.has(m.u)).sort((a, b) => a.name.localeCompare(b.name, 'ko'))) rows.push({ n: '선생님 특별상', u: m.u, nm: m.name, r: '' });
   return rows;
 }
 async function openAwRec() {
@@ -40032,13 +40040,36 @@ function lntTick(dt) {
   if (isTeacher && !$('teacherPanel')?.classList.contains('hidden')) fillLntBox();
 }
 $('lntBtn')?.addEventListener('click', () => lntOpen());
+/* 1108z129 학생 고르기 목록: 📝 명단 + 저장된 가방(지금까지 들어온 모든 학생) + 접속 중. 같은 닉네임은 하나로 (접속 중 → 가장 최근 계정)
+   예전에는 '이름을 바꿔 준 학생 + 지금 접속한 학생'만 나와서 나머지가 빠졌어요 */
+function awDir() {
+  const by = new Map(), put = (u, name, at) => { const k = nickKey(name); if (!k) return; const o = by.get(k); if (!o || at > o.at) by.set(k, { u, name, at }); };
+  for (const [u, x] of Object.entries(awW.dir || {})) if (u !== backend?.uid && S.nick?.[u] !== '') put(u, S.nick?.[u] || x.nk, x.at);
+  for (const u of Object.keys(S.nick || {})) if (S.nick[u] && u !== backend?.uid) put(u, S.nick[u], awW.dir?.[u]?.at || 0);
+  for (const [u, r] of remotes) if (!r.target?.t) put(u, nickOf(u, r.target), Infinity);
+  const ros = rosterNames(); for (const nm of ros) if (!by.has(nickKey(nm))) by.set(nickKey(nm), { u: '', name: nm, at: -1 });
+  const inR = new Set(ros.map(nickKey)); return [...by.entries()].map(([k, p]) => ({ ...p, ros: inR.has(k) })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+}
+function awFillSel(sel, x) {
+  const L = awDir(), ros = L.some(p => p.ros), val = (p) => p.u || 'n:' + p.name, nk0 = nickKey(x.nm || (x.u && (S.nick?.[x.u] || awW.dir?.[x.u]?.nk))), cur = nk0 && L.find(p => nickKey(p.name) === nk0) || L.find(p => p.u && p.u === x.u); sel.textContent = ''; sel.append(new Option('학생 고르기', ''));
+  const grp = (label, G) => { if (!G.length) return; let box = sel; if (label) { box = document.createElement('optgroup'); box.label = label; sel.append(box); } for (const p of G) box.append(new Option(p.name + (p.at === Infinity ? ' 🟢' : ''), val(p))); };
+  if (ros) { grp('우리 반 명단', L.filter(p => p.ros)); grp('명단에 없는 닉네임', L.filter(p => !p.ros)); } else grp('', L);
+  if (cur) { x.u = cur.u; x.nm = cur.name; sel.value = val(cur); } else if (x.u || x.nm) { const v = x.u || 'n:' + x.nm; sel.append(new Option(x.nm || awNick(x.u), v)); sel.value = v; } else sel.value = '';
+}
+function awSels() { const box = $('awListBox'); if (!box || box.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return; box.querySelectorAll('select').forEach((sel, k) => { const x = awW.edit?.[k]; if (x) awFillSel(sel, x); }); const n = $('awDirN'), L = awDir(); if (n) n.textContent = `👥 고를 수 있는 학생 ${L.length}명${rosterNames().length ? ` (명단 ${L.filter(p => p.ros).length}명)` : ''} · 🟢 = 지금 접속 중`; }
+async function awDirLoad() { /* 가방 목록은 2분에 한 번만 새로 읽어요 */
+  awSelsSoon(); if (backend?.mode !== 'firebase' || !isTeacher || awW.dirBusy || Date.now() - (awW.dirAt || 0) < 120000) return; awW.dirBusy = true;
+  try { const v = await backend.rawGet(`rooms/${currentRoom}/bags`); if (v) { awW.dir = Object.fromEntries(Object.entries(v).map(([u, x]) => [u, { nk: cleanNick(x?.nk), at: +x?.at || 0 }])); awW.dirAt = Date.now(); } } finally { awW.dirBusy = false; }
+  awSels();
+}
+const awSelsSoon = () => setTimeout(awSels, 0);
 function fillAwPanel(reload = true) { /* 🏆 선생님 관리 → 🗓️ 시즌 → 우리 반 시상식 */
   const box = $('awListBox'); if (!box) return; box.textContent = '';
   if ($('awCls') && !$('awCls').value) $('awCls').value = S.awd?.cls || '반월초 5학년 1반'; if ($('awMsgIn') && !$('awMsgIn').value) $('awMsgIn').value = S.awd?.msg || '6학년이 될 너희를 응원해!';
-  const us = new Map(); for (const u of Object.keys(S.nick || {})) if (S.nick[u]) us.set(u, S.nick[u]); for (const [u, r] of remotes) if (!r.target?.t) us.set(u, nickOf(u, r.target) || '친구');
+  awDirLoad();
   if (reload || !awW.edit) awW.edit = awList().map(x => ({ ...x })); const rows = awW.edit;
   const draw = () => { box.textContent = ''; rows.forEach((x, k) => { const r = el2('div', 'row-center wrap aw-row');
-    const sel = document.createElement('select'); sel.className = 'tinput'; sel.style.width = 'auto'; sel.append(new Option('학생 고르기', '')); for (const [u, n] of [...us].sort((a, b) => a[1].localeCompare(b[1], 'ko'))) sel.append(new Option(n, u)); if (x.u && !us.has(x.u)) sel.append(new Option(awNick(x.u), x.u)); sel.value = x.u || ''; sel.onchange = () => { x.u = sel.value; };
+    const sel = document.createElement('select'); sel.className = 'tinput'; sel.style.width = 'auto'; awFillSel(sel, x); sel.onchange = () => { const v = sel.value; x.u = v.startsWith('n:') ? '' : v; x.nm = v ? (v.startsWith('n:') ? v.slice(2) : awDir().find(p => p.u === v)?.name || '') : ''; };
     const nm = document.createElement('input'); nm.className = 'tinput'; nm.placeholder = '상 이름 (예: 끝까지 도전상)'; nm.maxLength = 30; nm.value = x.n || ''; nm.style.width = '13em'; nm.oninput = () => { x.n = nm.value; };
     const rs = document.createElement('textarea'); rs.className = 'tinput'; rs.placeholder = '상장 내용 (선생님이 읽어 줄 말)'; rs.maxLength = 300; rs.rows = 2; rs.value = x.r || ''; rs.style.cssText = 'width:100%;min-height:3em'; rs.oninput = () => { x.r = rs.value; };
     const up = el2('button', 'btn', '⬆️'); up.disabled = !k; up.onclick = () => { rows.splice(k - 1, 0, rows.splice(k, 1)[0]); draw(); }; const del = el2('button', 'btn', '🗑️'); del.onclick = () => { rows.splice(k, 1); draw(); };
