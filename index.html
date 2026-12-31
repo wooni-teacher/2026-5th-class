@@ -1779,7 +1779,7 @@ body.atl-siren::after{content:'🎵 세이렌의 노래에 홀렸어요…';posi
     <div class="row-center wrap"><label>학급 이름 <input id="awCls" class="tinput" maxlength="30" style="width:12em"></label><label>마지막 문구 <input id="awMsgIn" class="tinput" maxlength="40" style="width:16em"></label></div>
     <p class="hint" id="awDirN"></p>
     <div id="awListBox"></div>
-    <div class="row-center wrap"><button class="btn" id="awRec" type="button" style="background:#E8F0FF">📊 기록으로 상 추천</button><button class="btn" id="awAdd" type="button" style="background:#fff">➕ 상 추가</button><button class="btn" id="awSave" type="button" style="background:#E3F6DC">💾 상 목록 저장</button><button class="btn" id="awGo" type="button" style="background:#FFD23C;font-size:18px">🎬 시상식 시작</button></div>
+    <div class="row-center wrap"><button class="btn" id="awRec" type="button" style="background:#E8F0FF">📊 기록으로 상 추천</button><button class="btn" id="awAdd" type="button" style="background:#fff">➕ 상 추가</button><button class="btn" id="awSave" type="button" style="background:#E3F6DC">💾 상 목록 저장</button><button class="btn" id="awPrint" type="button" style="background:#FFF1C9">🖨️ 상장 인쇄</button><button class="btn" id="awGo" type="button" style="background:#FFD23C;font-size:18px">🎬 시상식 시작</button></div>
 
 
     <h3>❄️ 겨울 광장 (대형 트리 · 컬링)</h3>
@@ -16871,6 +16871,7 @@ function initTpTabs() {
   $('awRec')?.addEventListener('click', () => openAwRec().catch(e => { console.warn(e); toast('기록을 모으지 못했어요', 'warn'); }));
   $('awAdd')?.addEventListener('click', () => { (awW.edit ||= []).push({ n: '', u: '', r: '' }); fillAwPanel(false); });
   $('awSave')?.addEventListener('click', () => { const L = awClean(awW.edit); adminDo({ awl: L.length ? L : null }, `🏆 상 ${L.length}개를 저장했어요`); });
+  $('awPrint')?.addEventListener('click', () => { try { awPrint(); } catch (e) { console.warn('aw print', e); toast('상장을 만들지 못했어요 · 새로고침 뒤 다시 눌러 주세요', 'warn'); } });
   $('awGo')?.addEventListener('click', async () => { const L = awClean(awW.edit); if (L.length && JSON.stringify(L) !== JSON.stringify(awClean(awList()))) await backend.adminUpdate({ awl: L }); awStart(); });
   $('tpSsnDSave')?.addEventListener('click', ssnDSave); $('tpSsnDReset')?.addEventListener('click', () => adminDo({ ssnd: null }, '↩️ 시즌 날짜를 처음대로 돌렸어요').then(() => setTimeout(ssnDFill, 400)));
   $('tpMhAdm')?.addEventListener('click', () => { closeModals(); kwsTeacher(); }); /* 🗂️ 1108z102 문해력 관리창을 관리 화면 📚 과목 마을 → 📖 국어에서도 열어요 */
@@ -21854,6 +21855,7 @@ function openStudy() {
 
 // ---------- 📰 업데이트 소식 (날짜별 · 접속하면 새 소식이 있을 때 한 번 보여요) ----------
 const UPDATES = [
+  { id:'1108z130', d:'12월 31일', items:['🖨️ (선생님) 시상식 상 목록을 진짜 종이 상장으로 인쇄할 수 있어요'] },
   { id:'1108z129', d:'12월 31일', items:['🏆 (선생님) 시상식 「학생 고르기」에 지금 접속하지 않은 친구도 모두 나와요'] },
   { id:'1108z128', d:'12월 31일', items:['👁 반월 돔 페인트 경기에 1인칭 모드가 생겼어요! 경기 중 왼쪽 위 단추(컴퓨터는 V)로 언제든 바꿔요','⏱ 경기 시간을 1분 30초 · 2분 · 3분 · 5분 가운데에서 골라요. 선생님이 방장이면 경기 중에 30초씩 늘릴 수 있어요','🎬 화면이 부드럽게 돌아가고, 경기 시작과 끝 장면이 멋져졌어요. 발사 단추를 누른 채 밀어도 화면이 돌아요'] },
   { id: '1108z127', d: '12월 30일 (늦은 밤)', items: ['🏷️ 페인트 서바이벌에서 친구 닉네임이 머리 위에 보여요! 기다리는 화면에는 팀별 이름도 나와요', '📶 인터넷이 잠깐 끊겨도 경기에서 쫓겨나지 않아요. 자리도 저절로 다시 잡아요', '👑 선생님이 부스에 들어오면 선생님이 방장이 되고, 선생님이 고른 경기로 바뀌어요 · ✋ 잠깐 멈춤을 하면 경기 시계도 멈춰요. 모두 새로고침 후 입장하세요'] },
@@ -40040,6 +40042,53 @@ function lntTick(dt) {
   if (isTeacher && !$('teacherPanel')?.classList.contains('hidden')) fillLntBox();
 }
 $('lntBtn')?.addEventListener('click', () => lntOpen());
+/* ---- 🖨️ 1108z130 상장 인쇄: 상 목록 → 한 명당 A4 한 장 (새 창 · 서버에 저장하지 않아요)
+   이름 칸은 비워 두고 아래에 작은 닉네임만. 실명은 새 창에서 눌러 쓰거나 손글씨로 — 쓴 이름은 어디에도 저장하지 않아요. 선생님 이름만 이 기기에 기억해요 */
+const AWP_CSS = `@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#6B7280;color:#2B2420;font-family:'Gowun Batang','Nanum Myeongjo','Batang','바탕',serif}
+#bar{position:sticky;top:0;z-index:9;background:#22304A;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font:600 15px system-ui,'Malgun Gothic',sans-serif}
+#bar label{display:flex;gap:6px;align-items:center}#bar input,#bar select,#bar button{font:inherit;padding:7px 10px;border-radius:9px;border:1px solid #93A0B8;color:#22304A;background:#fff}#bar button{cursor:pointer;border:0}#go{background:#FFD23C!important;font-size:17px!important;padding:9px 18px!important}#bar p{margin:0;width:100%;font-weight:500;font-size:14px;color:#D5DDEC}
+.pg{position:relative;width:210mm;height:296.5mm;margin:18px auto;background:#fff;overflow:hidden;box-shadow:0 4px 18px #0006;break-after:page;page-break-after:always;text-align:center}
+.pg:last-child{break-after:auto;page-break-after:auto}.pg.off{opacity:.28}.pg>svg{position:absolute;inset:0;width:100%;height:100%}
+.in{position:absolute;inset:27mm 27mm 25mm;display:flex;flex-direction:column;align-items:center}
+.no{position:absolute;left:3mm;top:15mm;font-size:13pt}.em{width:29mm;height:29mm}.ti{font-size:47pt;font-weight:700;letter-spacing:.5em;margin:4mm -.5em 0 0;line-height:1.2}
+.aw{font-size:27pt;font-weight:700;margin-top:8mm;line-height:1.3;word-break:keep-all;max-width:100%}.aw:before,.aw:after{content:'';display:block;height:.5mm;width:58mm;margin:3mm auto;background:var(--l)}
+.wh{align-self:flex-end;margin-top:7mm;font-size:17pt;display:flex;gap:4mm;align-items:flex-end}.nm{min-width:46mm;min-height:1.4em;border-bottom:.35mm solid #9A8F80;font-size:21pt;font-weight:700;letter-spacing:.12em}
+.nk{align-self:flex-end;font-size:9.5pt;color:#8A8074;margin-top:1.5mm}.tx{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}.tx p{margin:0;font-size:21pt;line-height:1.85;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance;white-space:pre-line}
+.dt{font-size:16pt;margin-top:4mm}.by{font-size:18.5pt;font-weight:700;margin-top:7mm;display:flex;gap:4mm;align-items:center;white-space:nowrap}.tn{min-width:30mm;letter-spacing:.2em;min-height:1.3em}.st{width:15mm;height:15mm;border:.35mm dashed #C9BFB0;border-radius:50%;font-size:9pt;color:#B5AA9A;display:grid;place-items:center;font-weight:400}
+[contenteditable]{outline:0;border-radius:4px}[contenteditable]:hover{background:#FFF6D6}[contenteditable]:focus{background:#FFEFB0}.x{position:absolute;right:4mm;top:4mm;z-index:3;font:600 14px system-ui,sans-serif;padding:6px 10px;border:0;border-radius:8px;background:#22304A;color:#fff;cursor:pointer}
+body.gold .in{bottom:41mm}body.plain .no{left:0;top:0}body.plain .pg>svg,body.plain .em{display:none}body.plain .in{inset:44mm 34mm 40mm}body.plain .ti{margin-top:0}body.plain .aw{margin-top:5mm}
+@media print{body{background:#fff}#bar,.x,.pg.off{display:none!important}.st{visibility:hidden}.pg{margin:0;box-shadow:none}[contenteditable]{background:none!important}.nm:not(:empty){border-color:transparent}}`;
+function awpFrame(kind, k) { /* 테두리: gold = 금빛 이중 테두리 · fun = 물감 방울과 색종이 (장마다 색이 조금씩 달라요) */
+  if (kind === 'fun') { const C = ['#FF6B6B', '#FFB627', '#35B37E', '#3D9BFF', '#9B6BFF', '#FF7FBF']; let sd = 77 + k * 131; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647, o = [];
+    for (let i = 0; i < 120; i++) { const side = i % 4, d = 5 + rn() * 13, p = rn(), x = side === 0 ? d : side === 1 ? 210 - d : 5 + p * 200, y = side === 2 ? d : side === 3 ? 297 - d : 5 + p * 287, c = C[(i + k) % 6], s = 1.3 + rn() * 2.1, a = rn() * 360 | 0; o.push(i % 3 === 0 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(s * 0.8).toFixed(1)}" fill="${c}"/>` : i % 3 === 1 ? `<rect x="${(x - s).toFixed(1)}" y="${(y - s / 2).toFixed(1)}" width="${(s * 2).toFixed(1)}" height="${s.toFixed(1)}" rx=".4" fill="${c}" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"/>` : `<path d="M${(x - s).toFixed(1)} ${y.toFixed(1)}q${(s / 2).toFixed(1)} ${(-s).toFixed(1)} ${s.toFixed(1)} 0t${s.toFixed(1)} 0" stroke="${c}" stroke-width=".9" fill="none" stroke-linecap="round" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"/>`); }
+    return `<svg viewBox="0 0 210 297">${o.join('')}<rect x="20" y="20" width="170" height="257" rx="7" fill="#fff" stroke="${C[k % 6]}" stroke-width="1.3"/><rect x="22.5" y="22.5" width="165" height="252" rx="5.2" fill="none" stroke="${C[(k + 2) % 6]}" stroke-width=".45" stroke-dasharray="2.4 1.6"/></svg>`; }
+  const cor = (x, y, a) => `<g transform="translate(${x} ${y}) scale(${a})"><path d="M0 26V8Q0 0 8 0H26" fill="none" stroke="#B9892B" stroke-width="1.5"/><path d="M4 21V10Q4 4 10 4H21M4 21q5 0 5-5t-5-5M21 4q0 5-5 5t-5-5" fill="none" stroke="#D9B25A" stroke-width=".9"/><circle cx="10.5" cy="10.5" r="1.7" fill="#B9892B"/><path d="M13.5 13.5q5-.5 7 3.5-4.5 1-7-3.5zM13.5 13.5q-.5 5 3.5 7 1-4.5-3.5-7z" fill="#D9B25A"/></g>`;
+  return `<svg viewBox="0 0 210 297"><rect x="9" y="9" width="192" height="279" fill="#FFFDF6" stroke="#B9892B" stroke-width="1.6"/><rect x="12" y="12" width="186" height="273" fill="none" stroke="#D9B25A" stroke-width=".5"/><path d="M42 15.5H168M42 281.5H168M15.5 42V255M194.5 42V255" stroke="#D9B25A" stroke-width=".9" stroke-dasharray="3 1.6 .8 1.6"/>${cor(15.5, 15.5, '1 1')}${cor(194.5, 15.5, '-1 1')}${cor(15.5, 281.5, '1 -1')}${cor(194.5, 281.5, '-1 -1')}</svg>`;
+}
+const awpEmblem = () => { const leaf = []; for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const a = (0.25 + i * 0.36) * s, x = 50 + Math.sin(Math.PI - a) * 39, y = 52 - Math.cos(Math.PI - a) * 39; leaf.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8.5" ry="3.8" fill="${i % 2 ? '#8DB36A' : '#6F9A4E'}" transform="rotate(${(-a * 57.3 + s * 28).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`); }
+  return `<svg class="em" viewBox="0 0 100 100">${leaf.join('')}<path d="M34 26H66V42Q66 60 50 62 34 60 34 42Z" fill="#F2BC3B"/><path d="M34 31H25Q24 47 37 50M66 31H75Q76 47 63 50" fill="none" stroke="#D79B22" stroke-width="4"/><path d="M46 61H54V71H46Z" fill="#D79B22"/><rect x="37" y="70" width="26" height="8" rx="2" fill="#8A5A2B"/><path d="M50 32l3.2 6.6 7.2 1-5.2 5 1.2 7.2L50 48.4l-6.4 3.4 1.2-7.2-5.2-5 7.2-1z" fill="#fff"/></svg>`; };
+function awpText(r) { const s = String(r || '').trim(); if (!s) return '위 어린이는 한 해 동안 밝은 모습으로 우리 반을 더욱 빛나게 해 주었습니다. 이에 이 상을 드립니다.'; const a = /^위\s*(어린이|학생|사람)/.test(s) ? s : '위 어린이는 ' + s; return /상을\s*(드립니다|줍니다|수여합니다|드려요)/.test(s) ? a : a.replace(/[.\s]*$/, (m) => /[!?~]$/.test(a) ? ' ' : '. ') + '이에 이 상을 드립니다.'; }
+function awPrint() {
+  const L = awClean(awW.edit); if (!L.length) return toast('상 이름을 먼저 적어 주세요', 'warn');
+  const w = window.open('', '_blank'); if (!w) return toast('새 창이 막혔어요 · 주소창 오른쪽에서 팝업을 허용하고 다시 눌러 주세요', 'warn');
+  const d = w.document, cls = ($('awCls')?.value || '').trim() || awCls(), now = new Date(), day = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`, grade = cls.replace(/^.*?(?=\d+\s*학년)/, ''), book = nmBookGet();
+  d.open(); d.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>우리 반 상장</title><style>${AWP_CSS}</style></head><body><div id="bar"><button id="go">🖨️ 인쇄하기</button><label>모양 <select id="kd"><option value="gold">금빛 테두리</option><option value="fun">알록달록</option><option value="plain">상장 용지용 (글자만)</option></select></label><label>날짜 <input id="dy" size="14" maxlength="24"></label><label>보내는 이 <input id="cl" size="20" maxlength="40"></label><label>선생님 이름 <input id="tn" size="8" maxlength="12" placeholder="비워도 돼요"></label><button id="rn" hidden>📒 이 기기의 실명표로 이름 채우기</button><p>노란색으로 바뀌는 글자는 눌러서 고칠 수 있어요. 이름 칸을 비워 두면 줄만 인쇄돼서 손으로 쓰면 돼요. 여기서 쓴 학생 이름은 저장되지 않아요.</p></div><main></main></body></html>`); d.close();
+  const q = (s) => d.querySelector(s), all = (s) => [...d.querySelectorAll(s)], E = (tag, c, txt) => { const e = d.createElement(tag); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }, ed = (e, tip) => { e.contentEditable = 'true'; e.spellcheck = false; e.title = tip || '눌러서 고쳐요'; e.onkeydown = (ev) => { if (ev.key === 'Enter' && !e.closest('.tx')) ev.preventDefault(); }; return e; };
+  L.forEach((x, k) => { const nick = awWho(x), pg = E('section', 'pg'), box = E('div', 'in'), wh = E('div', 'wh'), tx = E('div', 'tx'), by = E('div', 'by'), nm = ed(E('span', 'nm'), '이름 쓰기'); nm.dataset.k = nickKey(nick);
+    wh.append(ed(E('span', '', grade)), nm); tx.append(ed(E('p', '', awpText(x.r)))); by.append(E('span', 'cl'), E('span', 'tn'), E('span', 'st', '도장'));
+    box.append(E('div', 'no', `제 ${k + 1} 호`)); box.insertAdjacentHTML('beforeend', awpEmblem()); box.append(E('div', 'ti', '상장'), ed(E('div', 'aw', x.n)), wh, E('div', 'nk', nick ? `학교 마을 닉네임 · ${nick}` : ''), tx, E('div', 'dt'), by);
+    const off = E('button', 'x', '이 장 빼기'); off.onclick = () => { off.textContent = pg.classList.toggle('off') ? '다시 넣기' : '이 장 빼기'; }; pg.append(box, off); q('main').append(pg); });
+  const fit = () => all('.tx p').forEach(p => { let s = 21; p.style.fontSize = ''; while (s > 11 && p.offsetHeight > p.parentElement.clientHeight - 6) { s -= 0.5; p.style.fontSize = s + 'pt'; } }), fitAw = () => all('.aw').forEach(p => { let s = 27; p.style.fontSize = ''; while (s > 17 && p.offsetHeight > 95) { s -= 1; p.style.fontSize = s + 'pt'; } });
+  const draw = () => { const kd = q('#kd').value; d.body.className = kd; d.body.style.setProperty('--l', kd === 'fun' ? '#FFB627' : kd === 'plain' ? '#777' : '#C99B3B'); all('.pg').forEach((pg, k) => { pg.querySelector(':scope>svg')?.remove(); if (kd !== 'plain') pg.insertAdjacentHTML('afterbegin', awpFrame(kd, k)); }); fitAw(); fit(); };
+  const sync = () => { all('.dt').forEach(e => { e.textContent = q('#dy').value; }); all('.cl').forEach(e => { e.textContent = q('#cl').value; }); all('.tn').forEach(e => { e.textContent = q('#tn').value; }); };
+  q('#dy').value = day; q('#cl').value = `${cls.replace(/^(\S*초)(?=\s|$)/, '$1등학교')} 담임`; q('#tn').value = store.get('sv-awtn') || ''; q('#kd').value = ['gold', 'fun', 'plain'].includes(store.get('sv-awkd')) ? store.get('sv-awkd') : 'gold';
+  for (const id of ['#dy', '#cl', '#tn']) q(id).oninput = () => { sync(); if (id === '#tn') store.set('sv-awtn', q('#tn').value); }; q('#kd').onchange = () => { store.set('sv-awkd', q('#kd').value); draw(); };
+  const named = all('.nm').filter(e => book[e.dataset.k]?.r); if (named.length) { q('#rn').hidden = false; q('#rn').onclick = () => { for (const e of named) e.textContent = book[e.dataset.k].r; }; }
+  q('main').addEventListener('input', (e) => { if (e.target.closest('.tx')) fit(); if (e.target.closest('.aw')) { fitAw(); fit(); } }); q('main').addEventListener('paste', (e) => { e.preventDefault(); d.execCommand('insertText', false, (e.clipboardData?.getData('text/plain') || '').slice(0, 300)); });
+  q('#go').onclick = () => { fit(); w.print(); }; sync(); draw(); const refit = () => { if (!w.closed) { fitAw(); fit(); } }; setTimeout(refit, 1500);
+  { const l = E('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap'; l.onload = () => setTimeout(() => d.fonts?.ready.then(refit), 50); d.head.append(l); } /* 글꼴은 나중에 불러요 (막힌 학교 인터넷에서도 바로 보이고, 없으면 바탕체) */
+}
 /* 1108z129 학생 고르기 목록: 📝 명단 + 저장된 가방(지금까지 들어온 모든 학생) + 접속 중. 같은 닉네임은 하나로 (접속 중 → 가장 최근 계정)
    예전에는 '이름을 바꿔 준 학생 + 지금 접속한 학생'만 나와서 나머지가 빠졌어요 */
 function awDir() {
